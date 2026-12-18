@@ -25,7 +25,7 @@ Jika proposal UTS berbeda dengan Tugas Lanjutan UTS, gunakan Tugas Lanjutan UTS 
 
 ## Daftar isi
 
-- [Anggota tim](#anggota-tim)
+- [Anggota Tim](#anggota-tim)
 - [Arsitektur dan teknologi](#arsitektur-dan-teknologi)
 - [Struktur repository](#struktur-repository) dan [pembagian rute](#pembagian-rute)
 - [Persyaratan instalasi](#persyaratan-instalasi)
@@ -35,15 +35,15 @@ Jika proposal UTS berbeda dengan Tugas Lanjutan UTS, gunakan Tugas Lanjutan UTS 
 - [Panduan kontribusi](#panduan-kontribusi)
 - [File yang tidak diunggah](#file-yang-tidak-diunggah)
 
-## Anggota tim
+## Anggota Tim
 
-| Nama | NIM | Tanggung jawab | GitHub |
+| Nama | NIM | Peran | GitHub |
 | --- | --- | --- | --- |
-| Muhammad Alfi Gunawan | 241081710009 | Koordinasi proyek, modul admin, integrasi, dan review | [Gitarpetir](https://github.com/Gitarpetir) |
-| Andre Cristian Nathanael | - | Frontend mahasiswa, PJ, dan dosen | - |
-| Hafiz Perdana | - | Backend, autentikasi, dan aturan peminjaman | - |
-| Rachel Wina Yuda | - | Database, model, data awal, dan panduan aplikasi | - |
-| Clarissa Dhea Allisya | - | Analisis kebutuhan, pengujian, dan koordinasi laporan | - |
+| Muhammad Alfi Gunawan | 241081710009 | Project Manager | [Gitarpetir](https://github.com/Gitarpetir) |
+| Andre Cristian Nathanael | - | Frontend Developer | - |
+| Hafiz Perdana | - | Backend Developer | - |
+| Rachel Wina Yuda | - | Database Developer | - |
+| Clarissa Dhea Allisya | - | System Analyst & QA Tester | - |
 
 ## Arsitektur dan teknologi
 
