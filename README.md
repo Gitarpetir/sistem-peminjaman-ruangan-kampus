@@ -1,192 +1,159 @@
 # Sistem Peminjaman Ruangan Kampus
 
-Sistem Peminjaman Ruangan Kampus merupakan aplikasi berbasis web yang dikembangkan untuk membantu proses pengelolaan dan peminjaman ruangan di lingkungan kampus secara terstruktur dan terintegrasi.
+Aplikasi web ini dikembangkan untuk Program Studi S1 Teknologi Informasi, Fakultas Teknik, Universitas Lambung Mangkurat. Mahasiswa dapat mencari ruangan kosong dan mengajukan peminjaman. Penanggung jawab (PJ) mata kuliah mengelola perubahan jadwal kelasnya. Dosen melihat jadwal, sedangkan admin prodi mengelola ruang, jadwal, akun, dan persetujuan.
 
-Proyek ini dikembangkan sebagai bagian dari tugas mata kuliah Manajemen Proyek Teknologi Informasi.
+Proyek ini merupakan tugas Kelompok 4 untuk mata kuliah Manajemen Proyek Teknologi Informasi.
 
-## Informasi Proyek
+**Status proyek** — Dalam pengembangan. Tahap persiapan mencakup instalasi Laravel, konfigurasi database lokal, struktur folder, dan pembagian rute. Fitur yang dijelaskan dalam dokumen kebutuhan masih menjadi target pengembangan.
 
-| Keterangan | Detail |
-|---|---|
-| Nama Proyek | Sistem Peminjaman Ruangan Kampus |
-| Mata Kuliah | Manajemen Proyek Teknologi Informasi |
-| Program Studi | S1 Teknologi Informasi |
-| Fakultas | Teknik |
-| Universitas | Universitas Lambung Mangkurat |
-| Platform | Website |
-| Status | Dalam Pengembangan |
+## Mulai di sini
 
-## Daftar Isi
+- **Baru bergabung?** Terima undangan repository, lalu ikuti [panduan instalasi](#panduan-instalasi) dan [jalankan aplikasi](#menjalankan-aplikasi).
+- **Sudah pernah memasang aplikasi?** Ikuti [sinkronisasi proyek](#sinkronisasi-proyek) sebelum memulai tugas baru.
+- **Siap mengerjakan fitur?** Buka [GitHub Projects](https://github.com/users/Gitarpetir/projects/4), pilih tugasmu, dan ikuti [panduan kontribusi](CONTRIBUTING.md).
 
-- [Anggota Tim](#anggota-tim)
-- [Teknologi](#teknologi)
-- [Struktur Repository](#struktur-repository)
-- [Persyaratan Instalasi](#persyaratan-instalasi)
-- [Panduan Instalasi](#panduan-instalasi)
-- [Menjalankan Aplikasi](#menjalankan-aplikasi)
-- [Sinkronisasi Proyek](#sinkronisasi-proyek)
-- [Panduan Kontribusi](#panduan-kontribusi)
+## Dokumentasi proyek
 
-## Anggota Tim
+| Dokumen | Kapan dibaca |
+| --- | --- |
+| [Pembagian tugas tim](docs/01-Jobdesk-Tim-MPTI.docx) | Saat menentukan pekerjaan pertama dan siapa yang perlu diajak berkoordinasi. |
+| [Product Requirements Document (PRD)](docs/02-PRD-Peminjaman-Ruangan.docx) | Saat memahami alur aplikasi, delapan ruangan, serta katalog 68 kode mata kuliah. |
+| [Kebutuhan fungsional FR-01 sampai FR-14](docs/03-Functional-Requirements-MPTI.md) | Saat membuat fitur, memeriksa hak akses, atau menyusun kasus uji. |
+| [Panduan kontribusi](CONTRIBUTING.md) | Saat membuat branch, menguji perubahan, dan mengajukan Pull Request. |
 
-| No. | Nama | NIM | Role | GitHub |
-|---|---|---|---|---|
-| 1 | Muhammad Alfi Gunawan | 241081710009 | - | [Gitarpetir](https://github.com/Gitarpetir) |
-| 2 | - | - | - | - |
-| 3 | - | - | - | - |
-| 4 | - | - | - | - |
-| 5 | - | - | - | - |
+Jika proposal UTS berbeda dengan Tugas Lanjutan UTS, gunakan Tugas Lanjutan UTS sebagai acuan revisi. Untuk perilaku aplikasi yang sudah disepakati tim, ikuti kebutuhan fungsional terbaru. Catat perbedaan yang belum diputuskan di Issue terkait.
 
-## Teknologi
+## Daftar isi
 
-| Kategori | Teknologi |
-|---|---|
-| Backend | Laravel 13 |
-| Frontend | Blade, HTML, CSS, JavaScript |
-| Bahasa Pemrograman Backend | PHP |
-| Database Lokal | MariaDB |
-| Database Management | phpMyAdmin |
-| Development Environment | XAMPP |
-| Asset Bundler | Vite |
-| Dependency Manager | Composer dan npm |
-| Version Control | Git dan GitHub |
-| Project Management | GitHub Projects dan GitHub Issues |
-| Code Editor | Visual Studio Code |
+- [Anggota tim](#anggota-tim)
+- [Arsitektur dan teknologi](#arsitektur-dan-teknologi)
+- [Struktur repository](#struktur-repository) dan [pembagian rute](#pembagian-rute)
+- [Persyaratan instalasi](#persyaratan-instalasi)
+- [Panduan instalasi](#panduan-instalasi)
+- [Menjalankan aplikasi](#menjalankan-aplikasi)
+- [Sinkronisasi proyek](#sinkronisasi-proyek)
+- [Panduan kontribusi](#panduan-kontribusi)
+- [File yang tidak diunggah](#file-yang-tidak-diunggah)
 
-## Struktur Repository
+## Anggota tim
 
-```text
-sistem-peminjaman-ruangan-kampus/
-├── README.md
-└── web/
-    ├── app/
-    ├── bootstrap/
-    ├── config/
-    ├── database/
-    ├── public/
-    ├── resources/
-    ├── routes/
-    ├── storage/
-    ├── tests/
-    ├── .env.example
-    ├── .gitignore
-    ├── artisan
-    ├── composer.json
-    └── package.json
-```
+| Nama | NIM | Tanggung jawab | GitHub |
+| --- | --- | --- | --- |
+| Muhammad Alfi Gunawan | 241081710009 | Koordinasi proyek, modul admin, integrasi, dan review | [Gitarpetir](https://github.com/Gitarpetir) |
+| Andre Cristian Nathanael | - | Frontend mahasiswa, PJ, dan dosen | - |
+| Hafiz Perdana | - | Backend, autentikasi, dan aturan peminjaman | - |
+| Rachel Wina Yuda | - | Database, model, data awal, dan panduan aplikasi | - |
+| Clarissa Dhea Allisya | - | Analisis kebutuhan, pengujian, dan koordinasi laporan | - |
 
-Seluruh source code aplikasi Laravel berada di dalam folder `web`.
+## Arsitektur dan teknologi
 
-## Persyaratan Instalasi
+Tim menggunakan satu aplikasi Laravel dengan pola MVC dan lapisan layanan. Blade menampilkan halaman, controller menerima permintaan, dan model mengakses database. Aturan yang dipakai beberapa fitur ditempatkan di `app/Services/`.
 
-Sebelum menjalankan aplikasi, pastikan perangkat telah memiliki:
+Contohnya, pencarian ruang, pemindahan kelas, dan persetujuan peminjaman harus menggunakan pemeriksaan bentrok yang sama. Jika kelas di A12 selesai pukul 09.40, kegiatan berikutnya boleh mulai pukul 09.40 di ruang itu.
 
-- PHP 8.3 atau lebih baru
-- Composer
-- Node.js dan npm
-- Git
-- XAMPP atau server database MariaDB
-- Visual Studio Code atau editor lainnya
+| Bagian | Teknologi |
+| --- | --- |
+| Backend | PHP dan Laravel 13 |
+| Frontend | Blade, HTML, Tailwind CSS, dan JavaScript |
+| Aset dan dependensi | Vite, Composer, dan npm |
+| Database lokal | MariaDB melalui XAMPP, dengan phpMyAdmin untuk pengelolaan |
+| Editor | Visual Studio Code atau editor pilihan anggota |
+| Kolaborasi | Git, GitHub Issues, GitHub Projects, dan Pull Requests |
 
-### Versi yang Digunakan Saat Inisialisasi
+## Struktur repository
 
-| Software | Versi |
-|---|---|
-| PHP | 8.5.7 |
-| Laravel | 13.48.0 |
-| Composer | 2.10.1 |
-| Node.js | 24.13.0 |
-| npm | 11.6.2 |
-| MariaDB | 10.4.32 |
+Jalankan perintah Git dari folder utama repository. Jalankan Composer, npm, dan Artisan dari folder `web/`.
 
-Pastikan ekstensi PHP `pdo_mysql` dan `intl` telah diaktifkan.
+| Lokasi | Isi |
+| --- | --- |
+| `README.md` dan `CONTRIBUTING.md` | Panduan instalasi dan kerja tim |
+| `docs/` | Jobdesk, PRD, dan kebutuhan fungsional |
+| `web/app/Http/` | Controller, middleware, dan validasi permintaan |
+| `web/app/Models/` dan `web/app/Services/` | Model data dan aturan bisnis |
+| `web/database/` | Migration, seeder, dan factory |
+| `web/resources/` | Tampilan Blade, CSS, dan JavaScript |
+| `web/routes/` | Rute aplikasi |
+| `web/tests/` | Pengujian fitur dan unit |
+| `web/.env.example` | Contoh konfigurasi untuk membuat `.env` lokal |
 
-Untuk memeriksa versi dan ekstensi PHP, jalankan:
+### Pembagian rute
 
-```bash
+| File di `web/routes/` | Awalan URL | Fungsi |
+| --- | --- | --- |
+| `web.php` | `/` | Halaman awal dan pemuatan file rute lainnya |
+| `auth.php` | Tanpa awalan khusus | Login, aktivasi akun, dan logout |
+| `admin.php` | `/admin` | Pengelolaan data dan keputusan admin |
+| `mahasiswa.php` | `/mahasiswa` | Peminjaman umum dan pengelolaan kelas oleh PJ |
+| `dosen.php` | `/dosen` | Akses baca jadwal |
+
+File rute yang masih kosong belum menghasilkan URL. Awalan URL mengatur alamat halaman. Middleware `auth` memeriksa login. Fitur internal juga perlu memeriksa peran di server. PJ memakai akun mahasiswa dengan hak tambahan untuk kelas dan semester yang ditugaskan.
+
+## Persyaratan instalasi
+
+Siapkan Git, PHP 8.3 atau lebih baru yang sesuai dengan dependensi proyek, Composer, Node.js beserta npm, dan MariaDB. Tim menggunakan XAMPP di Windows. Pastikan PHP di terminal memiliki ekstensi `pdo_mysql` dan `intl`.
+
+Versi yang dipakai saat inisialisasi adalah PHP 8.5.7, Laravel 13.48.0, Composer 2.10.1, Node.js 24.13.0, npm 11.6.2, dan MariaDB 10.4.32.
+
+Periksa perangkat melalui PowerShell.
+
+```powershell
+git --version
 php -v
-php -m
+php --ini
+php -m | Select-String 'pdo_mysql|intl'
 composer -V
 node -v
 npm -v
-git --version
 ```
 
-## Panduan Instalasi
+Jika ekstensi belum muncul, periksa bagian `Loaded Configuration File` pada hasil `php --ini`. Aktifkan ekstensi yang diperlukan di file tersebut, lalu periksa ulang.
 
-Panduan berikut ditujukan kepada anggota tim yang pertama kali menjalankan proyek pada perangkat masing-masing.
+## Panduan instalasi
 
-Contoh perintah menggunakan terminal PowerShell pada Windows.
+Ikuti langkah ini sekali untuk setiap salinan baru proyek di perangkat masing-masing.
 
-### 1. Clone Repository
+### 1. Ambil kode dan pasang dependensi
 
-```bash
-git clone https://github.com/Gitarpetir/sistem-peminjaman-ruangan-kampus.git
-```
-
-### 2. Masuk ke Direktori Aplikasi
-
-```bash
-cd sistem-peminjaman-ruangan-kampus
-cd web
-```
-
-### 3. Instal Dependencies Backend
-
-```bash
-composer install
-```
-
-### 4. Instal Dependencies Frontend
-
-```bash
-npm install
-```
-
-### 5. Membuat File Environment
-
-Salin file `.env.example` menjadi `.env`.
+Buka PowerShell di folder tempat menyimpan proyek. Jika sudah punya salinan proyek, buka folder `web/` di dalamnya dan langsung jalankan dua perintah instalasi terakhir.
 
 ```powershell
-Copy-Item .env.example .env
+git clone https://github.com/Gitarpetir/sistem-peminjaman-ruangan-kampus.git
+Set-Location .\sistem-peminjaman-ruangan-kampus\web
+composer install
+npm ci
 ```
 
-Kemudian generate application key.
+### 2. Siapkan konfigurasi lokal
 
-```bash
-php artisan key:generate
+Buat file dan kunci aplikasi hanya untuk instalasi baru. Pertahankan `.env` dan `APP_KEY` yang sudah digunakan.
+
+```powershell
+if (-not (Test-Path -LiteralPath .env)) {
+    Copy-Item -LiteralPath .env.example -Destination .env
+    php artisan key:generate
+}
 ```
 
-### 6. Membuat Database
+### 3. Buat database
 
-1. Buka XAMPP Control Panel.
-2. Jalankan Apache dan MySQL.
-3. Buka [phpMyAdmin](http://localhost/phpmyadmin).
-4. Buat database baru dengan nama `peminjaman_ruangan`.
-5. Gunakan collation `utf8mb4_unicode_ci`.
-
-Database juga dapat dibuat melalui perintah SQL berikut.
+Di XAMPP, jalankan MySQL untuk MariaDB dan Apache untuk membuka [phpMyAdmin](http://localhost/phpmyadmin). Buat database `peminjaman_ruangan` dengan collation `utf8mb4_unicode_ci`. Bisa juga melalui tab SQL di phpMyAdmin.
 
 ```sql
-CREATE DATABASE peminjaman_ruangan
+CREATE DATABASE IF NOT EXISTS peminjaman_ruangan
 CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
 ```
 
-### 7. Konfigurasi Environment
+### 4. Hubungkan Laravel ke MariaDB
 
-Buka file `.env` dan sesuaikan konfigurasi aplikasi.
+Sesuaikan baris berikut dalam `web/.env`. Hapus tanda komentar `#` pada baris database yang diperlukan. Pastikan hanya ada satu nilai aktif untuk setiap variabel.
 
-```env
+```dotenv
 APP_NAME="Sistem Peminjaman Ruangan Kampus"
 APP_ENV=local
 APP_DEBUG=true
 APP_URL=http://127.0.0.1:8000
-```
 
-Sesuaikan konfigurasi database.
-
-```env
 DB_CONNECTION=mariadb
 DB_HOST=127.0.0.1
 DB_PORT=3306
@@ -195,177 +162,76 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Konfigurasi tersebut merupakan contoh untuk penggunaan XAMPP secara lokal. Sesuaikan username, password, dan port dengan konfigurasi perangkat masing-masing.
+Contoh ini untuk XAMPP lokal. Sesuaikan port, nama pengguna, dan kata sandi dengan perangkatmu.
 
-Kemudian jalankan:
+### 5. Buat tabel dan periksa instalasi
 
-```bash
+Dari folder `web/`, jalankan perintah berikut.
+
+```powershell
 php artisan config:clear
+php artisan db:show
 ```
 
-### 8. Menjalankan Migration
+Pastikan nilai **Database** adalah `peminjaman_ruangan` sebelum menjalankan migration.
 
-```bash
+```powershell
 php artisan migrate
-```
-
-Periksa status migration.
-
-```bash
 php artisan migrate:status
-```
-
-### 9. Build Aset Frontend
-
-```bash
+php artisan route:list
 npm run build
 ```
 
-## Menjalankan Aplikasi
+Instalasi awal siap jika migration sudah berstatus `Ran`, daftar rute dapat dibaca, dan build selesai tanpa kesalahan. Tabel fitur dan data awal akan tersedia sesuai perkembangan proyek.
 
-Pastikan layanan database sudah berjalan.
+## Menjalankan aplikasi
 
-Buka dua terminal pada direktori `web`.
+Pastikan MariaDB aktif. Buka dua terminal di folder `web/` dan biarkan keduanya berjalan selama pengembangan.
 
-### Terminal 1 — Laravel
+**Terminal pertama untuk Laravel**
 
-```bash
+```powershell
 php artisan serve
 ```
 
-### Terminal 2 — Vite
+**Terminal kedua untuk Vite**
 
-```bash
+```powershell
 npm run dev
 ```
 
-Akses aplikasi melalui browser.
+Buka [http://127.0.0.1:8000](http://127.0.0.1:8000) atau alamat yang ditampilkan Laravel. Pada tahap persiapan, halaman awal masih menggunakan tampilan bawaan Laravel.
 
-[http://127.0.0.1:8000](http://127.0.0.1:8000)
+## Sinkronisasi proyek
 
-Biarkan kedua terminal berjalan selama proses pengembangan.
+Sebelum membuat branch baru, periksa status Git di folder utama. Jika ada perubahan lokal, simpan dengan commit atau stash terlebih dahulu.
 
-## Sinkronisasi Proyek
-
-Setiap anggota menggunakan database lokal masing-masing.
-
-Perubahan struktur database dikelola menggunakan Laravel Migration, sedangkan data awal atau data pengujian dapat dikelola menggunakan Laravel Seeder.
-
-### Mengambil Perubahan Terbaru
-
-Pastikan pekerjaan lokal sudah disimpan melalui commit atau stash sebelum berpindah branch.
-
-```bash
+```powershell
+git status
 git switch main
-git pull origin main
+git pull --ff-only origin main
 ```
 
-Jika terdapat perubahan pada dependencies backend, jalankan dari folder `web`:
+Periksa file yang berubah. Jalankan hanya langkah yang relevan dari folder `web/`.
 
-```bash
-composer install
-```
+| Perubahan yang diterima | Tindakan |
+| --- | --- |
+| `composer.json` atau `composer.lock` | Jalankan `composer install`. |
+| `package.json` atau `package-lock.json` | Hentikan Vite, jalankan `npm ci`, lalu mulai ulang `npm run dev`. |
+| `.env.example` | Salin variabel baru ke `.env` tanpa menimpa konfigurasi lokal. Jalankan `php artisan config:clear`. |
+| Migration baru | Periksa nama database, jalankan `php artisan migrate`, lalu cek `php artisan migrate:status`. |
+| Seeder baru atau diperbarui | Ikuti petunjuk di Pull Request terkait. Periksa dampaknya pada data lokal sebelum menjalankan seeder. |
 
-Jika terdapat perubahan pada dependencies frontend:
+Git menyinkronkan kode proyek. Setiap anggota tetap mengelola database lokalnya sendiri. Hindari `migrate:fresh` untuk sinkronisasi rutin karena perintah itu menghapus tabel.
 
-```bash
-npm install
-```
+## Panduan kontribusi
 
-Jika terdapat migration baru:
+Gunakan [GitHub Issues](https://github.com/Gitarpetir/sistem-peminjaman-ruangan-kampus/issues) untuk rincian pekerjaan, [GitHub Projects](https://github.com/users/Gitarpetir/projects/4) untuk status tugas, dan [Pull Requests](https://github.com/Gitarpetir/sistem-peminjaman-ruangan-kampus/pulls) untuk review.
 
-```bash
-php artisan migrate
-```
+Baca [CONTRIBUTING.md](CONTRIBUTING.md) untuk penamaan branch dan commit, pembagian folder, pengujian, dan alur penggabungan ke `main`.
 
-## Panduan Kontribusi
+## File yang tidak diunggah
 
-### 1. Pengelolaan Tugas
+Biarkan `web/.env`, `web/vendor/`, `web/node_modules/`, dan `web/public/build/` tetap lokal. Simpan `composer.lock` dan `package-lock.json` di Git agar tim memasang versi dependensi yang sama.
 
-Tugas pengembangan dikelola melalui GitHub Issues dan GitHub Projects.
-
-- [GitHub Issues](https://github.com/Gitarpetir/sistem-peminjaman-ruangan-kampus/issues)
-- [GitHub Projects](https://github.com/users/Gitarpetir/projects/4)
-- [Pull Requests](https://github.com/Gitarpetir/sistem-peminjaman-ruangan-kampus/pulls)
-
-### 2. Penamaan Branch
-
-Gunakan format berikut untuk membuat branch.
-
-| Jenis Pekerjaan | Format Branch |
-|---|---|
-| Penambahan fitur | `feature/nama-fitur` |
-| Perbaikan bug | `fix/nama-bug` |
-| Dokumentasi | `docs/nama-dokumentasi` |
-| Perubahan konfigurasi | `chore/nama-konfigurasi` |
-| Perapian kode | `refactor/nama-modul` |
-
-Contoh:
-
-```bash
-git switch -c feature/login
-```
-
-### 3. Penamaan Commit
-
-Gunakan pesan commit yang menjelaskan perubahan yang dilakukan.
-
-| Prefix | Keterangan |
-|---|---|
-| `feat` | Penambahan fitur |
-| `fix` | Perbaikan bug |
-| `docs` | Perubahan dokumentasi |
-| `style` | Perubahan format kode |
-| `refactor` | Perapian struktur kode |
-| `test` | Penambahan atau perubahan pengujian |
-| `chore` | Konfigurasi dan pemeliharaan proyek |
-
-Contoh:
-
-```bash
-git commit -m "feat: menambahkan halaman login"
-```
-
-### 4. Alur Pengerjaan
-
-1. Periksa tugas yang diberikan melalui GitHub Issues.
-2. Ubah status tugas menjadi `In Progress`.
-3. Ambil perubahan terbaru dari branch `main`.
-4. Buat branch sesuai tugas.
-5. Kerjakan dan uji fitur.
-6. Commit perubahan.
-7. Push branch ke GitHub.
-8. Buat Pull Request menuju branch `main`.
-9. Lakukan review dan perbaikan apabila diperlukan.
-10. Merge setelah mendapatkan persetujuan.
-11. Ubah status tugas menjadi `Done` setelah pekerjaan selesai.
-
-### 5. Ketentuan Kontribusi
-
-- Gunakan branch terpisah untuk setiap pekerjaan.
-- Hindari melakukan push langsung ke branch `main` selama pengembangan fitur.
-- Pastikan aplikasi dapat dijalankan sebelum membuat Pull Request.
-- Gunakan migration untuk setiap perubahan struktur database.
-- Jangan menghapus migration yang sudah digunakan bersama tanpa koordinasi.
-- Jangan mengunggah kredensial pribadi atau informasi rahasia.
-- Gunakan bahasa penulisan kode yang konsisten.
-
-## File yang Tidak Diunggah ke Repository
-
-File dan direktori berikut dikelola melalui `.gitignore`.
-
-- `.env`
-- `vendor/`
-- `node_modules/`
-- `public/build/`
-
-Setiap anggota bertanggung jawab atas konfigurasi environment lokal masing-masing.
-
----
-
-**Sistem Peminjaman Ruangan Kampus**
-
-Manajemen Proyek Teknologi Informasi  
-Program Studi Teknologi Informasi  
-Fakultas Teknik  
-Universitas Lambung Mangkurat
+Gunakan data fiktif untuk pengujian. Jangan unggah kredensial, tautan aktivasi, daftar mahasiswa asli, atau salinan database pribadi.
