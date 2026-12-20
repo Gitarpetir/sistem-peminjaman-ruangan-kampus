@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\ProfilMahasiswa;
 use App\Models\User;
 use App\Services\TautanKataSandiService;
 use Illuminate\Contracts\Http\Kernel;
@@ -16,47 +17,34 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use Tests\TestCase;
 
-class PasswordSetupTest extends TestCase
+class PasswordSetupTest extends AuthDatabaseTestCase
 {
     private TautanKataSandiService $service;
+
+    private User $admin;
+
+    private User $student;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->assertSame('sqlite', DB::connection()->getDriverName());
-        $this->assertSame(':memory:', DB::connection()->getDatabaseName());
         $this->freezeSecond();
         $this->service = app(TautanKataSandiService::class);
+        $this->admin = User::factory()->admin()->create();
+        $this->student = User::factory()->belumAktif()->create(['username' => '0002']);
+        $this->addProfile($this->student);
+    }
 
-        // Simulasi kontrak #8. Hanya data TEMP pada koneksi SQLite tes ini, tanpa migration.
-        DB::statement('CREATE TEMP TABLE users (id INTEGER, username TEXT, name TEXT,
-            role TEXT, is_active INTEGER, password TEXT, updated_at TEXT)');
-        DB::statement('CREATE TEMP TABLE profil_mahasiswa (user_id INTEGER, angkatan INTEGER)');
-        DB::statement('CREATE TEMP TABLE tautan_kata_sandi (user_id INTEGER, dibuat_oleh INTEGER,
-            token_hash TEXT UNIQUE, kedaluwarsa_pada TEXT, maks_pemakaian INTEGER, jumlah_pemakaian INTEGER,
-            dipakai_pada TEXT, dicabut_pada TEXT, created_at TEXT, updated_at TEXT)');
-        foreach (['admin', 'mahasiswa', 'mahasiswa', 'mahasiswa', 'dosen', 'mahasiswa', 'mahasiswa'] as $i => $role) {
-            $id = $i + 1;
-            DB::table('users')->insert([
-                'id' => $id,
-                'username' => '000'.$id,
-                'name' => "Pengguna Uji {$id}",
-                'role' => $role,
-                'is_active' => $id !== 6,
-                'password' => in_array($id, [1, 5, 7]) ? Hash::make(Str::random(20)) : null,
-            ]);
-            if ($role === 'mahasiswa') {
-                DB::table('profil_mahasiswa')->insert(['user_id' => $id, 'angkatan' => $id === 4 ? 2025 : 2026]);
-            }
-        }
+    private function addProfile(User $user, int $cohort = 2026): void
+    {
+        $user->profilMahasiswa()->save(new ProfilMahasiswa(['angkatan' => $cohort]));
     }
 
     private function issue(): string
     {
-        $this->actingAs(User::findOrFail(1));
-        $row = $this->service->terbitkan(2);
+        $this->actingAs($this->admin);
+        $row = $this->service->terbitkan($this->student->id);
         Auth::guard()->forgetUser();
 
         return basename($row['Tautan Atur Kata Sandi']);
@@ -74,10 +62,11 @@ class PasswordSetupTest extends TestCase
         $request = Request::create('/', server: ['HTTP_HOST' => 'lain.test']);
         url()->setRequest($request);
         $this->assertSame('lain.test', $request->getHost());
-        $this->actingAs(User::findOrFail(1));
+        $this->actingAs($this->admin);
+        $this->addProfile(User::factory()->belumAktif()->create());
 
         config(['app.url' => 'http://localhost:8000']);
-        $row = $this->service->terbitkan(2);
+        $row = $this->service->terbitkan($this->student->id);
         $this->assertSame('http://localhost:8000/atur-kata-sandi', dirname($row['Tautan Atur Kata Sandi']));
 
         config(['app.url' => 'https://kampus.test/ruang/']);
@@ -103,19 +92,28 @@ class PasswordSetupTest extends TestCase
 
     public function test_batch_only_includes_eligible_students_and_stores_unique_hashes(): void
     {
-        $this->actingAs(User::findOrFail(1));
+        $second = User::factory()->belumAktif()->create(['username' => '0003']);
+        $this->addProfile($second);
+        $this->addProfile(User::factory()->belumAktif()->create(), 2025);
+        $this->addProfile(User::factory()->belumAktif()->create(['is_active' => false]));
+        $this->addProfile(User::factory()->create());
+        $this->actingAs($this->admin);
         $rows = $this->service->terbitkanAngkatan(2026);
         $this->assertSame(['0002', '0003'], array_column($rows, 'NIM'));
         $this->assertSame(['NIM', 'Nama', 'Tautan Atur Kata Sandi', 'Status'], array_keys($rows[0]));
         $this->assertCount(2, array_unique(array_column($rows, 'Tautan Atur Kata Sandi')));
         $this->assertDatabaseCount('tautan_kata_sandi', 2);
 
-        foreach ($rows as $i => $row) {
+        foreach ([$this->student, $second] as $i => $student) {
+            $row = $rows[$i];
             $token = basename($row['Tautan Atur Kata Sandi']);
             $this->assertTrue((bool) preg_match('/\A[a-f0-9]{64}\z/', $token));
+            $link = $student->tautanKataSandi()->sole();
+            $this->assertTrue($link->pembuat->is($this->admin));
+            $this->assertTrue($link->kedaluwarsa_pada->equalTo(now()->addHours(24)));
             $this->assertDatabaseHas('tautan_kata_sandi', [
-                'user_id' => $i + 2,
-                'dibuat_oleh' => 1,
+                'user_id' => $student->id,
+                'dibuat_oleh' => $this->admin->id,
                 'token_hash' => hash('sha256', $token),
                 'kedaluwarsa_pada' => now()->addDay()->toDateTimeString(),
                 'maks_pemakaian' => 1,
@@ -143,19 +141,22 @@ class PasswordSetupTest extends TestCase
         $token = $this->issue();
         $password = ' '.Str::random(12).'! ';
         $form = $this->form($token, $password);
+        $this->postJson('/login', ['username' => $this->student->username, 'password' => $password])
+            ->assertUnprocessable()->assertJsonValidationErrors('username');
         $this->post(route('password.setup.store'), $form)->assertRedirectToRoute('login');
         $this->assertGuest();
-        $this->assertTrue(Hash::check($password, User::findOrFail(2)->password));
+        $this->assertTrue(Hash::check($password, $this->student->refresh()->password));
         $this->assertDatabaseHas('tautan_kata_sandi', ['jumlah_pemakaian' => 1, 'dipakai_pada' => now()->toDateTimeString()]);
         $this->post('/atur-kata-sandi', $this->form($token))->assertGone();
-        $this->assertTrue(Hash::check($password, User::findOrFail(2)->password));
+        $this->assertTrue(Hash::check($password, $this->student->refresh()->password));
 
         if (! Route::has('mahasiswa.jadwal.index')) {
             Route::get('/_test/jadwal', fn () => response()->noContent())->name('mahasiswa.jadwal.index');
             Route::getRoutes()->refreshNameLookups();
         }
-        $this->post('/login', ['username' => '0002', 'password' => $password])
+        $this->post('/login', ['username' => $this->student->username, 'password' => $password])
             ->assertRedirectToRoute('mahasiswa.jadwal.index');
+        $this->assertAuthenticatedAs($this->student);
     }
 
     public function test_password_validation_and_confirmation_do_not_consume_or_flash_secrets(): void
@@ -170,7 +171,7 @@ class PasswordSetupTest extends TestCase
                 ->assertSessionMissing('_old_input.password')
                 ->assertSessionMissing('_old_input.password_confirmation');
         }
-        $this->assertNull(User::findOrFail(2)->password);
+        $this->assertNull($this->student->refresh()->password);
         $this->assertDatabaseHas('tautan_kata_sandi', ['jumlah_pemakaian' => 0, 'dipakai_pada' => null]);
         $this->post('/atur-kata-sandi', $this->form($token, Str::lower(Str::random(15))))
             ->assertRedirectToRoute('login');
@@ -198,14 +199,14 @@ class PasswordSetupTest extends TestCase
             'expired' => $this->travel(24)->hours(),
             'revoked' => DB::table('tautan_kata_sandi')->update(['dicabut_pada' => now()]),
             'used' => DB::table('tautan_kata_sandi')->update(['jumlah_pemakaian' => 1]),
-            'inactive' => DB::table('users')->where('id', 2)->update(['is_active' => false]),
-            'dosen' => DB::table('users')->where('id', 2)->update(['role' => 'dosen']),
-            'activated' => DB::table('users')->where('id', 2)->update(['password' => Hash::make(Str::random(20))]),
+            'inactive' => $this->student->update(['is_active' => false]),
+            'dosen' => $this->student->update(['role' => User::ROLE_DOSEN]),
+            'activated' => $this->student->update(['password' => Str::random(20)]),
         };
-        $before = User::findOrFail(2)->password;
+        $before = $this->student->refresh()->password;
         $this->get(route('password.setup', ['token' => $token]))->assertGone();
         $this->post('/atur-kata-sandi', $this->form($token))->assertGone();
-        $this->assertSame($before, User::findOrFail(2)->password);
+        $this->assertSame($before, $this->student->refresh()->password);
     }
 
     public function test_reissue_revokes_previous_token(): void
@@ -220,16 +221,25 @@ class PasswordSetupTest extends TestCase
         $this->post('/atur-kata-sandi', $this->form($new))->assertRedirectToRoute('login');
     }
 
+    public function test_link_can_be_used_one_second_before_expiration(): void
+    {
+        $token = $this->issue();
+        $this->travelTo(now()->addHours(24)->subSecond());
+
+        $this->post('/atur-kata-sandi', $this->form($token))->assertRedirectToRoute('login');
+        $this->assertSame(1, $this->student->tautanKataSandi()->sole()->jumlah_pemakaian);
+    }
+
     public function test_only_current_active_admin_can_issue_links(): void
     {
-        foreach ([null, 2, 5, 1] as $id) {
-            if ($id !== null) {
-                $this->actingAs(User::findOrFail($id));
+        foreach ([null, $this->student, User::factory()->dosen()->create(), $this->admin] as $actor) {
+            if ($actor !== null) {
+                $this->actingAs($actor);
             }
-            if ($id === 1) {
-                DB::table('users')->where('id', 1)->update(['is_active' => false]);
+            if ($actor === $this->admin) {
+                User::query()->whereKey($actor->id)->update(['is_active' => false]);
             }
-            $this->assertRejected(fn () => $this->service->terbitkan(2), 403);
+            $this->assertRejected(fn () => $this->service->terbitkan($this->student->id), 403);
             $this->assertRejected(fn () => $this->service->terbitkanAngkatan(2026), 403);
         }
         $this->assertDatabaseCount('tautan_kata_sandi', 0);
@@ -237,9 +247,15 @@ class PasswordSetupTest extends TestCase
 
     public function test_individual_issuance_rejects_nonstudents_inactive_and_activated_accounts(): void
     {
-        $this->actingAs(User::findOrFail(1));
-        foreach ([1, 5, 6, 7] as $id) {
-            $this->assertRejected(fn () => $this->service->terbitkan($id), 422);
+        $this->actingAs($this->admin);
+        $ineligible = [
+            $this->admin,
+            User::factory()->dosen()->create(),
+            User::factory()->belumAktif()->create(['is_active' => false]),
+            User::factory()->create(),
+        ];
+        foreach ($ineligible as $user) {
+            $this->assertRejected(fn () => $this->service->terbitkan($user->id), 422);
         }
         $this->assertDatabaseCount('tautan_kata_sandi', 0);
     }
@@ -267,7 +283,7 @@ class PasswordSetupTest extends TestCase
             }
         });
         $this->post('/atur-kata-sandi', $this->form($token))->assertGone();
-        $this->assertTrue(Hash::check($winner, User::findOrFail(2)->password));
+        $this->assertTrue(Hash::check($winner, $this->student->refresh()->password));
         $this->assertDatabaseHas('tautan_kata_sandi', ['jumlah_pemakaian' => 1]);
     }
 
@@ -280,7 +296,7 @@ class PasswordSetupTest extends TestCase
             }
         });
         $this->post('/atur-kata-sandi', $this->form($token))->assertGone();
-        $this->assertNull(User::findOrFail(2)->password);
+        $this->assertNull($this->student->refresh()->password);
         $this->assertDatabaseHas('tautan_kata_sandi', ['jumlah_pemakaian' => 0, 'dipakai_pada' => null]);
     }
 
@@ -290,9 +306,9 @@ class PasswordSetupTest extends TestCase
         $route = Route::getRoutes()->getByName('password.setup.store');
         $this->assertContains(PreventRequestForgery::class, Route::gatherRouteMiddleware($route));
         $token = $this->issue();
-        $this->actingAs(User::findOrFail(1));
+        $this->actingAs($this->admin);
         $this->get(route('password.setup', ['token' => $token]))->assertRedirect('/');
         $this->post('/atur-kata-sandi', $this->form($token))->assertRedirect('/');
-        $this->assertNull(User::findOrFail(2)->password);
+        $this->assertNull($this->student->refresh()->password);
     }
 }

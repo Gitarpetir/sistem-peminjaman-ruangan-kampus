@@ -2,18 +2,16 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\User;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\TestCase;
 
-class AuthenticationTest extends TestCase
+class AuthenticationTest extends AuthDatabaseTestCase
 {
     private string $password;
 
@@ -21,8 +19,6 @@ class AuthenticationTest extends TestCase
     {
         parent::setUp();
 
-        $this->assertSame('sqlite', config('database.default'));
-        $this->assertSame(':memory:', config('database.connections.sqlite.database'));
         $this->password = ' '.Str::random(18).' ';
     }
 
@@ -53,16 +49,21 @@ class AuthenticationTest extends TestCase
         string $username = 'admin',
         bool $active = true,
         bool $activated = true,
-    ): void {
-        // Satu baris SELECT di SQLite, tanpa membuat tabel atau mengganti model User.
-        $account = DB::query()->selectRaw(
-            '1 as id, ? as username, ? as password, ? as role, ? as is_active',
-            [$username, $activated ? Hash::make($this->password) : null, $role, (int) $active],
-        );
+    ): User {
+        $factory = match ($role) {
+            User::ROLE_ADMIN => User::factory()->admin(),
+            User::ROLE_DOSEN => User::factory()->dosen(),
+            User::ROLE_MAHASISWA => User::factory(),
+        };
 
-        Auth::guard()->getProvider()->withQuery(
-            fn (Builder $query) => $query->fromSub($account, 'users')
-        );
+        $factory = $activated
+            ? $factory->state(['password' => $this->password])
+            : $factory->belumAktif();
+
+        return $factory->create([
+            'username' => $username,
+            'is_active' => $active,
+        ]);
     }
 
     #[DataProvider('accounts')]
@@ -114,12 +115,12 @@ class AuthenticationTest extends TestCase
     public function test_deactivated_account_loses_its_existing_session(): void
     {
         $this->registerDestinations();
-        $this->provideAccount();
+        $account = $this->provideAccount();
         $this->post('/login', ['username' => 'admin', 'password' => $this->password])
             ->assertRedirectToRoute('admin.dashboard');
         $id = session()->getId();
 
-        $this->provideAccount(active: false);
+        $account->update(['is_active' => false]);
         Auth::guard()->forgetUser();
         $this->withCookie(config('session.cookie'), $id)->get('/')->assertRedirectToRoute('login');
         $this->assertGuest();
@@ -152,7 +153,6 @@ class AuthenticationTest extends TestCase
             'incorrect password' => ['admin', true, true, 'admin', false],
             'inactive' => ['admin', false, true, 'admin', true],
             'not activated' => ['mahasiswa', true, false, 'admin', true],
-            'invalid role' => ['pj', true, true, 'admin', true],
         ];
     }
 
@@ -183,6 +183,19 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
         $this->travel(61)->seconds();
         $this->postJson('/login', $credentials)->assertRedirectToRoute('admin.dashboard');
+    }
+
+    public function test_unknown_role_returned_by_provider_is_denied(): void
+    {
+        $this->provideAccount();
+        // Simulasikan role tak dikenal tanpa melewati constraint enum migration.
+        Auth::guard()->getProvider()->withQuery(fn (Builder $query) => $query
+            ->select('id', 'username', 'password', 'is_active')
+            ->selectRaw('? as role', ['pj']));
+
+        $this->postJson('/login', ['username' => 'admin', 'password' => $this->password])
+            ->assertUnprocessable()->assertJsonValidationErrors('username');
+        $this->assertGuest();
     }
 
     public function test_logout_invalidates_the_old_session_and_rotates_csrf_token(): void
