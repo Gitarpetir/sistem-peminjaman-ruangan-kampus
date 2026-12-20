@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Events\AktivitasPj;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -127,14 +128,71 @@ class PenugasanPjService
             abort_unless($pj, 409, 'Penugasan sudah berakhir.');
             abort_if($mundur && $pj->mahasiswa_id !== $pelaku, 403);
 
-            $now = now();
-            DB::table('penugasan_pj')->where('id', $id)->update([
-                'aktif' => null, 'berakhir_pada' => $now, 'alasan_berakhir' => $jenis,
-                'diakhiri_oleh' => $pelaku, 'updated_at' => $now,
-            ]);
-            event(new AktivitasPj('pj.'.$jenis, $pelaku, $pj->mahasiswa_id, $kelasId, $kelas->semester_id,
-                $pj->pengajuan_id, $id, 'aktif', $jenis, $alasan, $now->toDateTimeString()));
+            $this->tutupPenugasan($kelas, $pj, $jenis, $pelaku, $alasan);
         });
+    }
+
+    private function tutupPenugasan(object $kelas, object $pj, string $jenis, int $pelaku, ?string $alasan): void
+    {
+        $now = now();
+        $jumlah = DB::table('penugasan_pj')->where('id', $pj->id)->where('aktif', 1)->update([
+            'aktif' => null, 'berakhir_pada' => $now, 'alasan_berakhir' => $jenis,
+            'diakhiri_oleh' => $pelaku, 'updated_at' => $now,
+        ]);
+        abort_unless($jumlah === 1, 409);
+        event(new AktivitasPj('pj.'.$jenis, $pelaku, $pj->mahasiswa_id, $kelas->id, $kelas->semester_id,
+            $pj->pengajuan_id, $pj->id, 'aktif', $jenis, $alasan, $now->toDateTimeString()));
+    }
+
+    /** Issue #5 mengirim semester asal yang dilihat admin agar permintaan lama tidak mengaktifkan ulang semester. */
+    public function gantiSemester(int $semesterLamaId, int $semesterBaruId): void
+    {
+        DB::transaction(function () use ($semesterLamaId, $semesterBaruId) {
+            $admin = $this->pelaku('admin');
+            $semester = DB::table('semester')->whereIn('id', [$semesterLamaId, $semesterBaruId])
+                ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            abort_unless($semester->has($semesterLamaId) && $semester->has($semesterBaruId), 404);
+            if ($semester[$semesterBaruId]->aktif) {
+                return;
+            }
+            abort_unless($semester[$semesterLamaId]->aktif, 409, 'Semester aktif sudah berubah.');
+
+            $kelasLama = DB::table('kelas')->where('semester_id', $semesterLamaId)
+                ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $alasan = 'Semester berganti.';
+            $penugasan = DB::table('penugasan_pj')->whereIn('kelas_id', $kelasLama->keys())
+                ->where('aktif', 1)->orderBy('id')->lockForUpdate()->get();
+            foreach ($penugasan as $pj) {
+                $this->tutupPenugasan($kelasLama[$pj->kelas_id], $pj, 'semester_berganti', $admin, $alasan);
+            }
+
+            $tertunda = DB::table('pengajuan_pj')->whereIn('kelas_id', $kelasLama->keys())
+                ->where('status', 'menunggu')->orderBy('id')->lockForUpdate()->get();
+            foreach ($tertunda as $pengajuan) {
+                $this->ubahStatus($kelasLama[$pengajuan->kelas_id], $pengajuan, 'dibatalkan', $admin, $alasan);
+            }
+
+            // Lepaskan batas unik semester aktif sebelum mengaktifkan semester tujuan.
+            $now = now();
+            DB::table('semester')->where('id', $semesterLamaId)->update(['aktif' => null, 'updated_at' => $now]);
+            DB::table('semester')->where('id', $semesterBaruId)->update(['aktif' => 1, 'updated_at' => $now]);
+        });
+    }
+
+    public function riwayat(?int $semesterId = null, ?int $mahasiswaId = null): LengthAwarePaginator
+    {
+        $role = Auth::user()?->role;
+        abort_unless(in_array($role, ['admin', 'mahasiswa'], true), 403);
+        $pelaku = $this->pelaku($role);
+        if ($role === 'mahasiswa') {
+            abort_if($mahasiswaId !== null && $mahasiswaId !== $pelaku, 403);
+            $mahasiswaId = $pelaku;
+        }
+
+        return DB::table('log_aktivitas')->where('jenis_tindakan', 'like', 'pj.%')
+            ->when($semesterId !== null, fn ($q) => $q->where('semester_id', $semesterId))
+            ->when($mahasiswaId !== null, fn ($q) => $q->where('pengguna_terkait_id', $mahasiswaId))
+            ->orderByDesc('created_at')->orderByDesc('id')->paginate(25);
     }
 
     private function pelaku(string $role): int
