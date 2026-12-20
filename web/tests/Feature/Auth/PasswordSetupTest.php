@@ -1,0 +1,298 @@
+<?php
+
+namespace Tests\Feature\Auth;
+
+use App\Models\User;
+use App\Services\TautanKataSandiService;
+use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Tests\TestCase;
+
+class PasswordSetupTest extends TestCase
+{
+    private TautanKataSandiService $service;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->assertSame('sqlite', DB::connection()->getDriverName());
+        $this->assertSame(':memory:', DB::connection()->getDatabaseName());
+        $this->freezeSecond();
+        $this->service = app(TautanKataSandiService::class);
+
+        // Simulasi kontrak #8. Hanya data TEMP pada koneksi SQLite tes ini, tanpa migration.
+        DB::statement('CREATE TEMP TABLE users (id INTEGER, username TEXT, name TEXT,
+            role TEXT, is_active INTEGER, password TEXT, updated_at TEXT)');
+        DB::statement('CREATE TEMP TABLE profil_mahasiswa (user_id INTEGER, angkatan INTEGER)');
+        DB::statement('CREATE TEMP TABLE tautan_kata_sandi (user_id INTEGER, dibuat_oleh INTEGER,
+            token_hash TEXT UNIQUE, kedaluwarsa_pada TEXT, maks_pemakaian INTEGER, jumlah_pemakaian INTEGER,
+            dipakai_pada TEXT, dicabut_pada TEXT, created_at TEXT, updated_at TEXT)');
+        foreach (['admin', 'mahasiswa', 'mahasiswa', 'mahasiswa', 'dosen', 'mahasiswa', 'mahasiswa'] as $i => $role) {
+            $id = $i + 1;
+            DB::table('users')->insert([
+                'id' => $id,
+                'username' => '000'.$id,
+                'name' => "Pengguna Uji {$id}",
+                'role' => $role,
+                'is_active' => $id !== 6,
+                'password' => in_array($id, [1, 5, 7]) ? Hash::make(Str::random(20)) : null,
+            ]);
+            if ($role === 'mahasiswa') {
+                DB::table('profil_mahasiswa')->insert(['user_id' => $id, 'angkatan' => $id === 4 ? 2025 : 2026]);
+            }
+        }
+    }
+
+    private function issue(): string
+    {
+        $this->actingAs(User::findOrFail(1));
+        $row = $this->service->terbitkan(2);
+        Auth::guard()->forgetUser();
+
+        return basename($row['Tautan Atur Kata Sandi']);
+    }
+
+    private function form(string $token, ?string $password = null): array
+    {
+        $password ??= Str::random(20);
+
+        return ['token' => $token, 'password' => $password, 'password_confirmation' => $password];
+    }
+
+    public function test_activation_urls_use_configured_origin_even_with_a_different_request_host(): void
+    {
+        $request = Request::create('/', server: ['HTTP_HOST' => 'lain.test']);
+        url()->setRequest($request);
+        $this->assertSame('lain.test', $request->getHost());
+        $this->actingAs(User::findOrFail(1));
+
+        config(['app.url' => 'http://localhost:8000']);
+        $row = $this->service->terbitkan(2);
+        $this->assertSame('http://localhost:8000/atur-kata-sandi', dirname($row['Tautan Atur Kata Sandi']));
+
+        config(['app.url' => 'https://kampus.test/ruang/']);
+        $rows = $this->service->terbitkanAngkatan(2026);
+        $this->assertCount(2, $rows);
+        foreach ($rows as $row) {
+            $this->assertSame('https://kampus.test/ruang/atur-kata-sandi', dirname($row['Tautan Atur Kata Sandi']));
+        }
+
+        Auth::guard()->forgetUser();
+        $token = basename($rows[0]['Tautan Atur Kata Sandi']);
+        $response = $this->post('http://lain.test/atur-kata-sandi', ['token' => $token]);
+        $response->assertSessionHasErrors('password');
+        $this->assertSame('https://kampus.test/ruang/atur-kata-sandi', dirname($response->headers->get('Location')));
+    }
+
+    public function test_invalid_app_url_cannot_fall_back_to_request_host(): void
+    {
+        config(['app.url' => '/ruang']);
+        $this->expectException(\LogicException::class);
+        $this->issue();
+    }
+
+    public function test_batch_only_includes_eligible_students_and_stores_unique_hashes(): void
+    {
+        $this->actingAs(User::findOrFail(1));
+        $rows = $this->service->terbitkanAngkatan(2026);
+        $this->assertSame(['0002', '0003'], array_column($rows, 'NIM'));
+        $this->assertSame(['NIM', 'Nama', 'Tautan Atur Kata Sandi', 'Status'], array_keys($rows[0]));
+        $this->assertCount(2, array_unique(array_column($rows, 'Tautan Atur Kata Sandi')));
+        $this->assertDatabaseCount('tautan_kata_sandi', 2);
+
+        foreach ($rows as $i => $row) {
+            $token = basename($row['Tautan Atur Kata Sandi']);
+            $this->assertTrue((bool) preg_match('/\A[a-f0-9]{64}\z/', $token));
+            $this->assertDatabaseHas('tautan_kata_sandi', [
+                'user_id' => $i + 2,
+                'dibuat_oleh' => 1,
+                'token_hash' => hash('sha256', $token),
+                'kedaluwarsa_pada' => now()->addDay()->toDateTimeString(),
+                'maks_pemakaian' => 1,
+                'jumlah_pemakaian' => 0,
+            ]);
+        }
+    }
+
+    public function test_get_only_previews_and_keeps_token_out_of_session(): void
+    {
+        $token = $this->issue();
+        // Simulasikan kontrak tampilan Andre tanpa membuat Blade.
+        View::shouldReceive('share')->andReturnNull();
+        View::shouldReceive('exists')->with('auth.setup-password')->andReturnTrue();
+        View::shouldReceive('make')->once()->with('auth.setup-password', ['token' => $token])->andReturn('');
+        $response = $this->get(route('password.setup', ['token' => $token]));
+        $response->assertOk()->assertHeader('Referrer-Policy', 'no-referrer');
+        $this->assertTrue($response->headers->hasCacheControlDirective('no-store'));
+        $this->assertFalse(str_contains(serialize(session()->all()), $token));
+        $this->assertDatabaseHas('tautan_kata_sandi', ['jumlah_pemakaian' => 0, 'dipakai_pada' => null]);
+    }
+
+    public function test_first_password_preserves_spaces_and_allows_login_only_after_activation(): void
+    {
+        $token = $this->issue();
+        $password = ' '.Str::random(12).'! ';
+        $form = $this->form($token, $password);
+        $this->post(route('password.setup.store'), $form)->assertRedirectToRoute('login');
+        $this->assertGuest();
+        $this->assertTrue(Hash::check($password, User::findOrFail(2)->password));
+        $this->assertDatabaseHas('tautan_kata_sandi', ['jumlah_pemakaian' => 1, 'dipakai_pada' => now()->toDateTimeString()]);
+        $this->post('/atur-kata-sandi', $this->form($token))->assertGone();
+        $this->assertTrue(Hash::check($password, User::findOrFail(2)->password));
+
+        if (! Route::has('mahasiswa.jadwal.index')) {
+            Route::get('/_test/jadwal', fn () => response()->noContent())->name('mahasiswa.jadwal.index');
+            Route::getRoutes()->refreshNameLookups();
+        }
+        $this->post('/login', ['username' => '0002', 'password' => $password])
+            ->assertRedirectToRoute('mahasiswa.jadwal.index');
+    }
+
+    public function test_password_validation_and_confirmation_do_not_consume_or_flash_secrets(): void
+    {
+        $token = $this->issue();
+        $short = $this->form($token, Str::random(14));
+        $different = $this->form($token);
+        $different['password_confirmation'] = Str::random(20);
+        foreach ([$short, $different] as $form) {
+            $this->post('/atur-kata-sandi', $form)->assertSessionHasErrors('password')
+                ->assertSessionMissing('_old_input.token')
+                ->assertSessionMissing('_old_input.password')
+                ->assertSessionMissing('_old_input.password_confirmation');
+        }
+        $this->assertNull(User::findOrFail(2)->password);
+        $this->assertDatabaseHas('tautan_kata_sandi', ['jumlah_pemakaian' => 0, 'dipakai_pada' => null]);
+        $this->post('/atur-kata-sandi', $this->form($token, Str::lower(Str::random(15))))
+            ->assertRedirectToRoute('login');
+    }
+
+    public static function invalidStates(): array
+    {
+        return [
+            'unknown' => ['unknown'],
+            'exactly 24 hours' => ['expired'],
+            'revoked' => ['revoked'],
+            'used' => ['used'],
+            'inactive' => ['inactive'],
+            'not a student' => ['dosen'],
+            'already activated' => ['activated'],
+        ];
+    }
+
+    #[DataProvider('invalidStates')]
+    public function test_invalid_links_are_rejected_on_get_and_post(string $state): void
+    {
+        $token = $this->issue();
+        match ($state) {
+            'unknown' => $token = bin2hex(random_bytes(32)),
+            'expired' => $this->travel(24)->hours(),
+            'revoked' => DB::table('tautan_kata_sandi')->update(['dicabut_pada' => now()]),
+            'used' => DB::table('tautan_kata_sandi')->update(['jumlah_pemakaian' => 1]),
+            'inactive' => DB::table('users')->where('id', 2)->update(['is_active' => false]),
+            'dosen' => DB::table('users')->where('id', 2)->update(['role' => 'dosen']),
+            'activated' => DB::table('users')->where('id', 2)->update(['password' => Hash::make(Str::random(20))]),
+        };
+        $before = User::findOrFail(2)->password;
+        $this->get(route('password.setup', ['token' => $token]))->assertGone();
+        $this->post('/atur-kata-sandi', $this->form($token))->assertGone();
+        $this->assertSame($before, User::findOrFail(2)->password);
+    }
+
+    public function test_reissue_revokes_previous_token(): void
+    {
+        $old = $this->issue();
+        $new = $this->issue();
+        $this->assertDatabaseHas('tautan_kata_sandi', [
+            'token_hash' => hash('sha256', $old),
+            'dicabut_pada' => now()->toDateTimeString(),
+        ]);
+        $this->post('/atur-kata-sandi', $this->form($old))->assertGone();
+        $this->post('/atur-kata-sandi', $this->form($new))->assertRedirectToRoute('login');
+    }
+
+    public function test_only_current_active_admin_can_issue_links(): void
+    {
+        foreach ([null, 2, 5, 1] as $id) {
+            if ($id !== null) {
+                $this->actingAs(User::findOrFail($id));
+            }
+            if ($id === 1) {
+                DB::table('users')->where('id', 1)->update(['is_active' => false]);
+            }
+            $this->assertRejected(fn () => $this->service->terbitkan(2), 403);
+            $this->assertRejected(fn () => $this->service->terbitkanAngkatan(2026), 403);
+        }
+        $this->assertDatabaseCount('tautan_kata_sandi', 0);
+    }
+
+    public function test_individual_issuance_rejects_nonstudents_inactive_and_activated_accounts(): void
+    {
+        $this->actingAs(User::findOrFail(1));
+        foreach ([1, 5, 6, 7] as $id) {
+            $this->assertRejected(fn () => $this->service->terbitkan($id), 422);
+        }
+        $this->assertDatabaseCount('tautan_kata_sandi', 0);
+    }
+
+    private function assertRejected(callable $action, int $status): void
+    {
+        try {
+            $action();
+            $this->fail('Permintaan seharusnya ditolak.');
+        } catch (HttpException $exception) {
+            $this->assertSame($status, $exception->getStatusCode());
+        }
+    }
+
+    public function test_simulated_competing_activation_wins_before_lock_and_cannot_be_overwritten(): void
+    {
+        $token = $this->issue();
+        $winner = Str::random(20);
+        $pending = true;
+        // Simulasi urutan dua permintaan, bukan pengujian kunci baris MariaDB.
+        DB::listen(function (QueryExecuted $event) use (&$pending, $token, $winner) {
+            if ($pending && str_starts_with($event->sql, 'select "user_id"')) {
+                $pending = false;
+                $this->service->aktifkan($token, $winner);
+            }
+        });
+        $this->post('/atur-kata-sandi', $this->form($token))->assertGone();
+        $this->assertTrue(Hash::check($winner, User::findOrFail(2)->password));
+        $this->assertDatabaseHas('tautan_kata_sandi', ['jumlah_pemakaian' => 1]);
+    }
+
+    public function test_expiration_during_save_rolls_back_password(): void
+    {
+        $token = $this->issue();
+        DB::listen(function (QueryExecuted $event) {
+            if (str_starts_with($event->sql, 'update "users"')) {
+                $this->travel(24)->hours();
+            }
+        });
+        $this->post('/atur-kata-sandi', $this->form($token))->assertGone();
+        $this->assertNull(User::findOrFail(2)->password);
+        $this->assertDatabaseHas('tautan_kata_sandi', ['jumlah_pemakaian' => 0, 'dipakai_pada' => null]);
+    }
+
+    public function test_form_is_guest_only_and_uses_web_csrf(): void
+    {
+        $this->app->make(Kernel::class);
+        $route = Route::getRoutes()->getByName('password.setup.store');
+        $this->assertContains(PreventRequestForgery::class, Route::gatherRouteMiddleware($route));
+        $token = $this->issue();
+        $this->actingAs(User::findOrFail(1));
+        $this->get(route('password.setup', ['token' => $token]))->assertRedirect('/');
+        $this->post('/atur-kata-sandi', $this->form($token))->assertRedirect('/');
+        $this->assertNull(User::findOrFail(2)->password);
+    }
+}
