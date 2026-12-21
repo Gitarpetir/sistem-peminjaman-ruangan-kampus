@@ -10,6 +10,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initPasswordConfirmationHint();
     initDismissibleAlerts();
     initModals();
+    initScheduleEventModal();
+    initAvailabilityFormValidation();
 });
 
 function initMobileSidebar() {
@@ -199,4 +201,157 @@ function initModals() {
             closeModal(modal);
         });
     });
+}
+
+function initScheduleEventModal() {
+    const modal = document.getElementById('schedule-event-modal');
+    if (!modal) return;
+
+    const badge = document.getElementById('event-modal-badge');
+    const title = document.getElementById('event-modal-title');
+    const ruangan = document.getElementById('event-modal-ruangan');
+    const tanggal = document.getElementById('event-modal-tanggal');
+    const jam = document.getElementById('event-modal-jam');
+
+    const rowKelas = document.getElementById('event-modal-row-kelas');
+    const valKelas = document.getElementById('event-modal-kelas');
+    const rowPj = document.getElementById('event-modal-row-pj');
+    const valPj = document.getElementById('event-modal-pj');
+    const rowPerubahan = document.getElementById('event-modal-row-perubahan');
+    const valPerubahan = document.getElementById('event-modal-perubahan');
+    const rowPeminjam = document.getElementById('event-modal-row-peminjam');
+    const valPeminjam = document.getElementById('event-modal-peminjam');
+    const rowKeperluan = document.getElementById('event-modal-row-keperluan');
+    const valKeperluan = document.getElementById('event-modal-keperluan');
+    const privacyNote = document.getElementById('event-modal-privacy-note');
+
+    const toggleRow = (el, show, displayClass = 'flex') => {
+        if (!el) return;
+        el.classList.toggle('hidden', !show);
+        if (displayClass) el.classList.toggle(displayClass, show);
+    };
+
+    const badgeStyles = {
+        kuliah: 'bg-blue-100 text-blue-800',
+        praktikum: 'bg-purple-100 text-purple-800',
+        perubahan_sementara: 'bg-orange-100 text-orange-800',
+        peminjaman: 'bg-amber-100 text-amber-900',
+    };
+
+    document.querySelectorAll('[data-event-trigger]').forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+            const raw = trigger.getAttribute('data-event-detail');
+            if (!raw) return;
+
+            let data;
+            try {
+                data = JSON.parse(raw);
+            } catch {
+                return;
+            }
+
+            const isBooking = data.jenis === 'peminjaman';
+
+            if (badge) {
+                badge.textContent = data.jenis_label || 'Kegiatan';
+                badge.className = `inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold ${badgeStyles[data.jenis] || 'bg-slate-100 text-slate-700'}`;
+            }
+
+            if (title) title.textContent = data.judul || 'Detail Jadwal';
+            if (ruangan) ruangan.textContent = data.ruangan || '-';
+            if (tanggal) tanggal.textContent = data.tanggal || '-';
+            if (jam) jam.textContent = data.jam || '-';
+
+            toggleRow(rowKelas, !isBooking && Boolean(data.kelas), 'flex');
+            if (valKelas) valKelas.textContent = data.kelas || '-';
+
+            toggleRow(rowPj, !isBooking, 'flex');
+            if (valPj) valPj.textContent = data.pj || 'Belum ada PJ';
+
+            toggleRow(rowPerubahan, !isBooking && Boolean(data.keterangan_perubahan), 'block');
+            if (valPerubahan) valPerubahan.textContent = data.keterangan_perubahan || '';
+
+            const showBorrower = isBooking && Boolean(data.can_view_borrower);
+            toggleRow(rowPeminjam, showBorrower && Boolean(data.peminjam), 'flex');
+            if (valPeminjam) valPeminjam.textContent = data.peminjam || '-';
+
+            toggleRow(rowKeperluan, showBorrower && Boolean(data.keperluan), 'block');
+            if (valKeperluan) valKeperluan.textContent = data.keperluan || '-';
+
+            toggleRow(privacyNote, isBooking && !showBorrower, 'block');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('overflow-hidden');
+        });
+    });
+}
+
+function initAvailabilityFormValidation() {
+    const form = document.querySelector('[data-availability-form]');
+    if (!form) return;
+
+    const dateInput = form.querySelector('[data-availability-date]');
+    const startInput = form.querySelector('[data-availability-start]');
+    const endInput = form.querySelector('[data-availability-end]');
+    const warningBox = form.querySelector('[data-availability-warning]');
+    const saturdayNote = form.querySelector('[data-availability-saturday-note]');
+    const submitBtn = form.querySelector('[data-availability-submit]');
+
+    const validate = () => {
+        let errorMessage = '';
+        let isSaturday = false;
+
+        if (dateInput?.value) {
+            const [year, month, day] = dateInput.value.split('-').map(Number);
+            const selectedDate = new Date(year, month - 1, day);
+            const dayOfWeek = selectedDate.getDay();
+
+            if (dayOfWeek === 0) {
+                errorMessage = 'Hari Minggu tutup dan tidak dapat dipilih untuk peminjaman (FR-02 & FR-04).';
+            } else if (dayOfWeek === 6) {
+                isSaturday = true;
+            }
+        }
+
+        const startVal = startInput?.value || '';
+        const endVal = endInput?.value || '';
+
+        if (!errorMessage && startVal && endVal) {
+            if (startVal < '06:00' || endVal > '18:00') {
+                errorMessage = 'Jam penggunaan harus berada dalam jam operasional 06.00–18.00 WITA.';
+            } else if (endVal <= startVal) {
+                errorMessage = 'Jam selesai harus lebih akhir dari jam mulai.';
+            }
+        }
+
+        if (saturdayNote) {
+            saturdayNote.classList.toggle('hidden', !isSaturday);
+        }
+
+        if (warningBox) {
+            warningBox.textContent = errorMessage;
+            warningBox.classList.toggle('hidden', !errorMessage);
+        }
+
+        if (submitBtn) {
+            submitBtn.disabled = Boolean(errorMessage);
+        }
+
+        return !errorMessage;
+    };
+
+    [dateInput, startInput, endInput].forEach((el) => {
+        el?.addEventListener('change', validate);
+        el?.addEventListener('input', validate);
+    });
+
+    form.addEventListener('submit', (event) => {
+        if (!validate()) {
+            event.preventDefault();
+        }
+    });
+
+    validate();
 }
