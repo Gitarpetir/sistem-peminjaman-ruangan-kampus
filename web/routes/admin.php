@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\MahasiswaController;
 use App\Http\Controllers\Admin\PjController;
 use Illuminate\Support\Facades\Route;
 
+Route::view('/', 'admin.dashboard')->name('dashboard');
+
 Route::prefix('pj')->name('pj.')->group(function () {
     Route::get('/pengajuan', [PjController::class, 'pengajuan'])->name('pengajuan');
     Route::patch('/pengajuan/{pengajuan}/setujui', [PjController::class, 'setujui'])->whereNumber('pengajuan')->name('setujui');
