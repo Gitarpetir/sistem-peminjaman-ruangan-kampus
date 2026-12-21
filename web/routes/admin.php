@@ -3,7 +3,17 @@
 use App\Http\Controllers\Admin\DosenController;
 use App\Http\Controllers\Admin\ExcelMahasiswaController;
 use App\Http\Controllers\Admin\MahasiswaController;
+use App\Http\Controllers\Admin\PjController;
 use Illuminate\Support\Facades\Route;
+
+Route::prefix('pj')->name('pj.')->group(function () {
+    Route::get('/pengajuan', [PjController::class, 'pengajuan'])->name('pengajuan');
+    Route::patch('/pengajuan/{pengajuan}/setujui', [PjController::class, 'setujui'])->whereNumber('pengajuan')->name('setujui');
+    Route::patch('/pengajuan/{pengajuan}/tolak', [PjController::class, 'tolak'])->whereNumber('pengajuan')->name('tolak');
+    Route::get('/aktif', [PjController::class, 'aktif'])->name('aktif');
+    Route::patch('/penugasan/{penugasan}/cabut', [PjController::class, 'cabut'])->whereNumber('penugasan')->name('cabut');
+    Route::get('/riwayat', [PjController::class, 'riwayat'])->name('riwayat');
+});
 
 Route::prefix('mahasiswa')->name('mahasiswa.')->group(function () {
     Route::get('/template', [ExcelMahasiswaController::class, 'template'])->name('template');
