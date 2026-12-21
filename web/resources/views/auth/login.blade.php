@@ -104,22 +104,6 @@
                 @enderror
             </div>
 
-            <div class="flex items-center justify-between pt-0.5 text-xs">
-                <label for="remember" class="inline-flex cursor-pointer items-center gap-2 text-slate-600">
-                    <input
-                        id="remember"
-                        name="remember"
-                        type="checkbox"
-                        value="1"
-                        @checked(old('remember'))
-                        class="h-4 w-4 rounded border-slate-300 text-[#14274e] focus:ring-[#275dad]"
-                    >
-                    <span>Ingat Saya</span>
-                </label>
-
-                <span class="font-medium text-slate-500">Akun dikelola Admin Prodi</span>
-            </div>
-
             <button type="submit" class="btn-primary w-full py-2.5 tracking-wide uppercase">
                 Masuk
             </button>

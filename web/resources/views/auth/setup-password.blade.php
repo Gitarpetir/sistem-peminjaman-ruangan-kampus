@@ -93,8 +93,8 @@
                             data-password-primary
                             autocomplete="new-password"
                             required
-                            minlength="8"
-                            placeholder="Minimal 8 karakter"
+                            minlength="15"
+                            placeholder="Minimal 15 karakter"
                             class="form-input pr-11 pl-10 @error('password') form-input-error @enderror"
                         >
                         <button
@@ -113,7 +113,7 @@
                             </svg>
                         </button>
                     </div>
-                    <p class="mt-1 text-xs text-slate-500">Gunakan minimal 8 karakter.</p>
+                    <p class="mt-1 text-xs text-slate-500">Gunakan minimal 15 karakter.</p>
                     @error('password')
                         <p class="mt-1 text-xs font-medium text-rose-600">{{ $message }}</p>
                     @enderror
@@ -134,8 +134,8 @@
                             data-password-confirm
                             autocomplete="new-password"
                             required
-                            minlength="8"
-                            placeholder="Ulangi kata sandi baru"
+                            minlength="15"
+                            placeholder="Ulangi kata sandi baru (minimal 15 karakter)"
                             class="form-input pr-11 pl-10 @error('password_confirmation') form-input-error @enderror"
                         >
                         <button
