@@ -3,42 +3,58 @@
 namespace Tests\Feature\Pj;
 
 use App\Events\AktivitasPj;
+use App\Models\Kelas;
+use App\Models\MataKuliah;
+use App\Models\PengajuanPj;
+use App\Models\PenugasanPj;
+use App\Models\Semester;
 use App\Models\User;
 use App\Services\AksesPjService;
 use App\Services\PenugasanPjService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use Tests\TestCase;
+use Tests\Feature\Auth\AuthDatabaseTestCase;
 
-class PenugasanPjTest extends TestCase
+class PenugasanPjTest extends AuthDatabaseTestCase
 {
     private PenugasanPjService $pj;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->assertSame('sqlite', DB::connection()->getDriverName());
-        $this->assertSame(':memory:', DB::connection()->getDatabaseName());
         $this->pj = app(PenugasanPjService::class);
+        User::factory()->admin()->create(['id' => 1]);
+        User::factory()->create(['id' => 2]);
+        User::factory()->create(['id' => 3]);
+        User::factory()->dosen()->create(['id' => 4]);
+        User::factory()->admin()->create(['id' => 5, 'username' => 'admin-uji']);
 
-        // Simulasi kontrak #8 pada koneksi tes saja. SQLite tidak menguji kunci baris MariaDB.
-        DB::statement('CREATE TEMP TABLE users (id INTEGER, role TEXT, is_active INTEGER)');
-        DB::statement("INSERT INTO users VALUES (1,'admin',1),(2,'mahasiswa',1),(3,'mahasiswa',1),(4,'dosen',1),(5,'admin',1)");
-        DB::statement('CREATE TEMP TABLE semester (id INTEGER, aktif INTEGER UNIQUE, updated_at TEXT)');
-        DB::statement('INSERT INTO semester (id, aktif) VALUES (1,1),(2,NULL),(3,NULL)');
+        foreach ([
+            [1, '2026/2027', 'ganjil', '2026-08-24', '2026-12-18'],
+            [2, '2026/2027', 'genap', '2027-02-01', '2027-06-18'],
+            [3, '2027/2028', 'ganjil', '2027-08-23', '2027-12-17'],
+        ] as [$id, $tahun, $jenis, $mulai, $selesai]) {
+            Semester::forceCreate([
+                'id' => $id, 'tahun_akademik' => $tahun, 'jenis' => $jenis,
+                'tanggal_mulai' => $mulai, 'tanggal_selesai' => $selesai,
+                'aktif' => $id === 1 ? 1 : null,
+            ]);
+        }
+        $teori = MataKuliah::create([
+            'kode' => 'TI101', 'nama' => 'Basis Data', 'sks' => 3,
+            'jenis' => 'teori', 'kategori' => 'wajib',
+        ]);
+        foreach ([[11, 1, 'A'], [12, 1, 'B'], [21, 2, 'A']] as [$id, $semester, $nama]) {
+            Kelas::forceCreate([
+                'id' => $id, 'semester_id' => $semester, 'mata_kuliah_id' => $teori->id, 'nama' => $nama,
+            ]);
+        }
+
+        // Hanya tabel yang belum tersedia di PR #13 disimulasikan dalam transaksi tes.
         DB::statement('CREATE TEMP TABLE log_aktivitas (id INTEGER PRIMARY KEY, pelaku_id INTEGER,
             jenis_tindakan TEXT, subjek_type TEXT, subjek_id INTEGER NOT NULL, pengguna_terkait_id INTEGER,
             semester_id INTEGER, status_sebelum TEXT, status_sesudah TEXT, alasan TEXT, data TEXT, created_at TEXT)');
-        DB::statement('CREATE TEMP TABLE kelas (id INTEGER, semester_id INTEGER)');
-        DB::statement('INSERT INTO kelas VALUES (11,1),(12,1),(21,2)');
-        DB::statement('CREATE TEMP TABLE pengajuan_pj (id INTEGER PRIMARY KEY, kelas_id INTEGER,
-            mahasiswa_id INTEGER, status TEXT, diputuskan_oleh INTEGER, diputuskan_pada TEXT,
-            alasan TEXT, created_at TEXT, updated_at TEXT)');
-        DB::statement('CREATE TEMP TABLE penugasan_pj (id INTEGER PRIMARY KEY, kelas_id INTEGER,
-            mahasiswa_id INTEGER, pengajuan_id INTEGER UNIQUE, aktif INTEGER, mulai_pada TEXT,
-            berakhir_pada TEXT, diakhiri_oleh INTEGER, alasan_berakhir TEXT, created_at TEXT,
-            updated_at TEXT, UNIQUE(kelas_id, aktif))');
     }
 
     private function masuk(int $id): void
@@ -84,7 +100,6 @@ class PenugasanPjTest extends TestCase
 
     public function test_persetujuan_hanya_menolak_pesaing_di_kelas_yang_sama(): void
     {
-        Event::fake([AktivitasPj::class]);
         $a = $this->ajukan(2);
         $b = $this->ajukan(3);
         $c = $this->ajukan(3, 12);
@@ -97,9 +112,14 @@ class PenugasanPjTest extends TestCase
         $this->assertDatabaseHas('pengajuan_pj', ['id' => $b, 'status' => 'ditolak']);
         $this->assertDatabaseHas('pengajuan_pj', ['id' => $c, 'status' => 'menunggu']);
         $this->assertDatabaseCount('penugasan_pj', 1);
-        Event::assertDispatched(AktivitasPj::class, fn ($e) => $e->pengajuanId === $b
-            && $e->pelakuId === null && $e->semesterId === 1 && $e->kelasId === 11
-            && $e->sebelum === 'menunggu' && $e->sesudah === 'ditolak' && $e->alasan !== null);
+        $log = DB::table('log_aktivitas')->where('jenis_tindakan', 'pj.ditolak')->sole();
+        $this->assertNull($log->pelaku_id);
+        $this->assertSame(1, $log->semester_id);
+        $this->assertSame($b, $log->subjek_id);
+        $this->assertSame(11, json_decode($log->data, true)['kelas_id']);
+        $this->assertSame('menunggu', $log->status_sebelum);
+        $this->assertSame('ditolak', $log->status_sesudah);
+        $this->assertNotNull($log->alasan);
         $this->pj->tolak($c, 'Calon belum tersedia');
         $this->assertDatabaseHas('pengajuan_pj', ['id' => $c, 'diputuskan_oleh' => 1, 'alasan' => 'Calon belum tersedia']);
         $this->ditolak(fn () => $this->ajukan(3));
@@ -112,6 +132,8 @@ class PenugasanPjTest extends TestCase
         $this->masuk(1);
         $this->pj->setujui($a);
         $this->pj->setujui($b);
+        $this->assertEqualsCanonicalizing([11, 12], User::findOrFail(2)->penugasanPjAktif()->pluck('kelas_id')->all());
+        $this->assertTrue(PengajuanPj::findOrFail($a)->penugasan->is(Kelas::findOrFail(11)->penugasanAktif));
         $this->masuk(3);
         $this->ditolak(fn () => $this->pj->mundur(1, true), 403);
         $this->masuk(2);
@@ -154,6 +176,49 @@ class PenugasanPjTest extends TestCase
         $this->assertFalse($akses->bolehKelola(11));
         $this->masuk(1);
         $this->ditolak(fn () => $this->pj->setujui($pending));
+    }
+
+    private function kelasPraktikumTerpisah(): Kelas
+    {
+        $teori = Kelas::findOrFail(11);
+        $praktikum = MataKuliah::create([
+            'kode' => 'TI101P', 'nama' => 'Praktikum Basis Data', 'sks' => 1,
+            'jenis' => 'praktikum', 'kategori' => 'wajib', 'teori_id' => $teori->mata_kuliah_id,
+        ]);
+
+        return $praktikum->kelas()->create(['semester_id' => $teori->semester_id, 'nama' => 'A']);
+    }
+
+    public function test_praktikum_tidak_bisa_memiliki_pj_sendiri_melalui_pengajuan_langsung(): void
+    {
+        $kelas = $this->kelasPraktikumTerpisah();
+        $id = $this->ajukan(2);
+        $this->masuk(1);
+        $this->pj->setujui($id);
+
+        $this->masuk(3);
+        $respons = $this->postJson(route('mahasiswa.pj.ajukan', $kelas->id));
+        $this->assertDatabaseMissing('pengajuan_pj', ['kelas_id' => $kelas->id]);
+        $respons->assertUnprocessable();
+        $this->assertStringContainsString('PJ praktikum mengikuti PJ kelas teori', $respons->json('message'));
+        $this->assertNull($kelas->penugasanAktif);
+    }
+
+    public function test_persetujuan_tidak_memberi_pj_terpisah_pada_kelas_praktikum(): void
+    {
+        $kelas = $this->kelasPraktikumTerpisah();
+        $pengajuan = $kelas->pengajuanPj()->create(['mahasiswa_id' => 3, 'status' => 'menunggu']);
+        $this->masuk(1);
+        try {
+            $this->pj->setujui($pengajuan->id);
+            $this->fail('Admin berhasil menyetujui PJ independen untuk praktikum.');
+        } catch (HttpException $e) {
+            $this->assertSame(422, $e->getStatusCode());
+            $this->assertStringContainsString('PJ praktikum mengikuti PJ kelas teori', $e->getMessage());
+        }
+        $this->assertSame('menunggu', $pengajuan->refresh()->status);
+        $this->assertDatabaseCount('log_aktivitas', 0);
+        $this->assertFalse(PenugasanPj::where('kelas_id', $kelas->id)->exists());
     }
 
     public function test_status_akun_diperiksa_ulang(): void
