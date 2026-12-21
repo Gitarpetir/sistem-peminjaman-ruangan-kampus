@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Database;
 
+use App\Console\Commands\ResetSandiAkunUji;
 use App\Models\MataKuliah;
 use App\Models\PenugasanPj;
 use App\Models\Semester;
@@ -9,6 +10,7 @@ use App\Models\User;
 use Database\Seeders\AkunAutentikasiLokalSeeder;
 use Illuminate\Database\Console\Seeds\SeedCommand;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use ReflectionMethod;
@@ -40,11 +42,23 @@ class AkunAutentikasiLokalSeederTest extends AuthDatabaseTestCase
         (new ReflectionMethod($this->lokal, 'verifikasiTujuan'))->invoke($this->lokal);
     }
 
+    public function test_akhir_baris_dibuang_sebelum_hash_tetapi_spasi_dipertahankan(): void
+    {
+        $metode = new ReflectionMethod($this->lokal, 'hashTerkonfirmasi');
+        $sandi = ' '.Str::random(13).' ';
+        foreach (["\r\n", "\n", "\r"] as $akhir) {
+            $hash = $metode->invoke($this->lokal, $sandi.$akhir, $sandi.$akhir);
+            $this->assertTrue(Hash::check($sandi, $hash));
+            $this->assertFalse(Hash::check($sandi.$akhir, $hash));
+            $this->assertFalse(Hash::check(trim($sandi), $hash));
+        }
+    }
+
     public function test_sandi_pendek_atau_konfirmasi_berbeda_ditolak(): void
     {
         $metode = new ReflectionMethod($this->lokal, 'hashTerkonfirmasi');
         $pendek = Str::random(14);
-        foreach ([[$pendek, $pendek], [Str::random(16), Str::random(16)]] as $input) {
+        foreach ([[$pendek, $pendek], [$pendek."\r\n", $pendek."\r\n"], [Str::random(16), Str::random(16)]] as $input) {
             try {
                 $metode->invoke($this->lokal, ...$input);
                 $this->fail('Validasi kata sandi harus gagal.');
@@ -61,13 +75,52 @@ class AkunAutentikasiLokalSeederTest extends AuthDatabaseTestCase
         $hash = [];
         foreach (['admin', 'mahasiswa', 'pj', 'dosen'] as $key) {
             $sandi = ' '.Str::random(13).' ';
-            $hash[$key] = (new ReflectionMethod($this->lokal, 'hashTerkonfirmasi'))->invoke($this->lokal, $sandi, $sandi);
+            $hash[$key] = (new ReflectionMethod($this->lokal, 'hashTerkonfirmasi'))->invoke($this->lokal, $sandi."\r\n", $sandi."\n");
             $this->assertTrue(Hash::check($sandi, $hash[$key]));
         }
         (new ReflectionMethod($this->lokal, 'simpan'))->invoke($this->lokal, $hash);
         foreach ($hash as $key => $nilai) {
             $this->assertTrue(User::where('email', $key.'.uji@example.test')->sole()->password === $nilai);
         }
+    }
+
+    public function test_reset_hanya_mengubah_sandi_empat_akun_fiktif(): void
+    {
+        $this->simpanDataUji();
+        $lain = User::factory()->create()->fresh();
+        $snapshot = fn () => collect(['users', 'profil_mahasiswa', 'semester', 'mata_kuliah', 'kelas', 'pengajuan_pj', 'penugasan_pj'])
+            ->mapWithKeys(fn ($table) => [$table => DB::table($table)->orderBy('id')->get()
+                ->map(fn ($row) => collect($row)->except('password')->all())->all()])->all();
+        $awal = $snapshot();
+        $reset = new ResetSandiAkunUji;
+        $hash = [];
+        foreach (['admin', 'mahasiswa', 'pj', 'dosen'] as $key) {
+            $sandi = ' '.Str::random(13).' ';
+            $hash[$key] = (new ReflectionMethod($reset, 'hashTerkonfirmasi'))->invoke($reset, $sandi."\r", $sandi."\r\n");
+            $this->assertTrue(Hash::check($sandi, $hash[$key]));
+        }
+        (new ReflectionMethod($reset, 'simpan'))->invoke($reset, $hash);
+        foreach ($hash as $key => $nilai) {
+            $this->assertTrue(User::where('email', $key.'.uji@example.test')->sole()->password === $nilai);
+        }
+        $this->assertTrue($lain->password === $lain->fresh()->password);
+        $this->assertSame($awal, $snapshot());
+    }
+
+    public function test_reset_dibatalkan_jika_identitas_akun_terakhir_berbeda(): void
+    {
+        $this->simpanDataUji();
+        User::where('role', 'dosen')->update(['email' => 'berbeda@example.test']);
+        $awal = User::orderBy('id')->pluck('password')->all();
+        $hash = array_fill_keys(['admin', 'mahasiswa', 'pj', 'dosen'], Hash::make(Str::random(20)));
+        $reset = new ResetSandiAkunUji;
+        try {
+            (new ReflectionMethod($reset, 'simpan'))->invoke($reset, $hash);
+            $this->fail('Identitas berbeda harus membatalkan reset.');
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString('Identitas Dosen Uji', $e->getMessage());
+        }
+        $this->assertTrue($awal === User::orderBy('id')->pluck('password')->all());
     }
 
     public function test_empat_akun_dan_penugasan_pj_terhubung(): void

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Console\Concerns\AkunUjiLokal;
 use App\Models\Kelas;
 use App\Models\MataKuliah;
 use App\Models\PengajuanPj;
@@ -10,25 +11,17 @@ use App\Models\Semester;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use RuntimeException;
 use SensitiveParameter;
-use Symfony\Component\Console\Question\Question;
 
 final class AkunAutentikasiLokalSeeder extends Seeder
 {
-    private const DATABASE = 'peminjaman_ruangan';
-
-    private const AKUN = [
-        'admin' => ['admin_demo', 'Admin Uji', User::ROLE_ADMIN],
-        'mahasiswa' => ['241081710001', 'Mahasiswa Uji', User::ROLE_MAHASISWA],
-        'pj' => ['241081710002', 'PJ Uji', User::ROLE_MAHASISWA],
-        'dosen' => ['198001012010011001', 'Dosen Uji', User::ROLE_DOSEN],
-    ];
+    use AkunUjiLokal;
 
     public function run(): void
     {
-        if (! app()->environment('local') || ! app()->runningInConsole() || ! $this->command) {
+        $this->pastikanLokal();
+        if (! $this->command) {
             throw new RuntimeException('Seeder hanya boleh dijalankan melalui Artisan di lingkungan local.');
         }
 
@@ -39,13 +32,7 @@ final class AkunAutentikasiLokalSeeder extends Seeder
             return;
         }
 
-        $hash = [];
-        foreach (self::AKUN as $key => [, $nama]) {
-            $hash[$key] = $this->hashTerkonfirmasi(
-                $this->rahasia("Kata sandi {$nama} (minimal 15 karakter)"),
-                $this->rahasia("Konfirmasi kata sandi {$nama}"),
-            );
-        }
+        $hash = $this->mintaKataSandi($this->command);
 
         if ($tujuan !== $this->verifikasiTujuan()) {
             throw new RuntimeException('Tujuan database berubah.');
@@ -54,43 +41,7 @@ final class AkunAutentikasiLokalSeeder extends Seeder
         $this->command->info('Empat akun uji dan penugasan PJ berhasil dibuat.');
     }
 
-    private function verifikasiTujuan(): string
-    {
-        $db = DB::connection();
-        $host = $db->getConfig('host');
-        if (! in_array($db->getDriverName(), ['mysql', 'mariadb'], true)
-            || ! in_array($host, ['localhost', '127.0.0.1', '::1'], true)
-            || $db->getConfig('unix_socket') || $db->getConfig('read') || $db->getConfig('write')
-            || $db->getDatabaseName() !== self::DATABASE) {
-            throw new RuntimeException('Gunakan koneksi MySQL/MariaDB lokal ke peminjaman_ruangan.');
-        }
-
-        // Gunakan koneksi tulis yang sama dengan transaksi seeder.
-        $aktual = $db->selectOne('SELECT DATABASE() AS nama', [], false)->nama;
-        if ($aktual !== self::DATABASE) {
-            throw new RuntimeException('Database aktual tidak sesuai. Proses dihentikan.');
-        }
-
-        return $host.':'.$db->getConfig('port').'/'.$aktual;
-    }
-
-    private function rahasia(string $label): string
-    {
-        $pertanyaan = (new Question($label))->setHidden(true)->setHiddenFallback(false)->setTrimmable(false);
-
-        return (string) $this->command->getOutput()->askQuestion($pertanyaan);
-    }
-
-    private function hashTerkonfirmasi(#[SensitiveParameter] string $sandi, #[SensitiveParameter] string $konfirmasi): string
-    {
-        if (trim($sandi) === '' || mb_strlen($sandi) < 15 || $sandi !== $konfirmasi) {
-            throw new RuntimeException('Kata sandi harus minimal 15 karakter dan sama dengan konfirmasi.');
-        }
-
-        return Hash::make($sandi);
-    }
-
-    private function simpan(array $hash): void
+    private function simpan(#[SensitiveParameter] array $hash): void
     {
         DB::transaction(function () use ($hash) {
             $akun = [];
