@@ -1,6 +1,6 @@
 # Impor mahasiswa dan ekspor tautan aktivasi
 
-Gunakan sesi Admin Prodi aktif. PHP yang menjalankan Composer dan aplikasi memerlukan ekstensi GD dan ZIP. Jalankan `composer install` dari folder `web/` setelah menerima pembaruan.
+Gunakan sesi Admin Prodi aktif. PHP yang menjalankan Composer dan aplikasi memerlukan ekstensi GD dan ZIP. Ikuti [panduan XAMPP](../README.md#mengaktifkan-gd-dan-zip-di-xampp), lalu jalankan `composer install` dari folder `web/` setelah menerima pembaruan.
 
 | Metode dan alamat | Masukan | Hasil |
 | --- | --- | --- |
@@ -22,10 +22,10 @@ Gunakan satu lembar .xlsx tanpa makro. Batas unggahan 2 MiB dan batas total isi 
 | Email | Alamat email valid dan unik, maksimal 150 karakter |
 | Angkatan | Bilangan bulat sesuai kolom angkatan pada profil |
 
-Isi semua kolom dengan nilai langsung. Formula ditolak. Jika satu baris gagal, seluruh impor dibatalkan. Perbaiki baris dan kolom yang disebut dalam pesan kesalahan lalu unggah ulang. Impor hanya membuat akun baru dengan kata sandi kosong.
+Isi semua kolom dengan nilai langsung. Sistem menolak formula serta NIM atau email yang berulang dalam berkas atau sudah digunakan oleh akun yang ada. Jika satu baris gagal, seluruh impor dibatalkan. Perbaiki baris dan kolom yang disebut dalam pesan kesalahan lalu unggah ulang. Impor hanya membuat akun baru dengan kata sandi kosong.
 
 ## Menerbitkan tautan
 
-Terbitkan tautan setelah impor. Rekap hanya memuat mahasiswa aktif yang belum membuat kata sandi. Setiap tautan berlaku 24 jam dan habis setelah kata sandi berhasil disimpan. Penerbitan ulang mencabut tautan lama. Jika pembuatan berkas gagal, transaksi dibatalkan.
+Setelah impor, terbitkan tautan secara terpisah untuk satu mahasiswa atau satu angkatan. Rekap Excel berisi **NIM**, **Nama**, **Tautan Atur Kata Sandi**, dan **Status**. Rekap hanya memuat mahasiswa dengan akun aktif yang belum membuat kata sandi. Setiap tautan berlaku 24 jam dan habis setelah kata sandi berhasil disimpan. Penerbitan ulang mencabut tautan lama. Jika pembuatan berkas gagal, transaksi dibatalkan.
 
 Simpan rekap khusus untuk admin. Bagikan hanya tautan masing-masing mahasiswa secara pribadi. Jika unduhan terputus setelah berkas berhasil dibuat, terbitkan ulang tautan yang diperlukan.

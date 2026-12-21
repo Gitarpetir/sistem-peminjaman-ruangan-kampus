@@ -19,6 +19,7 @@ Proyek ini merupakan tugas Kelompok 4 untuk mata kuliah Manajemen Proyek Teknolo
 | [Pembagian tugas tim](docs/01-Jobdesk-Tim-MPTI.docx) | Saat menentukan pekerjaan pertama dan siapa yang perlu diajak berkoordinasi. |
 | [Product Requirements Document (PRD)](docs/02-PRD-Peminjaman-Ruangan.docx) | Saat memahami alur aplikasi, delapan ruangan, serta katalog 68 kode mata kuliah. |
 | [Kebutuhan fungsional FR-01 sampai FR-14](docs/03-Functional-Requirements-MPTI.md) | Saat membuat fitur, memeriksa hak akses, atau menyusun kasus uji. |
+| [Impor mahasiswa dan ekspor tautan aktivasi](docs/Impor-Mahasiswa.md) | Saat menyiapkan template Excel, memeriksa data mahasiswa, atau menerbitkan tautan aktivasi. |
 | [Panduan kontribusi](CONTRIBUTING.md) | Saat membuat branch, menguji perubahan, dan mengajukan Pull Request. |
 
 Jika proposal UTS berbeda dengan Tugas Lanjutan UTS, gunakan Tugas Lanjutan UTS sebagai acuan revisi. Untuk perilaku aplikasi yang sudah disepakati tim, ikuti kebutuhan fungsional terbaru. Catat perbedaan yang belum diputuskan di Issue terkait.
@@ -56,6 +57,7 @@ Contohnya, pencarian ruang, pemindahan kelas, dan persetujuan peminjaman harus m
 | Backend | PHP dan Laravel 13 |
 | Frontend | Blade, HTML, Tailwind CSS, dan JavaScript |
 | Aset dan dependensi | Vite, Composer, dan npm |
+| Berkas Excel | PhpSpreadsheet untuk membuat template, mengimpor data mahasiswa, dan mengekspor tautan aktivasi |
 | Database lokal | MariaDB melalui XAMPP, dengan phpMyAdmin untuk pengelolaan |
 | Editor | Visual Studio Code atau editor pilihan anggota |
 | Kolaborasi | Git, GitHub Issues, GitHub Projects, dan Pull Requests |
@@ -90,7 +92,7 @@ File rute yang masih kosong belum menghasilkan URL. Awalan URL mengatur alamat h
 
 ## Persyaratan instalasi
 
-Siapkan Git, PHP 8.3 atau lebih baru yang sesuai dengan dependensi proyek, Composer, Node.js beserta npm, dan MariaDB. Tim menggunakan XAMPP di Windows. Pastikan PHP di terminal memiliki ekstensi `pdo_mysql` dan `intl`.
+Siapkan Git, PHP 8.3 atau lebih baru yang sesuai dengan dependensi proyek, Composer, Node.js beserta npm, dan MariaDB. Tim menggunakan XAMPP di Windows. Pastikan ekstensi PHP `pdo_mysql`, `intl`, `gd`, dan `zip` aktif. PhpSpreadsheet memerlukan GD dan ZIP untuk fitur Excel.
 
 Versi yang dipakai saat inisialisasi adalah PHP 8.5.7, Laravel 13.48.0, Composer 2.10.1, Node.js 24.13.0, npm 11.6.2, dan MariaDB 10.4.32.
 
@@ -100,13 +102,20 @@ Periksa perangkat melalui PowerShell.
 git --version
 php -v
 php --ini
-php -m | Select-String 'pdo_mysql|intl'
+php -m | Select-String '^(pdo_mysql|intl|gd|zip)$'
 composer -V
 node -v
 npm -v
 ```
 
-Jika ekstensi belum muncul, periksa bagian `Loaded Configuration File` pada hasil `php --ini`. Aktifkan ekstensi yang diperlukan di file tersebut, lalu periksa ulang.
+Perintah `php -m` menampilkan ekstensi yang aktif di terminal. Hasil penyaringan di atas seharusnya memuat keempat nama ekstensi.
+
+### Mengaktifkan GD dan ZIP di XAMPP
+
+1. Jalankan `php --ini` dan lihat lokasi `Loaded Configuration File`. Pada instalasi standar XAMPP, lokasinya biasanya `C:\xampp\php\php.ini`.
+2. Buat salinan cadangan file tersebut sebelum mengeditnya. Cari `;extension=gd` dan `;extension=zip`. Hapus tanda `;` di awal baris yang belum aktif. Jika baris sudah aktif, biarkan seperti semula.
+3. Simpan `php.ini`. Jika aplikasi berjalan melalui Apache, hentikan lalu jalankan kembali Apache dari XAMPP Control Panel. Jika memakai `php artisan serve`, mulai ulang perintah tersebut dari folder `web/`.
+4. Jalankan `php -m | Select-String '^(gd|zip)$'` di PowerShell. Pastikan `gd` dan `zip` muncul sebelum menjalankan Composer.
 
 ## Panduan instalasi
 
@@ -212,7 +221,9 @@ git switch main
 git pull --ff-only origin main
 ```
 
-Periksa file yang berubah. Jalankan hanya langkah yang relevan dari folder `web/`.
+Setelah mengambil pembaruan fitur Excel, pastikan GD dan ZIP aktif. Dari folder `web/`, jalankan `composer install` untuk memasang PhpSpreadsheet dan dependensi lain sesuai versi di `composer.lock`.
+
+Untuk pembaruan berikutnya, periksa file yang berubah dan jalankan langkah yang relevan dari folder `web/`.
 
 | Perubahan yang diterima | Tindakan |
 | --- | --- |
