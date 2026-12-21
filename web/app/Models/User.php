@@ -50,4 +50,22 @@ class User extends Authenticatable
     {
         return $this->hasMany(TautanKataSandi::class, 'user_id');
     }
+
+    /** Riwayat pengajuan PJ yang dibuat mahasiswa ini. */
+    public function pengajuanPj(): HasMany
+    {
+        return $this->hasMany(PengajuanPj::class, 'mahasiswa_id');
+    }
+
+    /** Seluruh penugasan PJ mahasiswa ini, aktif maupun riwayat. */
+    public function penugasanPj(): HasMany
+    {
+        return $this->hasMany(PenugasanPj::class, 'mahasiswa_id');
+    }
+
+    /** Penugasan PJ yang sedang aktif (satu mahasiswa boleh memegang beberapa kelas). */
+    public function penugasanPjAktif(): HasMany
+    {
+        return $this->hasMany(PenugasanPj::class, 'mahasiswa_id')->where('aktif', 1);
+    }
 }
