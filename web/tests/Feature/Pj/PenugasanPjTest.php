@@ -79,6 +79,22 @@ class PenugasanPjTest extends AuthDatabaseTestCase
         }
     }
 
+    public function test_sidebar_jadwal_mengikuti_penugasan_pj_aktif(): void
+    {
+        $this->withoutVite();
+        $id = $this->ajukan(2);
+        $this->masuk(1);
+        $this->pj->setujui($id);
+        $this->masuk(2);
+        $this->get(route('mahasiswa.jadwal.index'))->assertOk()
+            ->assertSee('PJ Aktif')->assertSee('Mata Kuliah Saya')->assertSee('Data jadwal belum tersedia');
+        $this->masuk(1);
+        $this->pj->gantiSemester(1, 2);
+        $this->masuk(2);
+        $this->get(route('mahasiswa.jadwal.index'))->assertOk()
+            ->assertDontSee('PJ Aktif')->assertDontSee('Mata Kuliah Saya');
+    }
+
     public function test_pengajuan_dan_pembatalan_hanya_oleh_pemilik(): void
     {
         $url = route('mahasiswa.pj.ajukan', 11);

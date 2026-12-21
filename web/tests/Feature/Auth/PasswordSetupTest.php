@@ -13,7 +13,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -29,6 +28,7 @@ class PasswordSetupTest extends AuthDatabaseTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->withoutVite();
         $this->freezeSecond();
         $this->service = app(TautanKataSandiService::class);
         $this->admin = User::factory()->admin()->create();
@@ -125,12 +125,13 @@ class PasswordSetupTest extends AuthDatabaseTestCase
     public function test_get_only_previews_and_keeps_token_out_of_session(): void
     {
         $token = $this->issue();
-        // Simulasikan kontrak tampilan Andre tanpa membuat Blade.
-        View::shouldReceive('share')->andReturnNull();
-        View::shouldReceive('exists')->with('auth.setup-password')->andReturnTrue();
-        View::shouldReceive('make')->once()->with('auth.setup-password', ['token' => $token])->andReturn('');
         $response = $this->get(route('password.setup', ['token' => $token]));
-        $response->assertOk()->assertHeader('Referrer-Policy', 'no-referrer');
+        $response->assertOk()->assertViewIs('auth.setup-password')
+            ->assertSee('action="'.route('password.setup.store').'"', false)
+            ->assertSee('name="_token"', false)->assertSee('name="password"', false)
+            ->assertSee('name="password_confirmation"', false)->assertSee('minlength="15"', false)
+            ->assertHeader('Referrer-Policy', 'no-referrer');
+        $this->assertTrue(str_contains($response->getContent(), 'name="token" value="'.$token.'"'));
         $this->assertTrue($response->headers->hasCacheControlDirective('no-store'));
         $this->assertFalse(str_contains(serialize(session()->all()), $token));
         $this->assertDatabaseHas('tautan_kata_sandi', ['jumlah_pemakaian' => 0, 'dipakai_pada' => null]);
@@ -150,10 +151,6 @@ class PasswordSetupTest extends AuthDatabaseTestCase
         $this->post('/atur-kata-sandi', $this->form($token))->assertGone();
         $this->assertTrue(Hash::check($password, $this->student->refresh()->password));
 
-        if (! Route::has('mahasiswa.jadwal.index')) {
-            Route::get('/_test/jadwal', fn () => response()->noContent())->name('mahasiswa.jadwal.index');
-            Route::getRoutes()->refreshNameLookups();
-        }
         $this->post('/login', ['username' => $this->student->username, 'password' => $password])
             ->assertRedirectToRoute('mahasiswa.jadwal.index');
         $this->assertAuthenticatedAs($this->student);
@@ -204,8 +201,9 @@ class PasswordSetupTest extends AuthDatabaseTestCase
             'activated' => $this->student->update(['password' => Str::random(20)]),
         };
         $before = $this->student->refresh()->password;
-        $this->get(route('password.setup', ['token' => $token]))->assertGone();
-        $this->post('/atur-kata-sandi', $this->form($token))->assertGone();
+        $this->get(route('password.setup', ['token' => $token]))->assertGone()
+            ->assertSee('Tautan Tidak Valid')->assertDontSee('name="token"', false);
+        $this->post('/atur-kata-sandi', $this->form($token))->assertGone()->assertSee('Tautan Tidak Valid');
         $this->assertSame($before, $this->student->refresh()->password);
     }
 

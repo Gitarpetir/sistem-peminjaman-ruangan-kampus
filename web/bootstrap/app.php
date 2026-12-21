@@ -8,6 +8,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -25,6 +26,14 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontFlash('token');
+        $exceptions->render(function (HttpException $e, Request $request) {
+            if ($e->getStatusCode() === 410 && $request->routeIs('password.setup', 'password.setup.store') && ! $request->expectsJson()) {
+                return response()->view('auth.setup-password', ['tokenValid' => false], 410, [
+                    'Cache-Control' => 'no-store, private',
+                    'Referrer-Policy' => 'no-referrer',
+                ]);
+            }
+        });
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

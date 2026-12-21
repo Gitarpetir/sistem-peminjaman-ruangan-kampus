@@ -18,21 +18,9 @@ class AuthenticationTest extends AuthDatabaseTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->withoutVite();
 
         $this->password = ' '.Str::random(18).' ';
-    }
-
-    private function registerDestinations(): void
-    {
-        // Tujuan login hanya tersedia di aplikasi pengujian selama modul belum siap.
-        foreach (self::accounts() as [$role, , $route]) {
-            if (! Route::has($route)) {
-                Route::get("/_test/{$role}", fn () => response()->noContent())
-                    ->middleware(['web', 'auth', 'active', "role:{$role}"])
-                    ->name($route);
-            }
-        }
-        Route::getRoutes()->refreshNameLookups();
     }
 
     public static function accounts(): array
@@ -69,7 +57,6 @@ class AuthenticationTest extends AuthDatabaseTestCase
     #[DataProvider('accounts')]
     public function test_login_uses_account_role_and_rotates_session(string $role, string $username, string $route): void
     {
-        $this->registerDestinations();
         $this->provideAccount($role, $username);
         $this->withSession(['marker' => true]);
         $oldId = session()->getId();
@@ -94,7 +81,6 @@ class AuthenticationTest extends AuthDatabaseTestCase
     #[DataProvider('accounts')]
     public function test_role_limits_direct_access_to_internal_routes(string $role, string $username, string $route): void
     {
-        $this->registerDestinations();
         $this->get(route($route))->assertRedirectToRoute('login');
         $this->provideAccount($role, $username);
         $this->post('/login', ['username' => $username, 'password' => $this->password])
@@ -105,7 +91,15 @@ class AuthenticationTest extends AuthDatabaseTestCase
         foreach (self::accounts() as [$targetRole, , $target]) {
             $response = $this->get(route($target));
             if ($targetRole === $role) {
-                $response->assertSuccessful();
+                $response->assertOk()->assertViewIs($target)
+                    ->assertSee(Auth::user()->name)->assertSee($username)
+                    ->assertSee($role === 'admin' ? 'Admin Prodi' : ucfirst($role))
+                    ->assertSee('data-sidebar', false)
+                    ->assertSee('action="'.route('logout').'"', false)
+                    ->assertSee('name="_token"', false);
+                if ($role !== 'admin') {
+                    $response->assertSee('Data jadwal belum tersedia')->assertDontSee('Pinjam Ruangan Sekarang');
+                }
             } else {
                 $response->assertForbidden();
             }
@@ -114,7 +108,6 @@ class AuthenticationTest extends AuthDatabaseTestCase
 
     public function test_deactivated_account_loses_its_existing_session(): void
     {
-        $this->registerDestinations();
         $account = $this->provideAccount();
         $this->post('/login', ['username' => 'admin', 'password' => $this->password])
             ->assertRedirectToRoute('admin.dashboard');
@@ -129,13 +122,10 @@ class AuthenticationTest extends AuthDatabaseTestCase
 
     public function test_dosen_cannot_submit_a_student_request(): void
     {
-        $this->registerDestinations();
-        Route::post('/_test/mahasiswa', fn () => response()->noContent())
-            ->middleware(['web', 'auth', 'active', 'role:mahasiswa']);
         $this->provideAccount('dosen', '00000002');
         $this->post('/login', ['username' => '00000002', 'password' => $this->password])
             ->assertRedirectToRoute('dosen.jadwal.index');
-        $this->post('/_test/mahasiswa', ['role' => 'mahasiswa'])->assertForbidden();
+        $this->post(route('mahasiswa.pj.ajukan', 1), ['role' => 'mahasiswa'])->assertForbidden();
     }
 
     public function test_invalid_fields_do_not_reach_authentication(): void
@@ -172,7 +162,6 @@ class AuthenticationTest extends AuthDatabaseTestCase
 
     public function test_failed_attempts_are_limited_temporarily(): void
     {
-        $this->registerDestinations();
         $this->provideAccount();
         $credentials = ['username' => 'admin', 'password' => Str::random(20)];
         for ($i = 0; $i < 5; $i++) {
@@ -200,7 +189,6 @@ class AuthenticationTest extends AuthDatabaseTestCase
 
     public function test_logout_invalidates_the_old_session_and_rotates_csrf_token(): void
     {
-        $this->registerDestinations();
         $this->provideAccount();
         $this->post('/login', ['username' => 'admin', 'password' => $this->password])
             ->assertRedirectToRoute('admin.dashboard');
@@ -235,19 +223,18 @@ class AuthenticationTest extends AuthDatabaseTestCase
         }
     }
 
-    public function test_login_requires_an_available_destination(): void
+    public function test_login_form_and_errors_render_without_role_selection(): void
     {
-        $this->provideAccount();
-        $response = $this->post('/login', ['username' => 'admin', 'password' => $this->password]);
+        $this->get('/login')->assertOk()->assertViewIs('auth.login')
+            ->assertSee('action="'.route('login.store').'"', false)
+            ->assertSee('name="_token"', false)->assertSee('name="username"', false)
+            ->assertSee('name="password"', false)->assertDontSee('name="role"', false);
 
-        if (Route::has('admin.dashboard')) {
-            $response->assertRedirectToRoute('admin.dashboard');
-            $this->assertAuthenticated();
-
-            return;
-        }
-
-        $response->assertServiceUnavailable();
+        $this->from('/login')->post('/login', ['username' => 'uji', 'password' => $this->password])
+            ->assertRedirectToRoute('login')->assertSessionHasErrors('username');
+        $this->withCookie(config('session.cookie'), session()->getId())
+            ->get('/login')->assertOk()->assertSee('Identitas atau kata sandi tidak sesuai.')
+            ->assertDontSee($this->password);
         $this->assertGuest();
     }
 }
