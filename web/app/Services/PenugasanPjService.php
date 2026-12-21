@@ -15,7 +15,7 @@ class PenugasanPjService
         return DB::transaction(function () use ($kelasId) {
             $id = $this->pelaku('mahasiswa');
             $kelas = $this->kunciKelas($kelasId);
-            $this->pastikanKosong($kelasId);
+            $this->pastikanKelasBisaMenerimaPj($kelas);
             $duplikat = DB::table('pengajuan_pj')->where('kelas_id', $kelasId)
                 ->where('mahasiswa_id', $id)->where('status', 'menunggu')->lockForUpdate()->first();
             abort_if($duplikat, 409, 'Pengajuan Anda masih menunggu.');
@@ -67,7 +67,7 @@ class PenugasanPjService
                 return;
             }
 
-            $this->pastikanKosong($kelasId);
+            $this->pastikanKelasBisaMenerimaPj($kelas);
             $calon = DB::table('users')->where('id', $pilihan->mahasiswa_id)
                 ->where('role', 'mahasiswa')->where('is_active', true)->sharedLock()->first(['id']);
             abort_unless($calon, 409, 'Akun mahasiswa tidak aktif.');
@@ -219,9 +219,13 @@ class PenugasanPjService
         return $kelas;
     }
 
-    private function pastikanKosong(int $kelasId): void
+    private function pastikanKelasBisaMenerimaPj(object $kelas): void
     {
-        $pj = DB::table('penugasan_pj')->where('kelas_id', $kelasId)->where('aktif', 1)
+        $jenis = DB::table('mata_kuliah')->where('id', $kelas->mata_kuliah_id)
+            ->sharedLock()->value('jenis');
+        abort_unless($jenis === 'teori', 422, 'PJ praktikum mengikuti PJ kelas teori. Ajukan atau setujui PJ melalui kelas teori.');
+
+        $pj = DB::table('penugasan_pj')->where('kelas_id', $kelas->id)->where('aktif', 1)
             ->lockForUpdate()->first();
         abort_if($pj, 409, 'Kelas sudah memiliki PJ aktif.');
     }
