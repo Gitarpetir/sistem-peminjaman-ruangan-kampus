@@ -12,6 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initModals();
     initScheduleEventModal();
     initAvailabilityFormValidation();
+    initBookingFormValidation();
+    initCancelBookingModal();
 });
 
 function initMobileSidebar() {
@@ -354,4 +356,103 @@ function initAvailabilityFormValidation() {
     });
 
     validate();
+}
+
+function initBookingFormValidation() {
+    const form = document.querySelector('[data-booking-form]');
+    if (!form) return;
+
+    const roomSelect = form.querySelector('[data-booking-room]');
+    const dateInput = form.querySelector('[data-booking-date]');
+    const startInput = form.querySelector('[data-booking-start]');
+    const endInput = form.querySelector('[data-booking-end]');
+    const warningBox = form.querySelector('[data-booking-warning]');
+    const submitBtn = form.querySelector('[data-booking-submit]');
+
+    const validate = () => {
+        let errorMessage = '';
+        const selectedOption = roomSelect?.selectedOptions?.[0];
+        const roomJenis = selectedOption?.getAttribute('data-room-jenis') || '';
+
+        if (dateInput?.value) {
+            const [year, month, day] = dateInput.value.split('-').map(Number);
+            const dayOfWeek = new Date(year, month - 1, day).getDay();
+
+            if (dayOfWeek === 0) {
+                errorMessage = 'Hari Minggu tutup dan tidak dapat dipilih untuk peminjaman (FR-02 & FR-09).';
+            } else if (dayOfWeek === 6 && roomJenis === 'kelas') {
+                errorMessage = 'Ruangan digunakan untuk perkuliahan mahasiswa magister pada hari Sabtu. Silakan pilih laboratorium.';
+            }
+        }
+
+        const startVal = startInput?.value || '';
+        const endVal = endInput?.value || '';
+
+        if (!errorMessage && startVal && endVal) {
+            if (startVal < '06:00' || endVal > '18:00') {
+                errorMessage = 'Seluruh durasi peminjaman harus berada dalam jam operasional 06.00–18.00 WITA.';
+            } else if (endVal <= startVal) {
+                errorMessage = 'Jam selesai harus lebih akhir dari jam mulai.';
+            }
+        }
+
+        if (warningBox) {
+            warningBox.textContent = errorMessage;
+            warningBox.classList.toggle('hidden', !errorMessage);
+        }
+
+        if (submitBtn) {
+            submitBtn.disabled = Boolean(errorMessage);
+        }
+
+        return !errorMessage;
+    };
+
+    [roomSelect, dateInput, startInput, endInput].forEach((el) => {
+        el?.addEventListener('change', validate);
+        el?.addEventListener('input', validate);
+    });
+
+    form.addEventListener('submit', (event) => {
+        if (!validate()) {
+            event.preventDefault();
+        }
+    });
+
+    validate();
+}
+
+function initCancelBookingModal() {
+    const modal = document.getElementById('cancel-booking-modal');
+    const form = document.getElementById('cancel-booking-form');
+    const summary = document.getElementById('cancel-booking-summary');
+    const note = document.getElementById('cancel-booking-note');
+
+    if (!modal || !form) return;
+
+    document.querySelectorAll('[data-cancel-booking-trigger]').forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+            const url = trigger.getAttribute('data-cancel-url') || '#';
+            const room = trigger.getAttribute('data-cancel-room') || 'Ruangan';
+            const schedule = trigger.getAttribute('data-cancel-schedule') || '';
+            const wasApproved = trigger.getAttribute('data-cancel-approved') === '1';
+
+            form.setAttribute('action', url);
+
+            if (summary) {
+                summary.textContent = schedule ? `${room} · ${schedule}` : room;
+            }
+
+            if (note) {
+                note.textContent = wasApproved
+                    ? 'Peminjaman yang sudah disetujui akan berubah menjadi Dibatalkan dan slot waktu langsung dibebaskan kembali.'
+                    : 'Pengajuan berstatus Menunggu akan berubah menjadi Dibatalkan dan tidak akan diproses oleh Admin Prodi.';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('overflow-hidden');
+        });
+    });
 }
