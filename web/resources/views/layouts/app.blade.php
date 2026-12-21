@@ -88,8 +88,8 @@
                 'items' => [
                     [
                         'label' => 'Akun & Aktivasi',
-                        'href' => $resolveUrl('admin.akun.index', '/admin/akun'),
-                        'active' => $isActiveMenu('admin.akun.*', 'admin/akun*'),
+                        'href' => route('admin.mahasiswa.index'),
+                        'active' => request()->routeIs('admin.mahasiswa.*'),
                         'icon' => 'users',
                     ],
                     [

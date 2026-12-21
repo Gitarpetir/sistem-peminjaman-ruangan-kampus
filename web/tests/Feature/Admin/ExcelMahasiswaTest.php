@@ -65,6 +65,38 @@ class ExcelMahasiswaTest extends AuthDatabaseTestCase
         return $user;
     }
 
+    public function test_halaman_impor_memuat_kesalahan_baris_dan_jumlah_berhasil(): void
+    {
+        $this->withoutVite();
+        $this->admin();
+        $this->get(self::BASE)->assertSee(route('admin.mahasiswa.template'))
+            ->assertSee('multipart/form-data')->assertSee('24 jam')->assertSee('mencabut tautan sebelumnya');
+        $this->from(self::BASE)->post(self::BASE.'/impor', ['file' => $this->upload([self::FIRST, self::FIRST])])
+            ->assertRedirect(self::BASE)->assertSessionHasErrors(['baris.3.nim', 'baris.3.email']);
+        $this->assertDatabaseCount('profil_mahasiswa', 0);
+        $this->withCookie(config('session.cookie'), session()->getId())->get(self::BASE)
+            ->assertSee('Baris 3, NIM')->assertSee('Baris 3, Email');
+        $this->post(self::BASE.'/impor', ['file' => $this->upload([self::FIRST, self::SECOND])])
+            ->assertRedirect(self::BASE)->assertSessionHas('success');
+        $this->get(self::BASE)->assertSee('2 mahasiswa berhasil diimpor')->assertSee('0000123');
+        $this->assertDatabaseCount('tautan_kata_sandi', 0);
+    }
+
+    public function test_konfirmasi_dan_ekspor_browser_tidak_menampilkan_tautan_mentah(): void
+    {
+        $this->withoutVite();
+        $this->admin();
+        $student = $this->student();
+        $url = self::BASE.'/'.$student->id.'/aktivasi';
+        $this->get(self::BASE)->assertSee('action="'.url($url).'"', false)
+            ->assertSee('form="ekspor-angkatan-form"', false)->assertSee('Tautan sebelumnya akan dicabut');
+        $this->post($url)->assertDownload('aktivasi-mahasiswa.xlsx');
+        $this->post(self::BASE.'/aktivasi/angkatan', ['angkatan' => 2025])->assertDownload('aktivasi-angkatan.xlsx');
+        $this->get(self::BASE)->assertDontSee('/atur-kata-sandi/')->assertDontSee('token_hash');
+        $this->from(self::BASE)->post(self::BASE.'/aktivasi/angkatan', ['angkatan' => 2026])
+            ->assertRedirect(self::BASE)->assertSessionHas('error');
+    }
+
     public function test_template_dan_impor_valid_menjaga_nim_dan_melewati_baris_kosong(): void
     {
         $this->admin();

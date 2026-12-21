@@ -22,6 +22,17 @@ class AkunMahasiswaService
         return User::query()->where('role', User::ROLE_MAHASISWA);
     }
 
+    public function detail(int $id): array
+    {
+        return $this->data($this->mahasiswa()->with('profilMahasiswa')->findOrFail($id));
+    }
+
+    public function angkatan(): array
+    {
+        return $this->mahasiswa()->join('profil_mahasiswa', 'users.id', '=', 'profil_mahasiswa.user_id')
+            ->distinct()->orderByDesc('angkatan')->pluck('angkatan')->all();
+    }
+
     public function daftar(array $filter): LengthAwarePaginator
     {
         $query = $this->mahasiswa()->with('profilMahasiswa');
@@ -34,6 +45,7 @@ class AkunMahasiswaService
             $query->whereRelation('profilMahasiswa', 'angkatan', $filter['angkatan']);
         }
         match ($filter['status'] ?? null) {
+            'semua_aktif' => $query->where('is_active', true),
             'nonaktif' => $query->where('is_active', false),
             'belum_aktivasi' => $query->where('is_active', true)->whereNull('password'),
             'aktif' => $query->where('is_active', true)->whereNotNull('password'),

@@ -6,28 +6,54 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\MahasiswaRequest;
 use App\Services\AkunMahasiswaService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class MahasiswaController extends Controller
 {
     public function __construct(private readonly AkunMahasiswaService $akun) {}
 
-    public function index(MahasiswaRequest $request): JsonResponse
+    public function index(MahasiswaRequest $request): JsonResponse|View
     {
-        return response()->json($this->akun->daftar($request->validated()));
+        $filter = $request->validated();
+        $mahasiswa = $this->akun->daftar($filter);
+
+        return $request->expectsJson() ? response()->json($mahasiswa) : view('admin.mahasiswa.index', [
+            'mahasiswa' => $mahasiswa, 'filter' => $filter, 'angkatan' => $this->akun->angkatan(),
+        ]);
     }
 
-    public function store(MahasiswaRequest $request): JsonResponse
+    public function create(): View
     {
-        return response()->json($this->akun->simpan($request->validated()), 201);
+        return view('admin.mahasiswa.form', ['mahasiswa' => null]);
     }
 
-    public function update(MahasiswaRequest $request, int $mahasiswa): JsonResponse
+    public function edit(int $mahasiswa): View
     {
-        return response()->json($this->akun->simpan($request->validated(), $mahasiswa));
+        return view('admin.mahasiswa.form', ['mahasiswa' => $this->akun->detail($mahasiswa)]);
     }
 
-    public function status(MahasiswaRequest $request, int $mahasiswa): JsonResponse
+    public function store(MahasiswaRequest $request): JsonResponse|RedirectResponse
     {
-        return response()->json($this->akun->ubahStatus($mahasiswa, $request->boolean('is_active')));
+        $data = $this->akun->simpan($request->validated());
+
+        return $request->expectsJson() ? response()->json($data, 201)
+            : to_route('admin.mahasiswa.index')->with('success', 'Mahasiswa berhasil ditambahkan.');
+    }
+
+    public function update(MahasiswaRequest $request, int $mahasiswa): JsonResponse|RedirectResponse
+    {
+        $data = $this->akun->simpan($request->validated(), $mahasiswa);
+
+        return $request->expectsJson() ? response()->json($data)
+            : to_route('admin.mahasiswa.index')->with('success', 'Data mahasiswa berhasil diperbarui.');
+    }
+
+    public function status(MahasiswaRequest $request, int $mahasiswa): JsonResponse|RedirectResponse
+    {
+        $data = $this->akun->ubahStatus($mahasiswa, $request->boolean('is_active'));
+
+        return $request->expectsJson() ? response()->json($data)
+            : back()->with('success', $data['is_active'] ? 'Akun berhasil diaktifkan.' : 'Akun berhasil dinonaktifkan.');
     }
 }

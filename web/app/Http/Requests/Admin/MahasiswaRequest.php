@@ -7,13 +7,30 @@ use Illuminate\Validation\Rule;
 
 class MahasiswaRequest extends FormRequest
 {
+    public function messages(): array
+    {
+        if ($this->expectsJson()) {
+            return [];
+        }
+
+        return [
+            'required' => 'Kolom ini wajib diisi.',
+            'nim.unique' => 'NIM sudah digunakan.',
+            'email.unique' => 'Email sudah digunakan.',
+            'email.email' => 'Masukkan alamat email yang valid.',
+            'max.string' => 'Gunakan maksimal :max karakter.',
+            'angkatan.*' => 'Masukkan angkatan berupa bilangan bulat antara 0 dan 65535.',
+            'status.in' => 'Pilih status akun yang tersedia.',
+        ];
+    }
+
     public function rules(): array
     {
         if ($this->routeIs('admin.mahasiswa.index')) {
             return [
                 'q' => ['nullable', 'string'],
                 'angkatan' => ['nullable', 'integer', 'between:0,65535'],
-                'status' => ['nullable', Rule::in(['aktif', 'nonaktif', 'belum_aktivasi'])],
+                'status' => ['nullable', Rule::in(['semua_aktif', 'aktif', 'nonaktif', 'belum_aktivasi'])],
                 'page' => ['integer', 'min:1'],
             ];
         }
