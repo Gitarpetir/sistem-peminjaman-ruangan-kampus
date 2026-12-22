@@ -19,10 +19,9 @@
     $isPjAktif = $isPj ?? (
         $role === 'mahasiswa'
         && $user
-        && (
-            (method_exists($user, 'isPjAktif') && $user->isPjAktif())
-            || (method_exists($user, 'penugasanPjAktif') && $user->penugasanPjAktif()->exists())
-        )
+        && class_exists(\App\Services\AksesPjService::class)
+        && method_exists(\App\Services\AksesPjService::class, 'punyaPenugasanAktif')
+        && app(\App\Services\AksesPjService::class)->punyaPenugasanAktif()
     );
 
     $resolveUrl = static function (string $routeName, string $fallbackPath): string {
