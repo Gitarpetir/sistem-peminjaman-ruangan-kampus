@@ -2,32 +2,35 @@
 
 namespace App\Services;
 
+use App\Models\JadwalUtama;
+use App\Models\PenugasanPj;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class AksesPjService
 {
     public function bolehKelolaJadwal(int $jadwalId): bool
     {
-        // Jangan percaya kelas_id dari formulir saat memeriksa jadwal.
-        $kelasId = DB::table('jadwal_utama')->whereNull('deleted_at')->where('id', $jadwalId)->value('kelas_id');
-
-        return $kelasId !== null && $this->bolehKelola($kelasId);
+        // Kuliah dan praktikum memakai kelas yang sama. SoftDeletes menyaring jadwal terhapus.
+        return JadwalUtama::whereKey($jadwalId)
+            ->whereIn('kelas_id', $this->penugasanAktif()->select('kelas_id'))->exists();
     }
 
     public function bolehKelola(int $kelasId): bool
     {
+        return $this->penugasanAktif()->where('kelas_id', $kelasId)->exists();
+    }
+
+    private function penugasanAktif(): Builder
+    {
         $user = Auth::user();
-        if ($user?->role !== 'mahasiswa' || ! $user->is_active) {
-            return false;
+        if ($user?->role !== User::ROLE_MAHASISWA || ! $user->is_active) {
+            return PenugasanPj::whereRaw('1 = 0');
         }
 
-        return DB::table('penugasan_pj as pj')
-            ->join('users as u', 'u.id', '=', 'pj.mahasiswa_id')
-            ->join('kelas as k', 'k.id', '=', 'pj.kelas_id')
-            ->join('semester as s', 's.id', '=', 'k.semester_id')
-            ->where('u.id', $user->id)->where('u.role', 'mahasiswa')->where('u.is_active', true)
-            ->where('pj.kelas_id', $kelasId)->where('pj.aktif', 1)->whereNull('pj.berakhir_pada')
-            ->where('s.aktif', 1)->exists();
+        return PenugasanPj::where('mahasiswa_id', $user->id)->where('aktif', 1)->whereNull('berakhir_pada')
+            ->whereHas('mahasiswa', fn (Builder $q) => $q->where('role', User::ROLE_MAHASISWA)->where('is_active', true))
+            ->whereRelation('kelas.semester', 'aktif', 1);
     }
 }
