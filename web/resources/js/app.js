@@ -14,6 +14,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initAvailabilityFormValidation();
     initBookingFormValidation();
     initCancelBookingModal();
+    initResignPjModal();
+    initPjScheduleFormValidation();
 });
 
 function initMobileSidebar() {
@@ -454,5 +456,103 @@ function initCancelBookingModal() {
             modal.setAttribute('aria-hidden', 'false');
             document.body.classList.add('overflow-hidden');
         });
+    });
+}
+
+function initResignPjModal() {
+    const modal = document.getElementById('resign-pj-modal');
+    const form = document.getElementById('resign-pj-form');
+    const kelasLabel = document.getElementById('resign-pj-kelas');
+    const checkbox = document.getElementById('resign-pj-checkbox');
+    const submitBtn = document.getElementById('resign-pj-submit');
+
+    if (!modal || !form) return;
+
+    checkbox?.addEventListener('change', () => {
+        if (submitBtn) submitBtn.disabled = !checkbox.checked;
+    });
+
+    document.querySelectorAll('[data-resign-pj-trigger]').forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+            form.setAttribute('action', trigger.getAttribute('data-resign-url') || '#');
+            if (kelasLabel) {
+                kelasLabel.textContent = trigger.getAttribute('data-resign-kelas') || 'Kelas PJ';
+            }
+            if (checkbox) checkbox.checked = false;
+            if (submitBtn) submitBtn.disabled = true;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('overflow-hidden');
+        });
+    });
+}
+
+function initPjScheduleFormValidation() {
+    document.querySelectorAll('[data-pj-schedule-form]').forEach((form) => {
+        const roomSelect = form.querySelector('[data-pj-room]');
+        const dateInput = form.querySelector('[data-pj-date]');
+        const daySelect = form.querySelector('[data-pj-day]');
+        const startInput = form.querySelector('[data-pj-start]');
+        const endInput = form.querySelector('[data-pj-end]');
+        const warningBox = form.querySelector('[data-pj-warning]');
+        const submitBtn = form.querySelector('[data-pj-submit]');
+
+        const validate = () => {
+            let errorMessage = '';
+            const selectedOption = roomSelect?.selectedOptions?.[0];
+            const roomJenis = selectedOption?.getAttribute('data-room-jenis') || '';
+
+            if (dateInput?.value) {
+                const [year, month, day] = dateInput.value.split('-').map(Number);
+                const dayOfWeek = new Date(year, month - 1, day).getDay();
+
+                if (dayOfWeek === 0) {
+                    errorMessage = 'Hari Minggu tutup dan tidak dapat dipilih (FR-02).';
+                } else if (dayOfWeek === 6 && roomJenis === 'kelas') {
+                    errorMessage = 'Ruangan digunakan untuk perkuliahan mahasiswa magister pada hari Sabtu. Pilih laboratorium untuk jadwal hari Sabtu.';
+                }
+            }
+
+            if (!errorMessage && daySelect?.value === '6' && roomJenis === 'kelas') {
+                errorMessage = 'Pada hari Sabtu, ruang kelas A12–A16 digunakan mahasiswa magister. Silakan pilih laboratorium.';
+            }
+
+            const startVal = startInput?.value || '';
+            const endVal = endInput?.value || '';
+
+            if (!errorMessage && startVal && endVal) {
+                if (startVal < '06:00' || endVal > '18:00') {
+                    errorMessage = 'Jam pelaksanaan harus berada dalam jam operasional 06.00–18.00 WITA.';
+                } else if (endVal <= startVal) {
+                    errorMessage = 'Jam selesai harus lebih akhir dari jam mulai.';
+                }
+            }
+
+            if (warningBox) {
+                warningBox.textContent = errorMessage;
+                warningBox.classList.toggle('hidden', !errorMessage);
+            }
+
+            if (submitBtn) {
+                submitBtn.disabled = Boolean(errorMessage);
+            }
+
+            return !errorMessage;
+        };
+
+        [roomSelect, dateInput, daySelect, startInput, endInput].forEach((el) => {
+            el?.addEventListener('change', validate);
+            el?.addEventListener('input', validate);
+        });
+
+        form.addEventListener('submit', (event) => {
+            if (!validate()) {
+                event.preventDefault();
+            }
+        });
+
+        validate();
     });
 }
