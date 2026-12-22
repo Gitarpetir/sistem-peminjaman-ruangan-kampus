@@ -19,9 +19,16 @@
     $isPjAktif = $isPj ?? (
         $role === 'mahasiswa'
         && $user
+        && (bool) ($user->is_active ?? true)
         && (
             (method_exists($user, 'isPjAktif') && $user->isPjAktif())
-            || (method_exists($user, 'penugasanPjAktif') && $user->penugasanPjAktif()->exists())
+            || (
+                method_exists($user, 'penugasanPjAktif')
+                && $user->penugasanPjAktif()
+                    ->whereNull('berakhir_pada')
+                    ->whereRelation('kelas.semester', 'aktif', 1)
+                    ->exists()
+            )
         )
     );
 
