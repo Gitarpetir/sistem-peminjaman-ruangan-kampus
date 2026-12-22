@@ -11,14 +11,18 @@
 @endphp
 
 @section('content')
-    <x-schedule-calendar
-        :action-url="$actionUrl"
-        :ruangans="$ruangans ?? []"
-        :mata-kuliahs="$mataKuliahs ?? []"
-        :events="$events ?? []"
-        :view-mode="$viewMode ?? 'harian'"
-        :selected-date="$selectedDate ?? null"
-        :read-only="true"
-        :show-my-courses-filter="false"
-    />
+    @isset($events)
+        <x-schedule-calendar
+            :action-url="$actionUrl"
+            :ruangans="$ruangans ?? []"
+            :mata-kuliahs="$mataKuliahs ?? []"
+            :events="$events ?? []"
+            :view-mode="$viewMode ?? 'harian'"
+            :selected-date="$selectedDate ?? null"
+            :read-only="true"
+            :show-my-courses-filter="false"
+        />
+    @else
+        <x-alert type="info" :dismissible="false">Data jadwal belum tersedia. Ketersediaan ruangan belum dapat ditentukan.</x-alert>
+    @endisset
 @endsection

@@ -2,16 +2,6 @@
 
 @section('title', 'Masuk')
 
-@php
-    use Illuminate\Support\Facades\Route;
-
-    $loginAction = $action ?? (
-        Route::has('login.store')
-            ? route('login.store')
-            : (Route::has('login') ? route('login') : url('/login'))
-    );
-@endphp
-
 @section('content')
     <div class="rounded-2xl bg-white p-7 shadow-2xl ring-1 ring-white/15 sm:p-9">
         {{-- Header Logo & Judul sesuai Gambar 8 --}}
@@ -34,7 +24,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ $loginAction }}" class="mt-6 space-y-4" novalidate>
+        <form method="POST" action="{{ route('login.store') }}" class="mt-6 space-y-4" novalidate>
             @csrf
 
             <div>

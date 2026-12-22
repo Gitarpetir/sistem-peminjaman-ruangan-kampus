@@ -3,19 +3,9 @@
 @section('title', 'Atur Kata Sandi')
 
 @php
-    use Illuminate\Support\Facades\Route;
-
     $isTokenValid = $tokenValid ?? true;
     $targetUser = $user ?? $mahasiswa ?? null;
-    $tokenValue = $token ?? request('token') ?? request()->route('token');
-
-    $submitAction = $action ?? (
-        Route::has('password.activate.store')
-            ? route('password.activate.store')
-            : url()->current()
-    );
-
-    $loginUrl = Route::has('login') ? route('login') : url('/login');
+    $loginUrl = route('login');
 @endphp
 
 @section('content')
@@ -71,12 +61,9 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ $submitAction }}" class="mt-5 space-y-4" novalidate>
+            <form method="POST" action="{{ route('password.setup.store') }}" class="mt-5 space-y-4" novalidate>
                 @csrf
-
-                @if ($tokenValue)
-                    <input type="hidden" name="token" value="{{ $tokenValue }}">
-                @endif
+                <input type="hidden" name="token" value="{{ $token }}">
 
                 <div>
                     <label for="password" class="form-label">Kata Sandi Baru</label>
