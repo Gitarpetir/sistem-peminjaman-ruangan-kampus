@@ -18,11 +18,26 @@ Semua pengguna harus login untuk melihat jadwal dan menggunakan fitur aplikasi. 
 
 #### Bagaimana pengguna mendapatkan akun?
 
-- **Mahasiswa** menggunakan NIM sebagai username. Admin mengelola data per angkatan yang memuat NIM unik, nama, email, dan profil mahasiswa. Admin bisa membuat tautan pengaturan kata sandi sekaligus untuk satu angkatan. Setiap mahasiswa mendapat tautan berbeda untuk membuat dan mengonfirmasi kata sandinya sendiri.
+- **Mahasiswa** menggunakan NIM sebagai username. Admin mengelola data per angkatan yang memuat NIM unik, nama, email, dan profil mahasiswa. Admin dapat menambahkan akun satu per satu atau mengimpor data mahasiswa melalui Excel.
 - **Dosen** menggunakan NIP sebagai username. Admin membuat akun dengan NIP unik dan memberikan kata sandi langsung kepada masing-masing dosen. Dosen bisa langsung login tanpa perlu mengatur ulang kata sandi.
 - **Admin Prodi** masuk dengan akun admin yang sudah disiapkan.
 
-Hanya admin yang bisa mengunduh rekap Excel berisi **NIM**, **Nama**, **Tautan Atur Kata Sandi**, dan **Status**. Admin mengirimkan tautan milik masing-masing mahasiswa secara pribadi. File rekap tetap dipegang admin.
+#### Bagaimana admin mengimpor akun mahasiswa?
+
+1. Admin Prodi dengan akun aktif mengunduh template Excel `.xlsx`. Urutan kolomnya adalah **NIM**, **Nama**, **Email**, dan **Angkatan**. Pertahankan format teks pada kolom NIM agar angka nol di depan tetap tersimpan.
+2. Admin mengisi satu baris per mahasiswa, lalu mengunggah berkas. Sistem melewati baris kosong. Setiap baris yang berisi data harus memiliki keempat nilai. Sistem menolak formula, alamat email yang tidak valid, dan angkatan yang bukan bilangan bulat.
+3. Sistem memeriksa apakah NIM atau email berulang dalam berkas atau sudah dipakai oleh akun yang ada. Jika ada kesalahan data, sistem menunjukkan nomor baris, kolom, dan alasannya. **Jika satu baris gagal, seluruh impor dibatalkan.** Admin memperbaiki berkas lalu mengunggahnya kembali.
+4. Jika semua baris berhasil, sistem menyimpan akun dan profil mahasiswa baru tanpa menimpa akun lama. Kata sandi awal masih kosong. Admin menerbitkan tautan aktivasi secara terpisah setelah impor.
+
+Lihat [panduan impor mahasiswa dan ekspor tautan aktivasi](Impor-Mahasiswa.md) untuk batas ukuran berkas, jumlah baris, dan aturan setiap kolom.
+
+#### Bagaimana mahasiswa mengatur kata sandi?
+
+Admin menerbitkan tautan untuk satu mahasiswa atau sekaligus untuk satu angkatan. Hanya mahasiswa dengan akun aktif yang belum membuat kata sandi yang mendapat tautan. Setiap mahasiswa mendapat tautan berbeda yang berlaku selama **24 jam** sejak diterbitkan.
+
+Saat menerbitkan tautan, hanya admin yang bisa mengunduh rekap Excel berisi **NIM**, **Nama**, **Tautan Atur Kata Sandi**, dan **Status**. Admin mengirimkan tautan milik masing-masing mahasiswa secara pribadi. File rekap tetap dipegang admin.
+
+Mahasiswa membuka tautan untuk membuat dan mengonfirmasi kata sandinya. Tautan hanya dapat digunakan sekali dan baru dianggap terpakai setelah kata sandi berhasil disimpan. Penerbitan ulang mencabut tautan lama. Jika pembuatan rekap gagal, sistem membatalkan penerbitan sehingga tautan lama yang masih berlaku tetap dapat digunakan.
 
 #### Apa yang boleh dilakukan setelah login?
 
@@ -58,7 +73,7 @@ Jika PJ berhenti atau dicabut saat semester masih berjalan, kelas kembali terbuk
 
 Admin bisa melihat riwayat pengajuan, pembatalan, keputusan, pengunduran diri, pencabutan, dan berakhirnya penugasan. Setiap catatan memuat waktu, pelaku, mahasiswa terkait, kelas, semester, serta status sebelum dan sesudah tindakan.
 
-**Masih perlu keputusan tim** — Identitas login admin, masa berlaku dan batas pemakaian tautan, serta cara menangani pengajuan PJ yang masih menunggu saat semester berganti. Usulan awal untuk tautan adalah sekali pakai dengan masa berlaku terbatas.
+**Masih perlu keputusan tim** — Identitas login admin dan cara menangani pengajuan PJ yang masih menunggu saat semester berganti.
 
 ### FR-02 — Informasi ruangan
 

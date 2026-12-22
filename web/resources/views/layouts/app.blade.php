@@ -88,8 +88,8 @@
                 'items' => [
                     [
                         'label' => 'Akun & Aktivasi',
-                        'href' => $resolveUrl('admin.akun.index', '/admin/akun'),
-                        'active' => $isActiveMenu('admin.akun.*', 'admin/akun*'),
+                        'href' => route('admin.mahasiswa.index'),
+                        'active' => request()->routeIs('admin.mahasiswa.*', 'admin.dosen.*'),
                         'icon' => 'users',
                     ],
                     [
@@ -100,13 +100,13 @@
                     ],
                     [
                         'label' => 'Penugasan PJ',
-                        'href' => $resolveUrl('admin.pj.index', '/admin/pj'),
+                        'href' => route('admin.pj.pengajuan'),
                         'active' => $isActiveMenu('admin.pj.*', 'admin/pj*'),
                         'icon' => 'badge',
                     ],
                     [
                         'label' => 'Kontak Admin',
-                        'href' => $resolveUrl('admin.kontak-admin.index', '/admin/kontak-admin'),
+                        'href' => route('admin.kontak-admin.index'),
                         'active' => $isActiveMenu('admin.kontak-admin.*', 'admin/kontak-admin*'),
                         'icon' => 'chat',
                     ],
@@ -197,7 +197,7 @@
                     ],
                     [
                         'label' => 'Kontak Admin',
-                        'href' => $resolveUrl('mahasiswa.kontak-admin.index', '/mahasiswa/kontak-admin'),
+                        'href' => route('mahasiswa.kontak-admin.index'),
                         'active' => $isActiveMenu('mahasiswa.kontak-admin.*', 'mahasiswa/kontak-admin*'),
                         'icon' => 'chat',
                     ],

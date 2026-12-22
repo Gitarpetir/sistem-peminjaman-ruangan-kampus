@@ -19,7 +19,14 @@ class AksesPjService
 
     public function bolehKelola(int $kelasId): bool
     {
-        return $this->penugasanAktif()->where('kelas_id', $kelasId)->exists();
+        return $this->punyaPenugasanAktif($kelasId);
+    }
+
+    public function punyaPenugasanAktif(?int $kelasId = null): bool
+    {
+        return $this->penugasanAktif()
+            ->when($kelasId !== null, fn (Builder $q) => $q->where('kelas_id', $kelasId))
+            ->exists();
     }
 
     private function penugasanAktif(): Builder
