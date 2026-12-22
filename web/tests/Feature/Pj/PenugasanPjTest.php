@@ -3,9 +3,13 @@
 namespace Tests\Feature\Pj;
 
 use App\Events\AktivitasPj;
+use App\Models\JadwalUtama;
 use App\Models\Kelas;
+use App\Models\LogAktivitas;
+use App\Models\MataKuliah;
 use App\Models\PengajuanPj;
 use App\Models\PenugasanPj;
+use App\Models\Ruangan;
 use App\Models\User;
 use App\Services\AksesPjService;
 use Illuminate\Support\Facades\DB;
@@ -128,15 +132,42 @@ class PenugasanPjTest extends PjDatabaseTestCase
         $this->masuk(3);
         $this->assertFalse($akses->bolehKelola(11));
         $this->masuk(2);
-        DB::statement('CREATE TEMP TABLE jadwal_utama (id INTEGER, kelas_id INTEGER, jenis_kegiatan TEXT, deleted_at TEXT)');
-        DB::statement("INSERT INTO jadwal_utama VALUES (101,11,'kuliah',NULL),(102,11,'praktikum',NULL),(103,12,'praktikum',NULL)");
-        $this->assertTrue($akses->bolehKelolaJadwal(101));
-        $this->assertTrue($akses->bolehKelolaJadwal(102));
-        $this->assertFalse($akses->bolehKelolaJadwal(103));
+        $teori = Kelas::findOrFail(11)->mataKuliah;
+        $praktikum = $this->praktikum($teori);
+        $kuliah = $this->jadwal(11, $teori);
+        $lab = $this->jadwal(11, $praktikum);
+        $paralel = $this->jadwal(12, $praktikum);
+        $this->assertTrue($akses->punyaPenugasanAktif());
+        $this->assertTrue($akses->bolehKelolaJadwal($kuliah->id));
+        $this->assertTrue($akses->bolehKelolaJadwal($lab->id));
+        $this->assertFalse($akses->bolehKelolaJadwal($paralel->id));
+        $this->assertFalse($akses->bolehKelolaJadwal($this->jadwal(21, $teori)->id));
+        $this->assertFalse($akses->bolehKelolaJadwal(999));
+        $lab->delete();
+        $this->assertSoftDeleted($lab);
+        $this->assertFalse($akses->bolehKelolaJadwal($lab->id));
         DB::table('semester')->where('id', 1)->update(['aktif' => null]);
+        $this->assertFalse($akses->punyaPenugasanAktif());
         $this->assertFalse($akses->bolehKelola(11));
+        $this->assertFalse($akses->bolehKelolaJadwal($kuliah->id));
         $this->masuk(1);
         $this->ditolak(fn () => $this->pj->setujui($pending));
+    }
+
+    private function jadwal(int $kelasId, MataKuliah $mk): JadwalUtama
+    {
+        $semester = Kelas::findOrFail($kelasId)->semester;
+        $lab = $mk->jenis === 'praktikum';
+        $ruangan = Ruangan::create([
+            'nama' => 'Ruang Uji '.$kelasId.' '.$mk->kode, 'jenis' => $lab ? 'laboratorium' : 'kelas', 'kapasitas' => 30,
+        ]);
+
+        return JadwalUtama::create([
+            'kelas_id' => $kelasId, 'mata_kuliah_id' => $mk->id, 'ruangan_id' => $ruangan->id,
+            'jenis_kegiatan' => $lab ? 'praktikum' : 'kuliah', 'hari' => $lab ? 2 : 1,
+            'jam_mulai' => '08:00', 'jam_selesai' => $lab ? '09:40' : '10:30',
+            'berlaku_mulai' => $semester->tanggal_mulai, 'berlaku_sampai' => $semester->tanggal_selesai, 'dibuat_oleh' => 1,
+        ]);
     }
 
     public function test_praktikum_tidak_bisa_memiliki_pj_sendiri_melalui_pengajuan_langsung(): void
@@ -169,6 +200,56 @@ class PenugasanPjTest extends PjDatabaseTestCase
         $this->assertSame('menunggu', $pengajuan->refresh()->status);
         $this->assertDatabaseCount('log_aktivitas', 0);
         $this->assertFalse(PenugasanPj::where('kelas_id', $kelas->id)->exists());
+    }
+
+    public function test_nama_paralel_yang_sama_tidak_memberi_akses_ke_mata_kuliah_lain(): void
+    {
+        $mk = MataKuliah::create([
+            'kode' => 'TI102', 'nama' => 'Jaringan', 'jenis' => 'teori', 'kategori' => 'wajib', 'sks' => 3,
+        ]);
+        $lain = $mk->kelas()->create(['semester_id' => 1, 'nama' => 'A']);
+        $jadwal = $this->jadwal($lain->id, $mk);
+        $awal = $this->jadwal(11, Kelas::findOrFail(11)->mataKuliah);
+        $akses = app(AksesPjService::class);
+        $a = $this->ajukan(2);
+        $this->masuk(1);
+        $this->pj->setujui($a);
+        $this->masuk(2);
+        $this->assertTrue($akses->bolehKelolaJadwal($awal->id));
+        $this->assertFalse($akses->bolehKelolaJadwal($jadwal->id));
+        $b = $this->ajukan(2, $lain->id);
+        $this->masuk(1);
+        $this->pj->setujui($b);
+        $this->masuk(2);
+        $this->assertTrue($akses->bolehKelolaJadwal($jadwal->id));
+        $this->pj->mundur(PengajuanPj::findOrFail($a)->penugasan->id, true);
+        $this->assertFalse($akses->bolehKelolaJadwal($awal->id));
+        $this->assertTrue($akses->bolehKelolaJadwal($jadwal->id));
+    }
+
+    public function test_jadwal_ditolak_setelah_pencabutan_dan_saat_akun_nonaktif(): void
+    {
+        $jadwal = $this->jadwal(11, Kelas::findOrFail(11)->mataKuliah);
+        $akses = app(AksesPjService::class);
+        $id = $this->ajukan(2);
+        $this->masuk(1);
+        $this->pj->setujui($id);
+        foreach ([1, 3, 4] as $user) {
+            $this->masuk($user);
+            $this->assertFalse($akses->bolehKelolaJadwal($jadwal->id));
+        }
+        $this->masuk(2);
+        $this->assertTrue($akses->punyaPenugasanAktif());
+        $this->assertTrue($akses->bolehKelolaJadwal($jadwal->id));
+        User::whereKey(2)->update(['is_active' => false]);
+        $this->assertFalse($akses->punyaPenugasanAktif());
+        $this->assertFalse($akses->bolehKelolaJadwal($jadwal->id));
+        User::whereKey(2)->update(['is_active' => true]);
+        $this->masuk(1);
+        $this->pj->cabut(PenugasanPj::sole()->id);
+        $this->masuk(2);
+        $this->assertFalse($akses->punyaPenugasanAktif());
+        $this->assertFalse($akses->bolehKelolaJadwal($jadwal->id));
     }
 
     public function test_status_akun_diperiksa_ulang(): void
@@ -214,6 +295,23 @@ class PenugasanPjTest extends PjDatabaseTestCase
         $this->assertDatabaseCount('log_aktivitas', 2);
     }
 
+    public function test_log_yang_ditolak_model_membatalkan_persetujuan_dan_penolakan_otomatis(): void
+    {
+        $id = $this->ajukan(2);
+        $this->ajukan(3);
+        $this->masuk(1);
+        LogAktivitas::creating(fn (LogAktivitas $log) => $log->jenis_tindakan === 'pj.ditolak' ? false : null);
+        try {
+            $this->pj->setujui($id);
+            $this->fail('Persetujuan tanpa riwayat harus dibatalkan.');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('Pencatatan aktivitas PJ gagal.', $e->getMessage());
+        }
+        $this->assertSame(2, PengajuanPj::where('status', 'menunggu')->count());
+        $this->assertDatabaseCount('penugasan_pj', 0);
+        $this->assertDatabaseCount('log_aktivitas', 2);
+    }
+
     public function test_riwayat_mencatat_setiap_tindakan_dan_membatasi_akses(): void
     {
         $this->pj->batalkan($this->ajukan(2));
@@ -230,7 +328,7 @@ class PenugasanPjTest extends PjDatabaseTestCase
         $this->pj->setujui($d);
         $this->pj->cabut(2, 'Pencabutan admin');
 
-        $log = DB::table('log_aktivitas')->orderBy('id')->get();
+        $log = LogAktivitas::orderBy('id')->get();
         $this->assertSame([
             'pj.diajukan', 'pj.dibatalkan', 'pj.diajukan', 'pj.diajukan', 'pj.diajukan',
             'pj.ditolak', 'pj.disetujui', 'pj.ditolak', 'pj.mundur', 'pj.diajukan',
@@ -244,7 +342,14 @@ class PenugasanPjTest extends PjDatabaseTestCase
         $this->assertSame('disetujui', $log[6]->status_sesudah);
         $this->assertNotEmpty($log[6]->created_at);
         $this->assertSame(['kelas_id' => 11, 'pengajuan_id' => $a, 'penugasan_id' => 1],
-            json_decode($log[6]->data, true));
+            $log[6]->data);
+        foreach ($log as $entri) {
+            $this->assertSame(1, $entri->semester->id);
+            $this->assertSame($entri->pelaku_id, $entri->pelaku?->id);
+            $this->assertSame($entri->data['kelas_id'], $entri->subjek->kelas_id);
+            $this->assertSame($entri->penggunaTerkait->id, $entri->subjek->mahasiswa_id);
+            $this->assertInstanceOf($entri->data['penugasan_id'] ? PenugasanPj::class : PengajuanPj::class, $entri->subjek);
+        }
         $this->assertSame(12, $this->pj->riwayat()->total());
         $this->assertSame(5, $this->pj->riwayat(1, 2)->total());
         $this->masuk(2);

@@ -8,6 +8,7 @@ use App\Models\PengajuanPj;
 use App\Models\PenugasanPj;
 use App\Models\Semester;
 use App\Models\User;
+use Illuminate\Support\Facades\Schema;
 use Tests\Feature\Auth\AuthDatabaseTestCase;
 
 class PjTanpaLogTest extends AuthDatabaseTestCase
@@ -15,6 +16,8 @@ class PjTanpaLogTest extends AuthDatabaseTestCase
     public function test_daftar_tetap_tersedia_tetapi_transaksi_diblokir_tanpa_log(): void
     {
         $this->withoutVite();
+        // Uji pengaman dependensi secara terisolasi dalam transaksi SQLite.
+        Schema::drop('log_aktivitas');
         $admin = User::factory()->admin()->create();
         $mhs = User::factory()->create();
         $s = Semester::create(['tahun_akademik' => '2026/2027', 'jenis' => 'ganjil', 'aktif' => 1,

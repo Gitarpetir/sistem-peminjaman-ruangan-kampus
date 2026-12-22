@@ -3,12 +3,15 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Kelas;
+use App\Models\LogAktivitas;
 use App\Models\MataKuliah;
+use App\Models\Peminjaman;
 use App\Models\PengajuanPj;
 use App\Models\PenugasanPj;
+use App\Models\Ruangan;
 use App\Models\Semester;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\Feature\Auth\AuthDatabaseTestCase;
 
 class DashboardTest extends AuthDatabaseTestCase
@@ -31,9 +34,38 @@ class DashboardTest extends AuthDatabaseTestCase
         $this->assertGuest();
     }
 
+    public function test_ringkasan_ruangan_peminjaman_dan_kondisi_kosong(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $response = $this->get(route('admin.dashboard'))->assertOk()->assertViewIs('admin.dashboard')
+            ->assertViewHas('totalMenunggu', 0)->assertViewHas('totalRuangan', 0)->assertViewHas('totalPeminjaman', 0)
+            ->assertSee('Tidak ada pengajuan PJ yang menunggu persetujuan.')->assertSee('Belum ada aktivitas.')
+            ->assertSee('0 mahasiswa')->assertDontSee('Data belum tersedia')->assertDontSee('masih dalam pengembangan');
+        $this->assertSame(['mahasiswa' => 0, 'dosen' => 0, 'aktif' => 1, 'nonaktif' => 0], (array) $response->viewData('akun'));
+        $this->assertCount(0, $response->viewData('aktivitas'));
+
+        $ruangan = Ruangan::create(['kode' => 'A12', 'nama' => 'A12', 'jenis' => 'kelas', 'kapasitas' => 40]);
+        Ruangan::create(['nama' => 'Laboratorium Big Data', 'jenis' => 'laboratorium', 'kapasitas' => 50, 'jumlah_komputer' => 50]);
+        Peminjaman::create([
+            'pemohon_id' => User::factory()->create()->id, 'ruangan_id' => $ruangan->id,
+            'tanggal' => '2026-10-12', 'jam_mulai' => '13:00:00', 'jam_selesai' => '15:00:00',
+            'keperluan' => 'Diskusi tugas akhir',
+        ]);
+
+        $this->get(route('admin.dashboard'))->assertOk()
+            ->assertViewHas('totalRuangan', 2)->assertViewHas('totalPeminjaman', 1);
+    }
+
     public function test_angka_nol_dibedakan_dari_tabel_yang_belum_tersedia(): void
     {
         $this->actingAs(User::factory()->admin()->create());
+        foreach ([
+            'verifikasi_surat', 'peminjaman', 'perpindahan_pertemuan', 'pengajuan_jadwal_permanen',
+            'pertemuan', 'jadwal_utama', 'fasilitas_ruangan', 'log_aktivitas', 'ruangan',
+        ] as $tabel) {
+            Schema::drop($tabel);
+        }
+
         $response = $this->get(route('admin.dashboard'))->assertOk()->assertViewIs('admin.dashboard')
             ->assertViewHas('totalMenunggu', 0)->assertSee('Tidak ada pengajuan PJ yang menunggu persetujuan.')
             ->assertSee('0 mahasiswa')->assertDontSee('masih dalam pengembangan');
@@ -80,12 +112,19 @@ class DashboardTest extends AuthDatabaseTestCase
 
     public function test_aktivitas_terbaru_hanya_menampilkan_jenis_dan_waktu(): void
     {
-        $this->actingAs(User::factory()->admin()->create());
-        // Simulasi kontrak listener Issue #4 dalam transaksi SQLite pengujian.
-        DB::statement('CREATE TABLE log_aktivitas (id INTEGER PRIMARY KEY, jenis_tindakan TEXT, created_at TEXT, data TEXT)');
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin);
         $this->get(route('admin.dashboard'))->assertSee('Belum ada aktivitas.');
         foreach (range(1, 6) as $i) {
-            DB::table('log_aktivitas')->insert(['jenis_tindakan' => "pj.tindakan_$i", 'created_at' => now(), 'data' => 'Detail internal']);
+            $log = new LogAktivitas([
+                'pelaku_id' => $admin->id,
+                'jenis_tindakan' => "pj.tindakan_$i",
+                'subjek_type' => User::class,
+                'subjek_id' => $admin->id,
+                'data' => ['catatan' => 'Detail internal'],
+            ]);
+            $log->created_at = now();
+            $log->save();
         }
         $this->get(route('admin.dashboard'))->assertOk()
             ->assertSeeInOrder(['Pj tindakan 6', 'Pj tindakan 5', 'Pj tindakan 4', 'Pj tindakan 3', 'Pj tindakan 2'])

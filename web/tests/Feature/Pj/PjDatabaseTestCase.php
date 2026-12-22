@@ -7,7 +7,6 @@ use App\Models\MataKuliah;
 use App\Models\Semester;
 use App\Models\User;
 use App\Services\PenugasanPjService;
-use Illuminate\Support\Facades\DB;
 use Tests\Feature\Auth\AuthDatabaseTestCase;
 
 abstract class PjDatabaseTestCase extends AuthDatabaseTestCase
@@ -44,12 +43,6 @@ abstract class PjDatabaseTestCase extends AuthDatabaseTestCase
                 'id' => $id, 'semester_id' => $semester, 'mata_kuliah_id' => $teori->id, 'nama' => $nama,
             ]);
         }
-
-        // Hanya tabel yang belum tersedia di PR #13 disimulasikan dalam transaksi tes.
-        // Schema::hasColumns memeriksa skema utama SQLite. RefreshDatabase membatalkan DDL ini.
-        DB::statement('CREATE TABLE log_aktivitas (id INTEGER PRIMARY KEY, pelaku_id INTEGER,
-            jenis_tindakan TEXT, subjek_type TEXT, subjek_id INTEGER NOT NULL, pengguna_terkait_id INTEGER,
-            semester_id INTEGER, status_sebelum TEXT, status_sesudah TEXT, alasan TEXT, data TEXT, created_at TEXT)');
     }
 
     protected function masuk(int $id): void
@@ -64,13 +57,18 @@ abstract class PjDatabaseTestCase extends AuthDatabaseTestCase
         return $this->pj->ajukan($kelas);
     }
 
+    protected function praktikum(MataKuliah $teori): MataKuliah
+    {
+        return MataKuliah::create([
+            'kode' => 'TI101P', 'nama' => 'Praktikum Basis Data', 'sks' => 1,
+            'jenis' => 'praktikum', 'kategori' => 'wajib', 'teori_id' => $teori->id,
+        ]);
+    }
+
     protected function kelasPraktikumTerpisah(): Kelas
     {
         $teori = Kelas::findOrFail(11);
-        $praktikum = MataKuliah::create([
-            'kode' => 'TI101P', 'nama' => 'Praktikum Basis Data', 'sks' => 1,
-            'jenis' => 'praktikum', 'kategori' => 'wajib', 'teori_id' => $teori->mata_kuliah_id,
-        ]);
+        $praktikum = $this->praktikum($teori->mataKuliah);
 
         return $praktikum->kelas()->create(['semester_id' => $teori->semester_id, 'nama' => 'A']);
     }

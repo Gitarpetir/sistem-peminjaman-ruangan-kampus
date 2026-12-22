@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use App\Models\LogAktivitas;
+use App\Models\Peminjaman;
 use App\Models\PengajuanPj;
 use App\Models\PenugasanPj;
+use App\Models\Ruangan;
 use App\Models\User;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class DashboardAdminService
@@ -35,8 +37,8 @@ class DashboardAdminService
             'pengajuanTerbaru' => $menunggu->with([
                 'mahasiswa:id,name,username', 'kelas.mataKuliah:id,nama', 'kelas.semester:id,tahun_akademik,jenis',
             ])->latest()->orderByDesc('id')->limit(5)->get(),
-            'totalRuangan' => Schema::hasTable('ruangan') ? DB::table('ruangan')->count() : null,
-            'totalPeminjaman' => Schema::hasTable('peminjaman') ? DB::table('peminjaman')->count() : null,
+            'totalRuangan' => Schema::hasTable('ruangan') ? Ruangan::count() : null,
+            'totalPeminjaman' => Schema::hasTable('peminjaman') ? Peminjaman::count() : null,
             'aktivitas' => $this->aktivitasTerbaru(),
         ];
     }
@@ -47,7 +49,7 @@ class DashboardAdminService
             return null;
         }
 
-        return DB::table('log_aktivitas')->latest()->orderByDesc('id')->limit(5)
+        return LogAktivitas::query()->latest('created_at')->orderByDesc('id')->limit(5)
             ->get(['jenis_tindakan', 'created_at']);
     }
 }
