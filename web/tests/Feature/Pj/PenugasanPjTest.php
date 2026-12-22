@@ -52,15 +52,16 @@ class PenugasanPjTest extends PjDatabaseTestCase
         $this->post($url)->assertForbidden();
         $this->masuk(2);
         $this->post($url, ['mahasiswa_id' => 3])->assertRedirect();
-        $this->assertDatabaseHas('pengajuan_pj', ['mahasiswa_id' => 2, 'status' => 'menunggu']);
+        $pengajuanId = PengajuanPj::sole()->id;
+        $this->assertDatabaseHas('pengajuan_pj', ['id' => $pengajuanId, 'mahasiswa_id' => 2, 'status' => 'menunggu']);
         $this->post($url)->assertConflict();
         $this->masuk(3);
-        $this->post(route('mahasiswa.pj.batalkan', 1))->assertForbidden();
+        $this->post(route('mahasiswa.pj.batalkan', $pengajuanId))->assertForbidden();
         $this->masuk(2);
-        $this->post(route('mahasiswa.pj.batalkan', 1))->assertRedirect();
+        $this->post(route('mahasiswa.pj.batalkan', $pengajuanId))->assertRedirect();
         $this->masuk(1);
-        $this->ditolak(fn () => $this->pj->setujui(1));
-        $this->assertDatabaseHas('pengajuan_pj', ['status' => 'dibatalkan']);
+        $this->ditolak(fn () => $this->pj->setujui($pengajuanId));
+        $this->assertDatabaseHas('pengajuan_pj', ['id' => $pengajuanId, 'status' => 'dibatalkan']);
     }
 
     public function test_persetujuan_hanya_menolak_pesaing_di_kelas_yang_sama(): void
@@ -98,23 +99,25 @@ class PenugasanPjTest extends PjDatabaseTestCase
         $this->pj->setujui($a);
         $this->pj->setujui($b);
         $this->assertEqualsCanonicalizing([11, 12], User::findOrFail(2)->penugasanPjAktif()->pluck('kelas_id')->all());
+        $pjA = PengajuanPj::findOrFail($a)->penugasan->id;
         $this->assertTrue(PengajuanPj::findOrFail($a)->penugasan->is(Kelas::findOrFail(11)->penugasanAktif));
         $this->masuk(3);
-        $this->ditolak(fn () => $this->pj->mundur(1, true), 403);
+        $this->ditolak(fn () => $this->pj->mundur($pjA, true), 403);
         $this->masuk(2);
-        $this->ditolak(fn () => $this->pj->cabut(1), 403);
-        $url = route('mahasiswa.pj.mundur', 1);
+        $this->ditolak(fn () => $this->pj->cabut($pjA), 403);
+        $url = route('mahasiswa.pj.mundur', $pjA);
         $this->postJson($url)->assertUnprocessable();
         $this->post($url, ['konfirmasi' => true])->assertRedirect();
         $akses = app(AksesPjService::class);
         $this->assertFalse($akses->bolehKelola(11));
         $this->assertTrue($akses->bolehKelola(12));
-        $this->assertDatabaseHas('penugasan_pj', ['id' => 1, 'aktif' => null, 'alasan_berakhir' => 'mundur']);
+        $this->assertDatabaseHas('penugasan_pj', ['id' => $pjA, 'aktif' => null, 'alasan_berakhir' => 'mundur']);
         $baru = $this->ajukan(3);
         $this->masuk(1);
         $this->pj->setujui($baru);
-        $this->pj->cabut(3);
-        $this->assertDatabaseHas('penugasan_pj', ['id' => 3, 'aktif' => null, 'alasan_berakhir' => 'dicabut']);
+        $pjBaru = PengajuanPj::findOrFail($baru)->penugasan->id;
+        $this->pj->cabut($pjBaru);
+        $this->assertDatabaseHas('penugasan_pj', ['id' => $pjBaru, 'aktif' => null, 'alasan_berakhir' => 'dicabut']);
         $this->assertDatabaseCount('penugasan_pj', 3);
         $this->ajukan(2);
         $this->assertSame('mahasiswa', auth()->user()->role);
@@ -321,12 +324,14 @@ class PenugasanPjTest extends PjDatabaseTestCase
         $this->masuk(1);
         $this->pj->tolak($c, 'Ditolak admin');
         $this->pj->setujui($a);
+        $pjA = PengajuanPj::findOrFail($a)->penugasan->id;
         $this->masuk(2);
-        $this->pj->mundur(1, true);
+        $this->pj->mundur($pjA, true);
         $d = $this->ajukan(3);
         $this->masuk(1);
         $this->pj->setujui($d);
-        $this->pj->cabut(2, 'Pencabutan admin');
+        $pjD = PengajuanPj::findOrFail($d)->penugasan->id;
+        $this->pj->cabut($pjD, 'Pencabutan admin');
 
         $log = LogAktivitas::orderBy('id')->get();
         $this->assertSame([
@@ -341,7 +346,7 @@ class PenugasanPjTest extends PjDatabaseTestCase
         $this->assertSame('menunggu', $log[6]->status_sebelum);
         $this->assertSame('disetujui', $log[6]->status_sesudah);
         $this->assertNotEmpty($log[6]->created_at);
-        $this->assertSame(['kelas_id' => 11, 'pengajuan_id' => $a, 'penugasan_id' => 1],
+        $this->assertSame(['kelas_id' => 11, 'pengajuan_id' => $a, 'penugasan_id' => $pjA],
             $log[6]->data);
         foreach ($log as $entri) {
             $this->assertSame(1, $entri->semester->id);

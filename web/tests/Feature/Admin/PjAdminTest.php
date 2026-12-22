@@ -3,11 +3,11 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Kelas;
+use App\Models\LogAktivitas;
 use App\Models\PengajuanPj;
 use App\Models\PenugasanPj;
 use App\Models\User;
-use Illuminate\Database\QueryException;
-use Illuminate\Support\Facades\DB;
+use RuntimeException;
 use Tests\Feature\Pj\PjDatabaseTestCase;
 
 class PjAdminTest extends PjDatabaseTestCase
@@ -17,11 +17,12 @@ class PjAdminTest extends PjDatabaseTestCase
         $id = $this->ajukan(2);
         $this->masuk(1);
         $this->pj->setujui($id);
+        $penugasanId = PengajuanPj::findOrFail($id)->penugasan->id;
         $lain = $this->ajukan(3, 12);
         auth()->logout();
         User::whereKey(5)->update(['is_active' => false]);
         foreach ([0 => 401, 2 => 403, 4 => 403, 5 => 401] as $user => $status) {
-            foreach (['pengajuan', 'aktif', 'riwayat', "pengajuan/$lain/setujui", "pengajuan/$lain/tolak", 'penugasan/1/cabut'] as $path) {
+            foreach (['pengajuan', 'aktif', 'riwayat', "pengajuan/$lain/setujui", "pengajuan/$lain/tolak", "penugasan/$penugasanId/cabut"] as $path) {
                 if ($user) {
                     $this->masuk($user);
                 }
@@ -29,7 +30,7 @@ class PjAdminTest extends PjDatabaseTestCase
             }
         }
         $this->assertDatabaseHas('pengajuan_pj', ['id' => $lain, 'status' => 'menunggu']);
-        $this->assertDatabaseHas('penugasan_pj', ['id' => 1, 'aktif' => 1]);
+        $this->assertDatabaseHas('penugasan_pj', ['id' => $penugasanId, 'aktif' => 1]);
     }
 
     public function test_keputusan_paralel_pencabutan_dan_riwayat(): void
@@ -109,13 +110,13 @@ class PjAdminTest extends PjDatabaseTestCase
     {
         $id = $this->ajukan(2);
         $this->masuk(1);
-        DB::statement("CREATE TEMP TRIGGER gagal_log BEFORE INSERT ON log_aktivitas BEGIN SELECT RAISE(ABORT, 'gagal mencatat'); END");
+        LogAktivitas::creating(fn () => false);
         $this->withoutExceptionHandling();
         try {
             $this->patchJson("/admin/pj/pengajuan/$id/setujui");
             $this->fail('Persetujuan harus dibatalkan.');
-        } catch (QueryException $e) {
-            $this->assertStringContainsString('gagal mencatat', $e->getMessage());
+        } catch (RuntimeException $e) {
+            $this->assertSame('Pencatatan aktivitas PJ gagal.', $e->getMessage());
         }
         $this->assertSame('menunggu', PengajuanPj::findOrFail($id)->status);
         $this->assertSame(0, PenugasanPj::count());

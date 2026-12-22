@@ -8,6 +8,7 @@ use App\Models\PengajuanPj;
 use App\Models\PenugasanPj;
 use App\Models\Semester;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Feature\Auth\AuthDatabaseTestCase;
 
@@ -16,7 +17,11 @@ class PjTanpaLogTest extends AuthDatabaseTestCase
     public function test_daftar_tetap_tersedia_tetapi_transaksi_diblokir_tanpa_log(): void
     {
         $this->withoutVite();
-        // Uji pengaman dependensi secara terisolasi dalam transaksi SQLite.
+        // Uji pengaman dependensi secara terisolasi. Pada MariaDB, DDL melakukan commit implisit
+        // sehingga level transaksi ditutup lebih dulu agar DB::transaction() berikutnya tetap sinkron.
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::rollBack(0);
+        }
         Schema::drop('log_aktivitas');
         $admin = User::factory()->admin()->create();
         $mhs = User::factory()->create();
