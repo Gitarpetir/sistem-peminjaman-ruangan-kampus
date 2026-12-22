@@ -39,7 +39,7 @@ class HalamanMahasiswaTest extends AuthDatabaseTestCase
     {
         $this->actingAs(User::factory()->admin()->create());
         $this->get(self::URL)->assertOk()->assertSee('Belum ada akun mahasiswa.')
-            ->assertSee(route('admin.mahasiswa.create'))->assertDontSee(route('admin.dosen.index'));
+            ->assertSee(route('admin.mahasiswa.create'))->assertSee('href="'.route('admin.dosen.index').'"', false);
         $this->get(self::URL.'/tambah')->assertOk()->assertSee('name="_token"', false)
             ->assertSee('name="nim"', false)->assertDontSee('name="password"', false);
         $this->post(self::URL, self::DATA)->assertRedirect(self::URL)->assertSessionHas('success');

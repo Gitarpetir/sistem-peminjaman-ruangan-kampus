@@ -6,10 +6,21 @@ use App\Events\AktivitasPj;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class PenugasanPjService
 {
+    public const LOG_BELUM_TERSEDIA = 'Pencatatan aktivitas belum tersedia. Perubahan penugasan dan riwayat PJ belum dapat digunakan.';
+
+    public function logTersedia(): bool
+    {
+        return Schema::hasColumns('log_aktivitas', [
+            'id', 'pelaku_id', 'jenis_tindakan', 'subjek_type', 'subjek_id', 'pengguna_terkait_id',
+            'semester_id', 'status_sebelum', 'status_sesudah', 'alasan', 'data', 'created_at',
+        ]);
+    }
+
     public function ajukan(int $kelasId): int
     {
         return DB::transaction(function () use ($kelasId) {
@@ -202,6 +213,7 @@ class PenugasanPjService
         $id = DB::table('users')->where('id', $user->id)->where('role', $role)
             ->where('is_active', true)->sharedLock()->value('id');
         abort_unless($id, 403);
+        abort_unless($this->logTersedia(), 503, self::LOG_BELUM_TERSEDIA);
 
         return $id;
     }

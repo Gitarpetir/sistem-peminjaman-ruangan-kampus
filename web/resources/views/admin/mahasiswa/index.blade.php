@@ -7,10 +7,7 @@
 @section('content')
     <div class="space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <nav class="flex gap-5 text-sm font-semibold" aria-label="Jenis akun">
-                <span aria-current="page" class="border-b-2 border-[#275dad] py-2 text-[#275dad]">Mahasiswa</span>
-                <span aria-disabled="true" class="py-2 text-slate-400">Dosen</span>
-            </nav>
+            <x-tab-akun />
             <a href="{{ route('admin.mahasiswa.create') }}" class="btn-primary">+ Tambah mahasiswa</a>
         </div>
 

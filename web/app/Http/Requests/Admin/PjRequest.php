@@ -13,7 +13,7 @@ class PjRequest extends FormRequest
             return [
                 'alasan' => match ($this->route()->getName()) {
                     'admin.pj.tolak' => ['required', 'string', 'max:1000'],
-                    'admin.pj.cabut' => ['nullable', 'string', 'max:1000'],
+                    'admin.pj.cabut' => [$this->expectsJson() ? 'nullable' : 'required', 'string', 'max:1000'],
                     default => 'missing',
                 },
                 'mahasiswa_id' => 'missing',
@@ -38,6 +38,16 @@ class PjRequest extends FormRequest
             'status' => $this->routeIs('admin.pj.pengajuan')
                 ? ['nullable', Rule::in(['menunggu', 'disetujui', 'ditolak', 'dibatalkan'])]
                 : 'missing',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return $this->expectsJson() ? [] : [
+            'alasan.required' => 'Masukkan alasan keputusan.',
+            'alasan.max' => 'Alasan maksimal 1.000 karakter.',
+            'q.max' => 'Pencarian maksimal 150 karakter.',
+            'exists' => 'Pilihan tidak ditemukan.',
         ];
     }
 }

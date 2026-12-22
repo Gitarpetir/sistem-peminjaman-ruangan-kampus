@@ -1,9 +1,13 @@
 <?php
 
 use App\Http\Controllers\Mahasiswa\PjController;
+use App\Services\AksesPjService;
 use Illuminate\Support\Facades\Route;
 
 Route::view('jadwal', 'mahasiswa.jadwal.index')->name('jadwal.index');
+Route::get('kontak-admin', fn (AksesPjService $akses) => view('kontak-admin.index', [
+    'admin' => false, 'isPj' => $akses->punyaPenugasanAktif(),
+]))->name('kontak-admin.index');
 
 Route::post('kelas/{kelas}/pengajuan-pj', [PjController::class, 'ajukan'])
     ->whereNumber('kelas')->name('pj.ajukan');

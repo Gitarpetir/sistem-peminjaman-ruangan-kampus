@@ -17,6 +17,11 @@ class AksesPjService
 
     public function bolehKelola(int $kelasId): bool
     {
+        return $this->punyaPenugasanAktif($kelasId);
+    }
+
+    public function punyaPenugasanAktif(?int $kelasId = null): bool
+    {
         $user = Auth::user();
         if ($user?->role !== 'mahasiswa' || ! $user->is_active) {
             return false;
@@ -27,7 +32,8 @@ class AksesPjService
             ->join('kelas as k', 'k.id', '=', 'pj.kelas_id')
             ->join('semester as s', 's.id', '=', 'k.semester_id')
             ->where('u.id', $user->id)->where('u.role', 'mahasiswa')->where('u.is_active', true)
-            ->where('pj.kelas_id', $kelasId)->where('pj.aktif', 1)->whereNull('pj.berakhir_pada')
+            ->when($kelasId !== null, fn ($query) => $query->where('pj.kelas_id', $kelasId))
+            ->where('pj.aktif', 1)->whereNull('pj.berakhir_pada')
             ->where('s.aktif', 1)->exists();
     }
 }

@@ -7,6 +7,19 @@ use Illuminate\Validation\Rule;
 
 class DosenRequest extends FormRequest
 {
+    public function messages(): array
+    {
+        return $this->expectsJson() ? [] : [
+            'required' => 'Kolom ini wajib diisi.',
+            'nip.unique' => 'NIP sudah digunakan.',
+            'email.unique' => 'Email sudah digunakan.',
+            'email.email' => 'Masukkan alamat email yang valid.',
+            'max.string' => 'Gunakan maksimal :max karakter.',
+            'password.min' => 'Kata sandi minimal 15 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi harus sama.',
+        ];
+    }
+
     public function rules(): array
     {
         if ($this->routeIs('admin.dosen.index')) {

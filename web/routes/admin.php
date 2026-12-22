@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\PjController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', DashboardController::class)->name('dashboard');
+Route::view('kontak-admin', 'kontak-admin.index', ['admin' => true])->name('kontak-admin.index');
 
 Route::prefix('pj')->name('pj.')->group(function () {
     Route::get('/pengajuan', [PjController::class, 'pengajuan'])->name('pengajuan');
@@ -33,6 +34,9 @@ Route::prefix('mahasiswa')->name('mahasiswa.')->group(function () {
 });
 
 Route::prefix('dosen')->name('dosen.')->group(function () {
+    Route::get('/tambah', [DosenController::class, 'create'])->name('create');
+    Route::get('/{dosen}/edit', [DosenController::class, 'edit'])->whereNumber('dosen')->name('edit');
+    Route::get('/{dosen}/password', [DosenController::class, 'editPassword'])->whereNumber('dosen')->name('password.edit');
     Route::get('/', [DosenController::class, 'index'])->name('index');
     Route::post('/', [DosenController::class, 'store'])->name('store');
     Route::put('/{dosen}', [DosenController::class, 'update'])->whereNumber('dosen')->name('update');

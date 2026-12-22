@@ -42,7 +42,7 @@
         <div class="grid min-w-0 gap-5 xl:grid-cols-3">
             <section class="card min-w-0 xl:col-span-2">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
-                    <h2 class="font-bold text-[#14274e]">Pengajuan PJ terbaru</h2>
+                    <h2 class="font-bold text-[#14274e]"><a class="hover:underline" href="{{ route('admin.pj.pengajuan', ['status' => 'menunggu']) }}">Pengajuan PJ terbaru →</a></h2>
                     <x-status-badge status="menunggu" />
                 </div>
                 <ul class="divide-y divide-slate-100">

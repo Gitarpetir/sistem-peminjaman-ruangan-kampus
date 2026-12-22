@@ -23,6 +23,11 @@ class AkunDosenService
         return User::query()->where('role', User::ROLE_DOSEN);
     }
 
+    public function detail(int $id): array
+    {
+        return $this->data($this->dosen()->findOrFail($id, ['id', 'username', 'name', 'email', 'is_active']));
+    }
+
     public function daftar(array $filter): LengthAwarePaginator
     {
         $query = $this->dosen()->select('id', 'username', 'name', 'email', 'is_active');

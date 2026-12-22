@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\Kelas;
+use App\Models\Semester;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Query\Builder;
@@ -27,6 +29,21 @@ class DaftarPjService
             ->addSelect('p.mulai_pada', 'p.pengajuan_id')
             ->where('p.aktif', 1)->whereNull('p.berakhir_pada')->where('s.aktif', 1)
             ->orderByDesc('p.mulai_pada')->orderByDesc('p.id')->paginate(15)->appends($filter);
+    }
+
+    public function pilihan(string $tab, ?LengthAwarePaginator $hasil): array
+    {
+        $semester = Semester::orderByDesc('tanggal_mulai')->get()->keyBy('id');
+        if ($tab !== 'riwayat') {
+            $kelas = Kelas::with('mataKuliah:id,nama')->orderByDesc('semester_id')->orderBy('nama')->get();
+
+            return compact('semester', 'kelas');
+        }
+
+        $mahasiswa = User::where('role', User::ROLE_MAHASISWA)->orderBy('name')->get(['id', 'username', 'name'])->keyBy('id');
+        $pelaku = User::whereIn('id', collect($hasil?->items())->pluck('pelaku_id')->filter()->unique())->pluck('name', 'id');
+
+        return compact('semester', 'mahasiswa', 'pelaku');
     }
 
     private function daftar(Builder $query, array $filter): Builder

@@ -46,7 +46,8 @@ abstract class PjDatabaseTestCase extends AuthDatabaseTestCase
         }
 
         // Hanya tabel yang belum tersedia di PR #13 disimulasikan dalam transaksi tes.
-        DB::statement('CREATE TEMP TABLE log_aktivitas (id INTEGER PRIMARY KEY, pelaku_id INTEGER,
+        // Schema::hasColumns memeriksa skema utama SQLite. RefreshDatabase membatalkan DDL ini.
+        DB::statement('CREATE TABLE log_aktivitas (id INTEGER PRIMARY KEY, pelaku_id INTEGER,
             jenis_tindakan TEXT, subjek_type TEXT, subjek_id INTEGER NOT NULL, pengguna_terkait_id INTEGER,
             semester_id INTEGER, status_sebelum TEXT, status_sesudah TEXT, alasan TEXT, data TEXT, created_at TEXT)');
     }
