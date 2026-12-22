@@ -75,7 +75,7 @@
             </button>
 
             @if ($action)
-                <form method="{{ $httpMethod === 'GET' ? 'GET' : 'POST' }}" action="{{ $action }}">
+                <form id="{{ $id }}-form" method="{{ $httpMethod === 'GET' ? 'GET' : 'POST' }}" action="{{ $action }}">
                     @if ($httpMethod !== 'GET')
                         @csrf
                     @endif

@@ -10,64 +10,14 @@ use App\Models\MataKuliah;
 use App\Models\PengajuanPj;
 use App\Models\PenugasanPj;
 use App\Models\Ruangan;
-use App\Models\Semester;
 use App\Models\User;
 use App\Services\AksesPjService;
-use App\Services\PenugasanPjService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use Tests\Feature\Auth\AuthDatabaseTestCase;
 
-class PenugasanPjTest extends AuthDatabaseTestCase
+class PenugasanPjTest extends PjDatabaseTestCase
 {
-    private PenugasanPjService $pj;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->pj = app(PenugasanPjService::class);
-        User::factory()->admin()->create(['id' => 1]);
-        User::factory()->create(['id' => 2]);
-        User::factory()->create(['id' => 3]);
-        User::factory()->dosen()->create(['id' => 4]);
-        User::factory()->admin()->create(['id' => 5, 'username' => 'admin-uji']);
-
-        foreach ([
-            [1, '2026/2027', 'ganjil', '2026-08-24', '2026-12-18'],
-            [2, '2026/2027', 'genap', '2027-02-01', '2027-06-18'],
-            [3, '2027/2028', 'ganjil', '2027-08-23', '2027-12-17'],
-        ] as [$id, $tahun, $jenis, $mulai, $selesai]) {
-            Semester::forceCreate([
-                'id' => $id, 'tahun_akademik' => $tahun, 'jenis' => $jenis,
-                'tanggal_mulai' => $mulai, 'tanggal_selesai' => $selesai,
-                'aktif' => $id === 1 ? 1 : null,
-            ]);
-        }
-        $teori = MataKuliah::create([
-            'kode' => 'TI101', 'nama' => 'Basis Data', 'sks' => 3,
-            'jenis' => 'teori', 'kategori' => 'wajib',
-        ]);
-        foreach ([[11, 1, 'A'], [12, 1, 'B'], [21, 2, 'A']] as [$id, $semester, $nama]) {
-            Kelas::forceCreate([
-                'id' => $id, 'semester_id' => $semester, 'mata_kuliah_id' => $teori->id, 'nama' => $nama,
-            ]);
-        }
-
-    }
-
-    private function masuk(int $id): void
-    {
-        $this->actingAs(User::findOrFail($id));
-    }
-
-    private function ajukan(int $user, int $kelas = 11): int
-    {
-        $this->masuk($user);
-
-        return $this->pj->ajukan($kelas);
-    }
-
     private function ditolak(callable $aksi, int $status = 409): void
     {
         try {
@@ -102,15 +52,16 @@ class PenugasanPjTest extends AuthDatabaseTestCase
         $this->post($url)->assertForbidden();
         $this->masuk(2);
         $this->post($url, ['mahasiswa_id' => 3])->assertRedirect();
-        $this->assertDatabaseHas('pengajuan_pj', ['mahasiswa_id' => 2, 'status' => 'menunggu']);
+        $pengajuanId = PengajuanPj::sole()->id;
+        $this->assertDatabaseHas('pengajuan_pj', ['id' => $pengajuanId, 'mahasiswa_id' => 2, 'status' => 'menunggu']);
         $this->post($url)->assertConflict();
         $this->masuk(3);
-        $this->post(route('mahasiswa.pj.batalkan', 1))->assertForbidden();
+        $this->post(route('mahasiswa.pj.batalkan', $pengajuanId))->assertForbidden();
         $this->masuk(2);
-        $this->post(route('mahasiswa.pj.batalkan', 1))->assertRedirect();
+        $this->post(route('mahasiswa.pj.batalkan', $pengajuanId))->assertRedirect();
         $this->masuk(1);
-        $this->ditolak(fn () => $this->pj->setujui(1));
-        $this->assertDatabaseHas('pengajuan_pj', ['status' => 'dibatalkan']);
+        $this->ditolak(fn () => $this->pj->setujui($pengajuanId));
+        $this->assertDatabaseHas('pengajuan_pj', ['id' => $pengajuanId, 'status' => 'dibatalkan']);
     }
 
     public function test_persetujuan_hanya_menolak_pesaing_di_kelas_yang_sama(): void
@@ -148,23 +99,25 @@ class PenugasanPjTest extends AuthDatabaseTestCase
         $this->pj->setujui($a);
         $this->pj->setujui($b);
         $this->assertEqualsCanonicalizing([11, 12], User::findOrFail(2)->penugasanPjAktif()->pluck('kelas_id')->all());
+        $pjA = PengajuanPj::findOrFail($a)->penugasan->id;
         $this->assertTrue(PengajuanPj::findOrFail($a)->penugasan->is(Kelas::findOrFail(11)->penugasanAktif));
         $this->masuk(3);
-        $this->ditolak(fn () => $this->pj->mundur(1, true), 403);
+        $this->ditolak(fn () => $this->pj->mundur($pjA, true), 403);
         $this->masuk(2);
-        $this->ditolak(fn () => $this->pj->cabut(1), 403);
-        $url = route('mahasiswa.pj.mundur', 1);
+        $this->ditolak(fn () => $this->pj->cabut($pjA), 403);
+        $url = route('mahasiswa.pj.mundur', $pjA);
         $this->postJson($url)->assertUnprocessable();
         $this->post($url, ['konfirmasi' => true])->assertRedirect();
         $akses = app(AksesPjService::class);
         $this->assertFalse($akses->bolehKelola(11));
         $this->assertTrue($akses->bolehKelola(12));
-        $this->assertDatabaseHas('penugasan_pj', ['id' => 1, 'aktif' => null, 'alasan_berakhir' => 'mundur']);
+        $this->assertDatabaseHas('penugasan_pj', ['id' => $pjA, 'aktif' => null, 'alasan_berakhir' => 'mundur']);
         $baru = $this->ajukan(3);
         $this->masuk(1);
         $this->pj->setujui($baru);
-        $this->pj->cabut(3);
-        $this->assertDatabaseHas('penugasan_pj', ['id' => 3, 'aktif' => null, 'alasan_berakhir' => 'dicabut']);
+        $pjBaru = PengajuanPj::findOrFail($baru)->penugasan->id;
+        $this->pj->cabut($pjBaru);
+        $this->assertDatabaseHas('penugasan_pj', ['id' => $pjBaru, 'aktif' => null, 'alasan_berakhir' => 'dicabut']);
         $this->assertDatabaseCount('penugasan_pj', 3);
         $this->ajukan(2);
         $this->assertSame('mahasiswa', auth()->user()->role);
@@ -187,6 +140,7 @@ class PenugasanPjTest extends AuthDatabaseTestCase
         $kuliah = $this->jadwal(11, $teori);
         $lab = $this->jadwal(11, $praktikum);
         $paralel = $this->jadwal(12, $praktikum);
+        $this->assertTrue($akses->punyaPenugasanAktif());
         $this->assertTrue($akses->bolehKelolaJadwal($kuliah->id));
         $this->assertTrue($akses->bolehKelolaJadwal($lab->id));
         $this->assertFalse($akses->bolehKelolaJadwal($paralel->id));
@@ -196,6 +150,7 @@ class PenugasanPjTest extends AuthDatabaseTestCase
         $this->assertSoftDeleted($lab);
         $this->assertFalse($akses->bolehKelolaJadwal($lab->id));
         DB::table('semester')->where('id', 1)->update(['aktif' => null]);
+        $this->assertFalse($akses->punyaPenugasanAktif());
         $this->assertFalse($akses->bolehKelola(11));
         $this->assertFalse($akses->bolehKelolaJadwal($kuliah->id));
         $this->masuk(1);
@@ -216,22 +171,6 @@ class PenugasanPjTest extends AuthDatabaseTestCase
             'jam_mulai' => '08:00', 'jam_selesai' => $lab ? '09:40' : '10:30',
             'berlaku_mulai' => $semester->tanggal_mulai, 'berlaku_sampai' => $semester->tanggal_selesai, 'dibuat_oleh' => 1,
         ]);
-    }
-
-    private function praktikum(MataKuliah $teori): MataKuliah
-    {
-        return MataKuliah::create([
-            'kode' => 'TI101P', 'nama' => 'Praktikum Basis Data', 'sks' => 1,
-            'jenis' => 'praktikum', 'kategori' => 'wajib', 'teori_id' => $teori->id,
-        ]);
-    }
-
-    private function kelasPraktikumTerpisah(): Kelas
-    {
-        $teori = Kelas::findOrFail(11);
-        $praktikum = $this->praktikum($teori->mataKuliah);
-
-        return $praktikum->kelas()->create(['semester_id' => $teori->semester_id, 'nama' => 'A']);
     }
 
     public function test_praktikum_tidak_bisa_memiliki_pj_sendiri_melalui_pengajuan_langsung(): void
@@ -303,13 +242,16 @@ class PenugasanPjTest extends AuthDatabaseTestCase
             $this->assertFalse($akses->bolehKelolaJadwal($jadwal->id));
         }
         $this->masuk(2);
+        $this->assertTrue($akses->punyaPenugasanAktif());
         $this->assertTrue($akses->bolehKelolaJadwal($jadwal->id));
         User::whereKey(2)->update(['is_active' => false]);
+        $this->assertFalse($akses->punyaPenugasanAktif());
         $this->assertFalse($akses->bolehKelolaJadwal($jadwal->id));
         User::whereKey(2)->update(['is_active' => true]);
         $this->masuk(1);
         $this->pj->cabut(PenugasanPj::sole()->id);
         $this->masuk(2);
+        $this->assertFalse($akses->punyaPenugasanAktif());
         $this->assertFalse($akses->bolehKelolaJadwal($jadwal->id));
     }
 
@@ -382,12 +324,14 @@ class PenugasanPjTest extends AuthDatabaseTestCase
         $this->masuk(1);
         $this->pj->tolak($c, 'Ditolak admin');
         $this->pj->setujui($a);
+        $pjA = PengajuanPj::findOrFail($a)->penugasan->id;
         $this->masuk(2);
-        $this->pj->mundur(1, true);
+        $this->pj->mundur($pjA, true);
         $d = $this->ajukan(3);
         $this->masuk(1);
         $this->pj->setujui($d);
-        $this->pj->cabut(2, 'Pencabutan admin');
+        $pjD = PengajuanPj::findOrFail($d)->penugasan->id;
+        $this->pj->cabut($pjD, 'Pencabutan admin');
 
         $log = LogAktivitas::orderBy('id')->get();
         $this->assertSame([
@@ -402,7 +346,7 @@ class PenugasanPjTest extends AuthDatabaseTestCase
         $this->assertSame('menunggu', $log[6]->status_sebelum);
         $this->assertSame('disetujui', $log[6]->status_sesudah);
         $this->assertNotEmpty($log[6]->created_at);
-        $this->assertSame(['kelas_id' => 11, 'pengajuan_id' => $a, 'penugasan_id' => 1],
+        $this->assertSame(['kelas_id' => 11, 'pengajuan_id' => $a, 'penugasan_id' => $pjA],
             $log[6]->data);
         foreach ($log as $entri) {
             $this->assertSame(1, $entri->semester->id);
