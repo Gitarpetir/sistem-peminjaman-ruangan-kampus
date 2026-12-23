@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\ExcelMahasiswaController;
 use App\Http\Controllers\Admin\KelasController;
 use App\Http\Controllers\Admin\MahasiswaController;
 use App\Http\Controllers\Admin\PjController;
+use App\Http\Controllers\Admin\RuanganController;
 use App\Http\Controllers\Admin\SemesterController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,6 +38,16 @@ Route::prefix('kelas')->name('kelas.')->group(function () {
     Route::get('/{kelas}/edit', [KelasController::class, 'edit'])->whereNumber('kelas')->name('edit');
     Route::put('/{kelas}', [KelasController::class, 'update'])->whereNumber('kelas')->name('update');
     Route::delete('/{kelas}', [KelasController::class, 'destroy'])->whereNumber('kelas')->name('destroy');
+});
+
+Route::prefix('ruangan')->name('ruangan.')->group(function () {
+    Route::get('/', [RuanganController::class, 'index'])->name('index');
+    Route::get('/tambah', [RuanganController::class, 'create'])->name('create');
+    Route::post('/', [RuanganController::class, 'store'])->name('store');
+    Route::get('/{ruangan}/edit', [RuanganController::class, 'edit'])->whereNumber('ruangan')->name('edit');
+    Route::put('/{ruangan}', [RuanganController::class, 'update'])->whereNumber('ruangan')->name('update');
+    Route::get('/{ruangan}/konfirmasi-nonaktif', [RuanganController::class, 'konfirmasiNonaktif'])->whereNumber('ruangan')->name('konfirmasi-nonaktif');
+    Route::patch('/{ruangan}/status', [RuanganController::class, 'status'])->whereNumber('ruangan')->name('status');
 });
 
 Route::prefix('mahasiswa')->name('mahasiswa.')->group(function () {
