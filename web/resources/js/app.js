@@ -55,35 +55,138 @@ function initMobileSidebar() {
 
 function initDropdowns() {
     const triggers = document.querySelectorAll('[data-dropdown-toggle]');
+    const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    let activeTrigger = null;
 
-    const closeAll = (exceptId = null) => {
+    const getMenuForTrigger = (trigger) => {
+        const targetId = trigger.getAttribute('data-dropdown-toggle');
+        return targetId ? document.getElementById(targetId) : null;
+    };
+
+    const getFocusableItems = (menu) => {
+        return Array.from(menu.querySelectorAll(focusableSelector)).filter(
+            (el) => !el.closest('.hidden') && el.offsetParent !== null
+        );
+    };
+
+    const closeAll = (exceptId = null, restoreFocus = false) => {
+        const triggerToFocus = restoreFocus ? activeTrigger : null;
+
         document.querySelectorAll('[data-dropdown-menu]').forEach((menu) => {
             if (exceptId && menu.id === exceptId) return;
             menu.classList.add('hidden');
         });
+
         triggers.forEach((trigger) => {
             const targetId = trigger.getAttribute('data-dropdown-toggle');
             if (exceptId && targetId === exceptId) return;
             trigger.setAttribute('aria-expanded', 'false');
         });
+
+        if (!exceptId) {
+            activeTrigger = null;
+        }
+
+        if (triggerToFocus && typeof triggerToFocus.focus === 'function') {
+            triggerToFocus.focus();
+        }
+    };
+
+    const toggleDropdown = (trigger, { focusFirstItem = false } = {}) => {
+        const targetId = trigger.getAttribute('data-dropdown-toggle');
+        const menu = getMenuForTrigger(trigger);
+        if (!menu) return;
+
+        const isHidden = menu.classList.contains('hidden');
+        closeAll(targetId);
+
+        if (isHidden) {
+            menu.classList.remove('hidden');
+            trigger.setAttribute('aria-expanded', 'true');
+            activeTrigger = trigger;
+
+            if (focusFirstItem) {
+                const items = getFocusableItems(menu);
+                items[0]?.focus();
+            }
+        } else {
+            menu.classList.add('hidden');
+            trigger.setAttribute('aria-expanded', 'false');
+            if (activeTrigger === trigger) {
+                activeTrigger = null;
+            }
+        }
     };
 
     triggers.forEach((trigger) => {
         trigger.addEventListener('click', (event) => {
             event.stopPropagation();
-            const targetId = trigger.getAttribute('data-dropdown-toggle');
-            const menu = targetId ? document.getElementById(targetId) : null;
-            if (!menu) return;
+            toggleDropdown(trigger);
+        });
 
-            const isHidden = menu.classList.contains('hidden');
-            closeAll(targetId);
+        trigger.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                event.stopPropagation();
+                toggleDropdown(trigger, { focusFirstItem: true });
+                return;
+            }
 
-            if (isHidden) {
-                menu.classList.remove('hidden');
-                trigger.setAttribute('aria-expanded', 'true');
-            } else {
-                menu.classList.add('hidden');
-                trigger.setAttribute('aria-expanded', 'false');
+            if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                event.stopPropagation();
+                const menu = getMenuForTrigger(trigger);
+                if (!menu) return;
+
+                if (menu.classList.contains('hidden')) {
+                    toggleDropdown(trigger, { focusFirstItem: true });
+                } else {
+                    const items = getFocusableItems(menu);
+                    items[0]?.focus();
+                }
+                return;
+            }
+
+            if (event.key === 'Escape') {
+                const menu = getMenuForTrigger(trigger);
+                if (menu && !menu.classList.contains('hidden')) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    closeAll(null, true);
+                }
+            }
+        });
+
+        const menu = getMenuForTrigger(trigger);
+        if (!menu) return;
+
+        menu.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                activeTrigger = trigger;
+                closeAll(null, true);
+                return;
+            }
+
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
+                const items = getFocusableItems(menu);
+                if (!items.length) return;
+
+                event.preventDefault();
+                const currentIndex = items.indexOf(document.activeElement);
+
+                if (event.key === 'Home') {
+                    items[0].focus();
+                } else if (event.key === 'End') {
+                    items[items.length - 1].focus();
+                } else if (event.key === 'ArrowDown') {
+                    const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % items.length : 0;
+                    items[nextIndex].focus();
+                } else if (event.key === 'ArrowUp') {
+                    const prevIndex = currentIndex > 0 ? currentIndex - 1 : items.length - 1;
+                    items[prevIndex].focus();
+                }
             }
         });
     });
@@ -95,8 +198,8 @@ function initDropdowns() {
     });
 
     document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') {
-            closeAll();
+        if (event.key === 'Escape' && activeTrigger) {
+            closeAll(null, true);
         }
     });
 }
