@@ -1,13 +1,16 @@
 @props([
     'notifications' => [],
     'unreadCount' => null,
+    'notificationsUrl' => null,
     'historyUrl' => '#',
     'markAllReadUrl' => null,
 ])
 
 @php
     $items = collect($notifications);
+    $previewItems = $items->take(5);
     $count = $unreadCount ?? $items->filter(fn ($item) => empty(data_get($item, 'read_at')))->count();
+    $allNotificationsUrl = $notificationsUrl ?: $historyUrl;
 @endphp
 
 <div class="relative" data-dropdown-root>
@@ -52,7 +55,7 @@
         </div>
 
         <div class="max-h-96 divide-y divide-slate-100 overflow-y-auto">
-            @forelse ($items as $notification)
+            @forelse ($previewItems as $notification)
                 @php
                     $payload = data_get($notification, 'data', $notification);
                     $status = data_get($payload, 'status') ?? data_get($payload, 'status_baru');
@@ -104,8 +107,8 @@
         </div>
 
         <div class="border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-center">
-            <a href="{{ $historyUrl }}" class="text-xs font-semibold text-blue-700 hover:text-blue-800 hover:underline">
-                Lihat seluruh riwayat &amp; status
+            <a href="{{ $allNotificationsUrl }}" class="text-xs font-semibold text-[#275dad] hover:text-[#14274e] hover:underline">
+                Lihat semua notifikasi
             </a>
         </div>
     </div>

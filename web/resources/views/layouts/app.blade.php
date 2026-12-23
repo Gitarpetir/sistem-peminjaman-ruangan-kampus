@@ -212,7 +212,12 @@
     };
 
     $logoutUrl = $resolveUrl('logout', '/logout');
-    $markAllReadUrl = Route::has('notifications.read-all') ? route('notifications.read-all') : null;
+    $notificationsUrl = Route::has('notifikasi.index')
+        ? route('notifikasi.index')
+        : (Route::has('notifications.index') ? route('notifications.index') : $historyUrl);
+    $markAllReadUrl = Route::has('notifikasi.read-all')
+        ? route('notifikasi.read-all')
+        : (Route::has('notifications.read-all') ? route('notifications.read-all') : null);
     $userDisplayName = $user?->name ?? 'Pengguna';
     $userIdentifier = $user?->username ?? '';
     $userInitials = collect(explode(' ', trim($userDisplayName)))
@@ -401,6 +406,7 @@
                         <x-notification-bell
                             :notifications="$notifications ?? []"
                             :unread-count="$unreadCount ?? null"
+                            :notifications-url="$notificationsUrl"
                             :history-url="$historyUrl"
                             :mark-all-read-url="$markAllReadUrl"
                         />
