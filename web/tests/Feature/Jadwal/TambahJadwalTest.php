@@ -141,14 +141,30 @@ class TambahJadwalTest extends JadwalTestCase
 
         $respons->assertJsonCount(17, 'bentrok')->assertJsonPath('bentrok.0', [
             'tanggal' => '2026-08-24', 'ruangan' => 'A12', 'jam_mulai' => '08:00', 'jam_selesai' => '09:40',
-            'jenis' => 'kuliah', 'keterangan' => 'Basis Data (Paralel 1)',
+            'jenis' => 'kuliah', 'keterangan' => 'Basis Data (Paralel 1)', 'penyebab' => 'ruangan',
         ]);
         $this->assertSame(1, JadwalUtama::withTrashed()->count());
         $this->assertSame(17, Pertemuan::count());
         $this->assertSame(1, LogAktivitas::count());
 
         $this->simpan(['kelas_id' => $kelasLain->id, 'jam_mulai' => '09:40'])->assertCreated();
-        $this->simpan(['kelas_id' => $kelasLain->id, 'jam_mulai' => '09:30', 'ruangan_id' => $this->ruangan('A13')->id])->assertCreated();
+        $this->simpan(['kelas_id' => $this->buatKelas($this->kelas->mataKuliah, 'Paralel 3')->id, 'jam_mulai' => '09:30', 'ruangan_id' => $this->ruangan('A13')->id])->assertCreated();
+    }
+
+    public function test_kelas_yang_sama_tidak_dapat_memiliki_dua_jadwal_pada_jam_yang_sama(): void
+    {
+        $this->buatJadwal();
+        $praktikum = [
+            'jenis_kegiatan' => 'praktikum', 'jam_selesai' => '11:00',
+            'ruangan_id' => $this->ruangan('Laboratorium Big Data')->id,
+        ];
+
+        $this->simpan([...$praktikum, 'jam_mulai' => '09:00'])->assertConflict()
+            ->assertJsonCount(17, 'bentrok')
+            ->assertJsonPath('bentrok.0.ruangan', 'A12')
+            ->assertJsonPath('bentrok.0.penyebab', 'kelas');
+        $this->simpan([...$praktikum, 'jam_mulai' => '09:40'])->assertCreated();
+        $this->simpan([...$praktikum, 'jam_mulai' => '09:00', 'hari' => 2])->assertCreated();
     }
 
     public function test_hanya_peminjaman_disetujui_yang_mengunci_waktu(): void

@@ -9,13 +9,16 @@ use Illuminate\Support\Collection;
 
 class BentrokService
 {
-    public function cari(int $ruanganId, array $tanggal, string $jamMulai, string $jamSelesai, array $abaikanPertemuan = []): Collection
+    public function cari(int $ruanganId, array $tanggal, string $jamMulai, string $jamSelesai, array $abaikanPertemuan = [], ?int $kelasId = null): Collection
     {
         if ($tanggal === []) {
             return collect();
         }
 
-        $pertemuan = $this->beririsan(Pertemuan::query(), $ruanganId, $tanggal, $jamMulai, $jamSelesai)
+        $pertemuan = $this->beririsan(Pertemuan::query(), $tanggal, $jamMulai, $jamSelesai)
+            ->where(fn (Builder $query) => $query
+                ->where('ruangan_id', $ruanganId)
+                ->when($kelasId, fn (Builder $query) => $query->orWhereRelation('jadwal', 'kelas_id', $kelasId)))
             ->whereKeyNot($abaikanPertemuan)
             ->whereHas('jadwal', fn (Builder $query) => $query->whereNull('deleted_at'))
             ->with(['jadwal.kelas:id,nama', 'jadwal.mataKuliah:id,nama', 'ruangan:id,nama'])
@@ -25,14 +28,16 @@ class BentrokService
                 $pertemuan,
                 $pertemuan->jadwal->jenis_kegiatan,
                 "{$pertemuan->jadwal->mataKuliah->nama} ({$pertemuan->jadwal->kelas->nama})",
+                $pertemuan->ruangan_id === $ruanganId ? 'ruangan' : 'kelas',
             ));
 
-        $peminjaman = $this->beririsan(Peminjaman::query(), $ruanganId, $tanggal, $jamMulai, $jamSelesai)
+        $peminjaman = $this->beririsan(Peminjaman::query(), $tanggal, $jamMulai, $jamSelesai)
+            ->where('ruangan_id', $ruanganId)
             ->where('status', 'disetujui')
             ->with('ruangan:id,nama')
             ->get()
             ->toBase()
-            ->map(fn (Peminjaman $peminjaman) => $this->ringkasan($peminjaman, 'peminjaman', 'Peminjaman Ruangan'));
+            ->map(fn (Peminjaman $peminjaman) => $this->ringkasan($peminjaman, 'peminjaman', 'Peminjaman Ruangan', 'ruangan'));
 
         return $pertemuan
             ->concat($peminjaman)
@@ -41,17 +46,16 @@ class BentrokService
             ->values();
     }
 
-    private function beririsan(Builder $query, int $ruanganId, array $tanggal, string $jamMulai, string $jamSelesai): Builder
+    private function beririsan(Builder $query, array $tanggal, string $jamMulai, string $jamSelesai): Builder
     {
         return $query
-            ->where('ruangan_id', $ruanganId)
             ->whereDate('tanggal', '>=', min($tanggal))
             ->whereDate('tanggal', '<=', max($tanggal))
             ->where('jam_mulai', '<', $jamSelesai)
             ->where('jam_selesai', '>', $jamMulai);
     }
 
-    private function ringkasan(Pertemuan|Peminjaman $kegiatan, string $jenis, string $keterangan): array
+    private function ringkasan(Pertemuan|Peminjaman $kegiatan, string $jenis, string $keterangan, string $penyebab): array
     {
         return [
             'tanggal' => $kegiatan->tanggal->format('Y-m-d'),
@@ -60,6 +64,7 @@ class BentrokService
             'jam_selesai' => substr($kegiatan->jam_selesai, 0, 5),
             'jenis' => $jenis,
             'keterangan' => $keterangan,
+            'penyebab' => $penyebab,
         ];
     }
 }

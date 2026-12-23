@@ -17,7 +17,10 @@ use RuntimeException;
 
 class SemesterService
 {
-    public function __construct(private readonly PenugasanPjService $pj) {}
+    public function __construct(
+        private readonly PenugasanPjService $pj,
+        private readonly JadwalUtamaService $jadwal,
+    ) {}
 
     public function daftar(): LengthAwarePaginator
     {
@@ -94,6 +97,9 @@ class SemesterService
                 $kolomBerubah = array_keys($semester->getDirty());
                 abort_unless($semester->save(), 500);
 
+                $tanggalBerubah = $id !== null && array_intersect($kolomBerubah, ['tanggal_mulai', 'tanggal_selesai']) !== [];
+                $jumlahJadwal = $tanggalBerubah ? $this->jadwal->sesuaikanDenganSemester($semester, $adminId) : 0;
+
                 if ($kolomBerubah !== []) {
                     $this->catatLog(
                         pelakuId: $adminId,
@@ -108,6 +114,7 @@ class SemesterService
                             'tanggal_selesai' => $semester->tanggal_selesai?->format('Y-m-d'),
                             'kolom_berubah' => $kolomBerubah,
                             ...($dataLama !== null ? ['sebelum' => $dataLama] : []),
+                            ...($jumlahJadwal > 0 ? ['jadwal_disesuaikan' => $jumlahJadwal] : []),
                         ],
                     );
                 }
@@ -117,7 +124,7 @@ class SemesterService
                     $semester->refresh();
                 }
 
-                return $semester->loadCount('kelas');
+                return $semester->loadCount('kelas')->setAttribute('jadwal_disesuaikan', $jumlahJadwal);
             });
         } catch (UniqueConstraintViolationException $e) {
             throw ValidationException::withMessages([

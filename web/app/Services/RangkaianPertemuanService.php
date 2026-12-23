@@ -19,24 +19,31 @@ class RangkaianPertemuanService
 
     public function buat(JadwalUtama $jadwal, Semester $semester): void
     {
-        $this->simpanRangkaian($jadwal, $jadwal->id, $this->tanggalMendatang($jadwal, $semester), new Collection);
+        $this->pastikanTidakKosong(
+            $this->simpanRangkaian($jadwal, $jadwal->id, $this->tanggalMendatang($jadwal, $semester), new Collection),
+        );
     }
 
     public function perbarui(JadwalUtama $jadwal, Semester $semester): void
+    {
+        $this->pastikanTidakKosong($this->susunUlang($jadwal, $semester));
+    }
+
+    public function susunUlang(JadwalUtama $jadwal, Semester $semester): int
     {
         $indukId = $this->indukId($jadwal);
         $rangkaian = $this->rangkaian($indukId);
         $tanggal = $this->tanggalMendatang($jadwal, $semester);
 
         if ($this->bisaDisusunUlang($jadwal)) {
-            $rangkaian->each->delete();
-            $this->simpanRangkaian($jadwal, $indukId, $tanggal, new Collection);
+            Pertemuan::query()->whereKey($rangkaian->modelKeys())->delete();
 
-            return;
+            return $this->simpanRangkaian($jadwal, $indukId, $tanggal, new Collection);
         }
 
         $this->hapusDiLuarSemester($jadwal, $semester, $rangkaian);
-        $this->simpanRangkaian($jadwal, $indukId, $tanggal, $rangkaian);
+
+        return $this->simpanRangkaian($jadwal, $indukId, $tanggal, $rangkaian);
     }
 
     public function bisaDisusunUlang(JadwalUtama $jadwal): bool
@@ -51,7 +58,7 @@ class RangkaianPertemuanService
         return $jadwal->pertemuan()->get()->contains($this->belumDimulai(...));
     }
 
-    private function simpanRangkaian(JadwalUtama $jadwal, int $indukId, array $tanggal, Collection $rangkaian): void
+    private function simpanRangkaian(JadwalUtama $jadwal, int $indukId, array $tanggal, Collection $rangkaian): int
     {
         $perMinggu = $rangkaian->keyBy(fn (Pertemuan $pertemuan) => $pertemuan->tanggal_asli->format(self::FORMAT_MINGGU));
         $rencana = [];
@@ -64,7 +71,6 @@ class RangkaianPertemuanService
             }
         }
 
-        $this->pastikanTidakKosong($rencana);
         $this->pastikanTidakBentrok($jadwal, $rencana);
 
         $nomorTerakhir = (int) $rangkaian->max('nomor_pertemuan');
@@ -85,11 +91,13 @@ class RangkaianPertemuanService
             ]);
             abort_unless($pertemuan->save(), 500);
         }
+
+        return count($rencana);
     }
 
-    private function pastikanTidakKosong(array $rencana): void
+    private function pastikanTidakKosong(int $jumlahPertemuan): void
     {
-        if ($rencana === []) {
+        if ($jumlahPertemuan === 0) {
             throw ValidationException::withMessages([
                 'hari' => 'Tidak ada tanggal pertemuan mendatang pada semester ini untuk hari dan jam tersebut.',
             ]);
@@ -104,6 +112,7 @@ class RangkaianPertemuanService
             $jadwal->jam_mulai,
             $jadwal->jam_selesai,
             array_column(array_filter($rencana), 'id'),
+            $jadwal->kelas_id,
         );
 
         if ($bentrok->isNotEmpty()) {

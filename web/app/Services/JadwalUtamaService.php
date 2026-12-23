@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\JadwalBentrok;
 use App\Models\JadwalUtama;
 use App\Models\Kelas;
 use App\Models\LogAktivitas;
@@ -11,6 +12,7 @@ use App\Models\Semester;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -89,9 +91,12 @@ class JadwalUtamaService
 
     public function tambah(array $data): JadwalUtama
     {
-        return DB::transaction(function () use ($data) {
+        $semesterIds = $this->semesterTerkait([(int) $data['kelas_id']]);
+
+        return DB::transaction(function () use ($data, $semesterIds) {
             $adminId = $this->kunciAdminAktif();
-            [$kelas, $semester, $ruangan] = $this->kunciReferensi($data);
+            [$kelas, $semester] = $this->kunciKelas((int) $data['kelas_id'], $semesterIds);
+            $ruangan = $this->kunciRuangan([(int) $data['ruangan_id']])->first();
 
             $jadwal = new JadwalUtama([
                 ...$this->isian($data, $kelas, $ruangan),
@@ -111,10 +116,14 @@ class JadwalUtamaService
 
     public function ubah(int $id, array $data): JadwalUtama
     {
-        return DB::transaction(function () use ($id, $data) {
+        $kelasLamaId = JadwalUtama::query()->findOrFail($id)->kelas_id;
+        $semesterIds = $this->semesterTerkait([$kelasLamaId, (int) $data['kelas_id']]);
+
+        return DB::transaction(function () use ($id, $data, $semesterIds) {
             $adminId = $this->kunciAdminAktif();
+            [$kelas, $semester] = $this->kunciKelas((int) $data['kelas_id'], $semesterIds);
             $jadwal = JadwalUtama::query()->lockForUpdate()->findOrFail($id);
-            [$kelas, $semester, $ruangan] = $this->kunciReferensi($data, $jadwal->ruangan_id);
+            $ruangan = $this->kunciRuangan([$jadwal->ruangan_id, (int) $data['ruangan_id']])->find($data['ruangan_id']);
             $this->pastikanVersiTerbaru($jadwal);
 
             $dataLama = $this->ringkasan($jadwal);
@@ -146,8 +155,12 @@ class JadwalUtamaService
 
     public function hapus(int $id): void
     {
-        DB::transaction(function () use ($id) {
+        $kelasId = JadwalUtama::query()->findOrFail($id)->kelas_id;
+        $semesterIds = $this->semesterTerkait([$kelasId]);
+
+        DB::transaction(function () use ($id, $kelasId, $semesterIds) {
             $adminId = $this->kunciAdminAktif();
+            $this->kunciKelas($kelasId, $semesterIds);
             $jadwal = JadwalUtama::query()->lockForUpdate()->findOrFail($id);
             $this->pastikanVersiTerbaru($jadwal);
 
@@ -168,6 +181,62 @@ class JadwalUtamaService
         });
     }
 
+    public function sesuaikanDenganSemester(Semester $semester, int $adminId): int
+    {
+        $jadwals = JadwalUtama::query()
+            ->whereRelation('kelas', 'semester_id', $semester->id)
+            ->whereNotIn('id', JadwalUtama::withTrashed()->whereNotNull('menggantikan_id')->select('menggantikan_id'))
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get();
+        $ruangans = $this->kunciRuangan($jadwals->pluck('ruangan_id')->all());
+        $jadwals->load(self::RELASI);
+
+        $bentrok = collect();
+        foreach ($jadwals as $jadwal) {
+            try {
+                $this->sesuaikanJadwal($jadwal, $semester, $ruangans->find($jadwal->ruangan_id), $adminId);
+            } catch (JadwalBentrok $exception) {
+                $bentrok->push(...$exception->bentrok);
+            }
+        }
+
+        if ($bentrok->isNotEmpty()) {
+            throw new JadwalBentrok(
+                $bentrok->unique()->sortBy(['tanggal', 'jam_mulai'])->values(),
+                'Tanggal semester tidak dapat diubah karena sebagian jadwal akan bentrok dengan kegiatan lain.',
+            );
+        }
+
+        return $jadwals->count();
+    }
+
+    private function sesuaikanJadwal(JadwalUtama $jadwal, Semester $semester, Ruangan $ruangan, int $adminId): void
+    {
+        $dataLama = $this->ringkasan($jadwal);
+        $jadwal->fill([
+            'berlaku_mulai' => $this->mulaiBerlakuSetelahDiubah($jadwal, $semester),
+            'berlaku_sampai' => $semester->tanggal_selesai,
+        ]);
+        $kolomBerubah = array_keys($jadwal->getDirty());
+        abort_unless($jadwal->save(), 500);
+
+        $this->rangkaian->susunUlang($jadwal, $semester);
+        abort_if(
+            ! $ruangan->is_aktif && $this->rangkaian->punyaPertemuanMendatang($jadwal),
+            409,
+            "Tanggal semester tidak dapat diubah karena {$ruangan->nama} sedang nonaktif dan masih dipakai jadwal {$jadwal->mataKuliah->nama} ({$jadwal->kelas->nama}).",
+        );
+
+        if ($kolomBerubah !== []) {
+            $this->catatLog($adminId, 'jadwal.diubah', $jadwal, 'aktif', 'aktif', [
+                ...$this->ringkasan($jadwal),
+                'kolom_berubah' => $kolomBerubah,
+                'sebelum' => $dataLama,
+            ], 'Penyesuaian tanggal semester');
+        }
+    }
+
     private function cariMataKuliahAtauKelas(Builder $query, string $kataKunci): void
     {
         $pola = '%'.strtr($kataKunci, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
@@ -178,19 +247,24 @@ class JadwalUtamaService
                 ->whereRaw("(kode LIKE ? ESCAPE '!' OR nama LIKE ? ESCAPE '!')", [$pola, $pola])));
     }
 
-    private function kunciReferensi(array $data, ?int $ruanganLamaId = null): array
+    private function semesterTerkait(array $kelasIds): array
     {
-        $kelas = Kelas::query()->sharedLock()->findOrFail($data['kelas_id']);
-        $semester = Semester::query()->sharedLock()->findOrFail($kelas->semester_id);
-        $ruangan = Ruangan::query()
-            ->whereKey(array_filter([(int) $data['ruangan_id'], $ruanganLamaId]))
-            ->orderBy('id')
-            ->lockForUpdate()
-            ->get()
-            ->find($data['ruangan_id']);
-        abort_unless($ruangan, 404);
+        return Kelas::query()->whereKey($kelasIds)->pluck('semester_id')->unique()->sort()->values()->all();
+    }
 
-        return [$kelas, $semester, $ruangan];
+    private function kunciKelas(int $kelasId, array $semesterIds): array
+    {
+        $semesters = Semester::query()->whereKey($semesterIds)->orderBy('id')->sharedLock()->get();
+        $kelas = Kelas::query()->lockForUpdate()->findOrFail($kelasId);
+        $semester = $semesters->find($kelas->semester_id);
+        abort_unless($semester, 409, 'Data kelas baru saja berubah. Muat ulang halaman, lalu coba lagi.');
+
+        return [$kelas, $semester];
+    }
+
+    private function kunciRuangan(array $ruanganIds): Collection
+    {
+        return Ruangan::query()->whereKey(array_unique($ruanganIds))->orderBy('id')->lockForUpdate()->get();
     }
 
     private function isian(array $data, Kelas $kelas, Ruangan $ruangan): array
@@ -293,7 +367,7 @@ class JadwalUtamaService
         ];
     }
 
-    private function catatLog(int $pelakuId, string $tindakan, JadwalUtama $jadwal, ?string $sebelum, string $sesudah, array $data): void
+    private function catatLog(int $pelakuId, string $tindakan, JadwalUtama $jadwal, ?string $sebelum, string $sesudah, array $data, ?string $alasan = null): void
     {
         $log = new LogAktivitas([
             'pelaku_id' => $pelakuId,
@@ -304,6 +378,7 @@ class JadwalUtamaService
             'semester_id' => $jadwal->kelas->semester_id,
             'status_sebelum' => $sebelum,
             'status_sesudah' => $sesudah,
+            'alasan' => $alasan,
             'data' => $data,
         ]);
         $log->created_at = now();

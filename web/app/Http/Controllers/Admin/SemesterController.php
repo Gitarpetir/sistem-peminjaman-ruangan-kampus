@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\JadwalBentrok;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SemesterRequest;
 use App\Services\SemesterService;
@@ -66,11 +67,28 @@ class SemesterController extends Controller
 
     public function update(SemesterRequest $request, int $semester): JsonResponse|RedirectResponse
     {
-        $hasil = $this->semester->simpan($request->validated(), $semester);
+        try {
+            $hasil = $this->semester->simpan($request->validated(), $semester);
+        } catch (JadwalBentrok $e) {
+            return $request->expectsJson()
+                ? response()->json(['message' => $e->getMessage(), 'bentrok' => $e->bentrok], 409)
+                : back()->withInput()->with(['error' => $e->getMessage(), 'bentrok' => $e->bentrok->all()]);
+        } catch (HttpException $e) {
+            if ($request->expectsJson() || $e->getStatusCode() !== 409) {
+                throw $e;
+            }
+
+            return back()->withInput()->with('error', $e->getMessage());
+        }
+
+        $pesan = 'Data semester berhasil diperbarui.';
+        if ($hasil->jadwal_disesuaikan > 0) {
+            $pesan .= " {$hasil->jadwal_disesuaikan} jadwal utama ikut disesuaikan.";
+        }
 
         return $request->expectsJson()
             ? response()->json($hasil)
-            : to_route('admin.semester.index')->with('success', 'Data semester berhasil diperbarui.');
+            : to_route('admin.semester.index')->with('success', $pesan);
     }
 
     public function aktifkan(SemesterRequest $request, int $semester): JsonResponse|RedirectResponse
