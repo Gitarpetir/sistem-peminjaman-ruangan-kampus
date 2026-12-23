@@ -25,7 +25,7 @@
     if (! $skipAuthLookup) {
         try {
             $user = auth()->check() ? auth()->user() : null;
-            $role = $user?->peran;
+            $role = $user?->role;
 
             if ($role === 'admin' && \Illuminate\Support\Facades\Route::has('admin.dashboard')) {
                 $homeUrl = route('admin.dashboard');
