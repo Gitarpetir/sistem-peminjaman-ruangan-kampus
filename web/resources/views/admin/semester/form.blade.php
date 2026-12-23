@@ -8,6 +8,8 @@
     <div class="max-w-2xl space-y-5">
         <x-tab-akademik />
 
+        <x-conflict-list :items="session('bentrok', [])" />
+
         <x-card :title="$semester ? 'Perbarui Data Semester' : 'Formulir Semester Baru'">
             <form method="POST" action="{{ $semester ? route('admin.semester.update', $semester->id) : route('admin.semester.store') }}" class="space-y-4">
                 @csrf

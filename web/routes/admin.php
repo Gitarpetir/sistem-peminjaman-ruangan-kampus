@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DosenController;
 use App\Http\Controllers\Admin\ExcelMahasiswaController;
+use App\Http\Controllers\Admin\JadwalController;
 use App\Http\Controllers\Admin\KelasController;
 use App\Http\Controllers\Admin\MahasiswaController;
 use App\Http\Controllers\Admin\PjController;
@@ -48,6 +49,15 @@ Route::prefix('ruangan')->name('ruangan.')->group(function () {
     Route::put('/{ruangan}', [RuanganController::class, 'update'])->whereNumber('ruangan')->name('update');
     Route::get('/{ruangan}/konfirmasi-nonaktif', [RuanganController::class, 'konfirmasiNonaktif'])->whereNumber('ruangan')->name('konfirmasi-nonaktif');
     Route::patch('/{ruangan}/status', [RuanganController::class, 'status'])->whereNumber('ruangan')->name('status');
+});
+
+Route::prefix('jadwal')->name('jadwal.')->group(function () {
+    Route::get('/', [JadwalController::class, 'index'])->name('index');
+    Route::get('/tambah', [JadwalController::class, 'create'])->name('create');
+    Route::post('/', [JadwalController::class, 'store'])->name('store');
+    Route::get('/{jadwal}/edit', [JadwalController::class, 'edit'])->whereNumber('jadwal')->name('edit');
+    Route::put('/{jadwal}', [JadwalController::class, 'update'])->whereNumber('jadwal')->name('update');
+    Route::delete('/{jadwal}', [JadwalController::class, 'destroy'])->whereNumber('jadwal')->name('destroy');
 });
 
 Route::prefix('mahasiswa')->name('mahasiswa.')->group(function () {
