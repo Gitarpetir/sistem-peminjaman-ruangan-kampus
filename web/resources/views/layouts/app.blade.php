@@ -94,7 +94,7 @@
                     [
                         'label' => 'Semester & Kelas',
                         'href' => $resolveUrl('admin.semester.index', '/admin/semester'),
-                        'active' => $isActiveMenu('admin.semester.*', 'admin/semester*'),
+                        'active' => request()->routeIs('admin.semester.*', 'admin.kelas.*') || request()->is('admin/semester*', 'admin/kelas*'),
                         'icon' => 'academic',
                     ],
                     [
