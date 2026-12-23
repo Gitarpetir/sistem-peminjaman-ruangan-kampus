@@ -120,6 +120,7 @@ class JadwalUtamaService
             $dataLama = $this->ringkasan($jadwal);
             $jadwal->fill([
                 ...$this->isian($data, $kelas, $ruangan),
+                'berlaku_mulai' => $this->mulaiBerlakuSetelahDiubah($jadwal, $semester),
                 'berlaku_sampai' => $semester->tanggal_selesai,
             ]);
 
@@ -128,7 +129,7 @@ class JadwalUtamaService
             }
 
             $kolomBerubah = array_keys($jadwal->getDirty());
-            $this->sesuaikanMasaBerlaku($jadwal, $semester);
+            $this->pastikanIdentitasBolehDiubah($jadwal);
             abort_unless($jadwal->save(), 500);
 
             $this->rangkaian->perbarui($jadwal, $semester);
@@ -243,16 +244,24 @@ class JadwalUtamaService
         return max($semester->tanggal_mulai->toDateString(), today('Asia/Makassar')->toDateString());
     }
 
-    private function sesuaikanMasaBerlaku(JadwalUtama $jadwal, Semester $semester): void
+    private function mulaiBerlakuSetelahDiubah(JadwalUtama $jadwal, Semester $semester): string
     {
-        if ($this->rangkaian->bisaDisusunUlang($jadwal)) {
-            $jadwal->berlaku_mulai = $this->mulaiBerlaku($semester);
+        $mulaiLama = $jadwal->berlaku_mulai->toDateString();
+        $mulaiSemester = $semester->tanggal_mulai->toDateString();
+        $hariIni = today('Asia/Makassar')->toDateString();
 
-            return;
-        }
+        return match (true) {
+            $jadwal->menggantikan_id !== null => max($mulaiLama, $mulaiSemester),
+            $mulaiSemester > $hariIni => $mulaiSemester,
+            $mulaiLama > $hariIni => $hariIni,
+            default => max($mulaiLama, $mulaiSemester),
+        };
+    }
 
+    private function pastikanIdentitasBolehDiubah(JadwalUtama $jadwal): void
+    {
         abort_if(
-            $jadwal->isDirty(['kelas_id', 'mata_kuliah_id', 'jenis_kegiatan']),
+            $jadwal->isDirty(['kelas_id', 'mata_kuliah_id', 'jenis_kegiatan']) && ! $this->rangkaian->bisaDisusunUlang($jadwal),
             409,
             'Kelas dan jenis kegiatan tidak dapat diubah karena jadwal sudah memiliki riwayat pertemuan.',
         );

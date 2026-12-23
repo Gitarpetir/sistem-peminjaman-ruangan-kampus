@@ -7,6 +7,7 @@ use App\Models\LogAktivitas;
 use App\Models\PengajuanJadwalPermanen;
 use App\Models\PerpindahanPertemuan;
 use App\Models\Pertemuan;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 
 class KelolaJadwalTest extends JadwalTestCase
@@ -147,11 +148,62 @@ class KelolaJadwalTest extends JadwalTestCase
         $this->assertSame('13:00:00', $lain->fresh()->jam_mulai);
     }
 
+    public static function perubahanTanggalSemester(): array
+    {
+        return [
+            'mulai dimundurkan' => ['2026-09-07', '2026-12-18', '2026-09-07', '2026-12-14', 15],
+            'mulai dimajukan' => ['2026-08-17', '2026-12-18', '2026-08-17', '2026-12-14', 18],
+            'mulai dimajukan melewati hari ini' => ['2026-08-03', '2026-12-18', '2026-08-10', '2026-12-14', 19],
+            'selesai dimajukan' => ['2026-08-24', '2026-11-30', '2026-08-24', '2026-11-30', 15],
+            'selesai dimundurkan' => ['2026-08-24', '2026-12-25', '2026-08-24', '2026-12-21', 18],
+        ];
+    }
+
+    #[DataProvider('perubahanTanggalSemester')]
+    public function test_simpan_ulang_mengikuti_tanggal_semester_yang_baru(string $mulai, string $selesai, string $pertama, string $terakhir, int $jumlah): void
+    {
+        $jadwal = $this->buatJadwal(['jam_mulai' => '10:00']);
+        $this->semester->update(['tanggal_mulai' => $mulai, 'tanggal_selesai' => $selesai]);
+
+        $this->ubah($jadwal, ['jam_mulai' => '10:00'])->assertOk();
+
+        $tanggal = $this->tanggalPertemuan($jadwal);
+        $this->assertSame(range(1, $jumlah), array_keys($tanggal));
+        $this->assertSame($pertama, $tanggal[1]);
+        $this->assertSame($terakhir, $tanggal[$jumlah]);
+    }
+
+    public function test_simpan_ulang_di_tengah_semester_menjaga_riwayat_saat_tanggal_semester_berubah(): void
+    {
+        $jadwal = $this->buatJadwal();
+        $awal = $this->tanggalPertemuan($jadwal);
+        $this->pindahWaktu('2026-10-07 09:00');
+        $this->semester->update(['tanggal_mulai' => '2026-08-31', 'tanggal_selesai' => '2026-11-30']);
+
+        $this->ubah($jadwal)->assertOk();
+        $this->assertSame(array_slice($awal, 0, 15, true), $this->tanggalPertemuan($jadwal));
+    }
+
+    public function test_jadwal_pengganti_tidak_mundur_sebelum_tanggal_efektif(): void
+    {
+        $lama = $this->buatJadwal();
+        $pengganti = $this->buatJadwal(['hari' => 2]);
+        $pengganti->pertemuan()->whereDate('tanggal', '<', '2026-10-01')->delete();
+        $pengganti->update(['menggantikan_id' => $lama->id, 'berlaku_mulai' => '2026-10-01']);
+
+        $this->ubah($pengganti, ['hari' => 3])->assertOk();
+
+        $this->assertSame('2026-10-01', $pengganti->fresh()->berlaku_mulai->toDateString());
+        $this->assertSame('2026-10-07', head($this->tanggalPertemuan($pengganti)));
+    }
+
     public function test_menyimpan_tanpa_perubahan_tidak_mencatat_log(): void
     {
         $jadwal = $this->buatJadwal();
         $id = $jadwal->pertemuan()->pluck('id')->all();
 
+        $this->ubah($jadwal)->assertOk();
+        $this->pindahWaktu('2026-10-07 09:00');
         $this->ubah($jadwal)->assertOk();
 
         $this->assertSame($id, $jadwal->pertemuan()->pluck('id')->all());
