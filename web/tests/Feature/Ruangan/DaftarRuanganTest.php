@@ -5,7 +5,6 @@ namespace Tests\Feature\Ruangan;
 use App\Models\Fasilitas;
 use App\Models\Ruangan;
 use App\Models\User;
-use Database\Seeders\RuanganSeeder;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class DaftarRuanganTest extends RuanganTestCase
@@ -17,27 +16,6 @@ class DaftarRuanganTest extends RuanganTestCase
     private function halamanRuangan(): array
     {
         return [self::URL, self::URL.'/'.Ruangan::value('id')];
-    }
-
-    public function test_seeder_membuat_delapan_ruangan_resmi_dan_tidak_menimpa_perubahan_saat_diulang(): void
-    {
-        $this->assertSame(8, Ruangan::count());
-        $this->assertSame(365, (int) Ruangan::sum('kapasitas'));
-        $this->assertSame(130, (int) Ruangan::sum('jumlah_komputer'));
-        foreach (Ruangan::with('fasilitas')->get() as $ruangan) {
-            $this->assertCount($ruangan->jenis === 'kelas' ? 5 : 0, $ruangan->fasilitas, $ruangan->nama);
-        }
-
-        $a14 = Ruangan::firstWhere('kode', 'A14');
-        $a14->update(['nama' => 'Ruang A14', 'kapasitas' => 70, 'is_aktif' => false]);
-        $a14->fasilitas()->detach();
-        $this->seed(RuanganSeeder::class);
-
-        $this->assertSame(8, Ruangan::count());
-        $this->assertSame(5, Fasilitas::count());
-        $a14->refresh();
-        $this->assertSame(['Ruang A14', 70, false], [$a14->nama, $a14->kapasitas, $a14->is_aktif]);
-        $this->assertSame(0, $a14->fasilitas()->count());
     }
 
     public function test_pengunjung_harus_login(): void

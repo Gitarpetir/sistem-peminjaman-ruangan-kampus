@@ -46,7 +46,7 @@ Route::prefix('ruangan')->name('ruangan.')->group(function () {
     Route::post('/', [RuanganController::class, 'store'])->name('store');
     Route::get('/{ruangan}/edit', [RuanganController::class, 'edit'])->whereNumber('ruangan')->name('edit');
     Route::put('/{ruangan}', [RuanganController::class, 'update'])->whereNumber('ruangan')->name('update');
-    Route::get('/{ruangan}/dampak', [RuanganController::class, 'dampak'])->whereNumber('ruangan')->name('dampak');
+    Route::get('/{ruangan}/konfirmasi-nonaktif', [RuanganController::class, 'konfirmasiNonaktif'])->whereNumber('ruangan')->name('konfirmasi-nonaktif');
     Route::patch('/{ruangan}/status', [RuanganController::class, 'status'])->whereNumber('ruangan')->name('status');
 });
 

@@ -58,7 +58,7 @@ class RuanganController extends Controller
         return $this->berhasil($request, $hasil, 'Data ruangan berhasil diperbarui.');
     }
 
-    public function dampak(Request $request, DampakPenonaktifanService $dampak, int $ruangan): JsonResponse|View
+    public function konfirmasiNonaktif(Request $request, DampakPenonaktifanService $dampak, int $ruangan): JsonResponse|View
     {
         $data = [
             'ruangan' => $this->ruangan->detail($ruangan),
@@ -67,7 +67,7 @@ class RuanganController extends Controller
 
         return $request->expectsJson()
             ? response()->json($data)
-            : $this->tampilkanJikaTersedia('admin.ruangan.dampak', $data);
+            : $this->tampilkanJikaTersedia('admin.ruangan.konfirmasi-nonaktif', $data);
     }
 
     public function status(RuanganRequest $request, int $ruangan): JsonResponse|RedirectResponse
@@ -81,7 +81,7 @@ class RuanganController extends Controller
         } catch (RuanganMasihDigunakan $exception) {
             return $request->expectsJson()
                 ? response()->json(['message' => $exception->getMessage(), 'dampak' => $exception->dampak], 409)
-                : to_route('admin.ruangan.dampak', $ruangan)->with('error', $exception->getMessage());
+                : to_route('admin.ruangan.konfirmasi-nonaktif', $ruangan)->with('error', $exception->getMessage());
         }
     }
 

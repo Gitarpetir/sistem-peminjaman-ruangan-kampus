@@ -109,7 +109,7 @@ class RuanganAdminTest extends RuanganTestCase
             ['GET', self::URL, []],
             ['GET', self::URL.'/tambah', []],
             ['GET', "$url/edit", []],
-            ['GET', "$url/dampak", []],
+            ['GET', "$url/konfirmasi-nonaktif", []],
             ['POST', self::URL, self::BARU],
             ['PUT', $url, self::BARU],
             ['PATCH', "$url/status", ['is_aktif' => false]],
@@ -243,7 +243,7 @@ class RuanganAdminTest extends RuanganTestCase
     {
         $pertemuan = $this->pertemuan('2026-10-19');
 
-        $this->getJson(self::URL."/{$this->a14->id}/dampak")->assertOk()
+        $this->getJson(self::URL."/{$this->a14->id}/konfirmasi-nonaktif")->assertOk()
             ->assertJsonPath('dampak.bisa_dinonaktifkan', false)
             ->assertJsonPath('dampak.pertemuan', [[
                 'id' => $pertemuan->id, 'jenis_kegiatan' => 'kuliah', 'kode_mata_kuliah' => 'TI101',
@@ -252,7 +252,7 @@ class RuanganAdminTest extends RuanganTestCase
             ]]);
         $this->nonaktifkan()->assertConflict()->assertJsonCount(1, 'dampak.pertemuan');
         $this->patch(self::URL."/{$this->a14->id}/status", ['is_aktif' => 0])
-            ->assertRedirectToRoute('admin.ruangan.dampak', $this->a14->id)->assertSessionHas('error');
+            ->assertRedirectToRoute('admin.ruangan.konfirmasi-nonaktif', $this->a14->id)->assertSessionHas('error');
         $this->assertTrue($this->a14->fresh()->is_aktif);
         $this->assertModelExists($pertemuan);
         $this->assertSame(0, LogAktivitas::count());
@@ -311,7 +311,7 @@ class RuanganAdminTest extends RuanganTestCase
         $this->pinjam('ditolak');
         $this->pinjam('disetujui', '2026-10-09');
 
-        $this->getJson(self::URL."/{$this->a14->id}/dampak")->assertOk()
+        $this->getJson(self::URL."/{$this->a14->id}/konfirmasi-nonaktif")->assertOk()
             ->assertJsonCount(1, 'dampak.peminjaman_disetujui')->assertJsonPath('dampak.peminjaman_disetujui.0.id', $disetujui->id)
             ->assertJsonCount(1, 'dampak.peminjaman_menunggu')->assertJsonPath('dampak.peminjaman_menunggu.0.id', $menunggu->id);
     }
