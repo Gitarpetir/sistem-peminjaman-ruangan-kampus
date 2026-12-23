@@ -3,8 +3,10 @@
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DosenController;
 use App\Http\Controllers\Admin\ExcelMahasiswaController;
+use App\Http\Controllers\Admin\KelasController;
 use App\Http\Controllers\Admin\MahasiswaController;
 use App\Http\Controllers\Admin\PjController;
+use App\Http\Controllers\Admin\SemesterController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', DashboardController::class)->name('dashboard');
@@ -17,6 +19,24 @@ Route::prefix('pj')->name('pj.')->group(function () {
     Route::get('/aktif', [PjController::class, 'aktif'])->name('aktif');
     Route::patch('/penugasan/{penugasan}/cabut', [PjController::class, 'cabut'])->whereNumber('penugasan')->name('cabut');
     Route::get('/riwayat', [PjController::class, 'riwayat'])->name('riwayat');
+});
+
+Route::prefix('semester')->name('semester.')->group(function () {
+    Route::get('/', [SemesterController::class, 'index'])->name('index');
+    Route::get('/tambah', [SemesterController::class, 'create'])->name('create');
+    Route::post('/', [SemesterController::class, 'store'])->name('store');
+    Route::get('/{semester}/edit', [SemesterController::class, 'edit'])->whereNumber('semester')->name('edit');
+    Route::put('/{semester}', [SemesterController::class, 'update'])->whereNumber('semester')->name('update');
+    Route::patch('/{semester}/aktifkan', [SemesterController::class, 'aktifkan'])->whereNumber('semester')->name('aktifkan');
+});
+
+Route::prefix('kelas')->name('kelas.')->group(function () {
+    Route::get('/', [KelasController::class, 'index'])->name('index');
+    Route::get('/tambah', [KelasController::class, 'create'])->name('create');
+    Route::post('/', [KelasController::class, 'store'])->name('store');
+    Route::get('/{kelas}/edit', [KelasController::class, 'edit'])->whereNumber('kelas')->name('edit');
+    Route::put('/{kelas}', [KelasController::class, 'update'])->whereNumber('kelas')->name('update');
+    Route::delete('/{kelas}', [KelasController::class, 'destroy'])->whereNumber('kelas')->name('destroy');
 });
 
 Route::prefix('mahasiswa')->name('mahasiswa.')->group(function () {
