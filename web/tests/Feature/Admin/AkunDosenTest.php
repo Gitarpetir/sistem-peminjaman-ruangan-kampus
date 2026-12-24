@@ -37,8 +37,8 @@ class AkunDosenTest extends AuthDatabaseTestCase
         Event::fake([AktivitasAkunDosen::class]);
         $admin = User::factory()->admin()->create();
         $this->actingAs($admin);
-        $awal = ' '.Str::random(12).'! ';
-        $baru = Str::random(15);
+        $awal = ' '.Str::random(5).'! ';
+        $baru = Str::random(8);
         $response = $this->postJson(self::URL, self::DATA + $this->sandi($awal));
         $response->assertCreated()->assertJson(self::DATA)->assertJsonPath('status', 'aktif')
             ->assertJsonMissingPath('password')->assertJsonMissingPath('remember_token');
@@ -149,7 +149,7 @@ class AkunDosenTest extends AuthDatabaseTestCase
         $duplicate = ['nip' => $other->username, 'email' => $other->email] + self::DATA;
         $this->postJson(self::URL, $duplicate + $this->sandi(Str::random(20)))->assertJsonValidationErrors(['nip', 'email']);
         $this->putJson($url, $duplicate)->assertJsonValidationErrors(['nip', 'email']);
-        foreach ([$this->sandi(Str::random(14)), ['password' => Str::random(20)],
+        foreach ([$this->sandi(Str::random(7)), ['password' => Str::random(20)],
             ['password' => Str::random(20), 'password_confirmation' => Str::random(20)]] as $invalid) {
             $this->postJson(self::URL, self::DATA + $invalid)->assertJsonValidationErrors('password');
             $this->patchJson($url.'/password', $invalid)->assertJsonValidationErrors('password');

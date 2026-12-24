@@ -110,6 +110,15 @@ npm -v
 
 Perintah `php -m` menampilkan ekstensi yang aktif di terminal. Hasil penyaringan di atas seharusnya memuat keempat nama ekstensi.
 
+### Catatan PHP ≥ 8.3 untuk Laravel 13 (pengguna XAMPP)
+
+Laravel 13 mewajibkan **PHP ≥ 8.3**. PHP 8.2 bawaan XAMPP belum mencukupi untuk menjalankan proyek ini, sedangkan MariaDB dan Apache dari XAMPP tetap dapat digunakan.
+
+Jika menggunakan XAMPP dengan PHP 8.2:
+1. Pasang PHP 8.3 atau lebih baru (misalnya PHP 8.5) secara terpisah, lalu pastikan ekstensi `pdo_mysql`, `intl`, `gd`, dan `zip` aktif pada `php.ini` milik instalasi PHP tersebut.
+2. Tambahkan folder PHP 8.3+ ke variabel lingkungan `PATH` Windows dan tempatkan posisinya **di atas** `C:\xampp\php`.
+3. Buka terminal PowerShell baru, lalu verifikasi dengan `php -v` dan `where.exe php` untuk memastikan versi yang aktif sudah PHP ≥ 8.3.
+
 ### Mengaktifkan GD dan ZIP di XAMPP
 
 1. Jalankan `php --ini` dan lihat lokasi `Loaded Configuration File`. Pada instalasi standar XAMPP, lokasinya biasanya `C:\xampp\php\php.ini`.
@@ -208,6 +217,14 @@ php artisan serve
 ```powershell
 npm run dev
 ```
+
+**Terminal ketiga untuk penjadwal lokal (saat menguji/demo fitur terjadwal)**
+
+```powershell
+php artisan schedule:work
+```
+
+Jalankan `php artisan schedule:work` di folder `web/` saat menguji atau mendemokan proses terjadwal (seperti pembaruan status otomatis). Selama terminal ini terbuka, Laravel Scheduler akan berjalan setiap menit di lingkungan lokal.
 
 Buka [http://127.0.0.1:8000](http://127.0.0.1:8000) atau alamat yang ditampilkan Laravel. Pada tahap persiapan, halaman awal masih menggunakan tampilan bawaan Laravel.
 

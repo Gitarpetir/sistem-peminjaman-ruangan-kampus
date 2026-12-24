@@ -13,7 +13,7 @@ class SetupPasswordRequest extends FormRequest
     {
         return [
             'token' => ['bail', 'required', 'string', 'regex:'.self::TOKEN_PATTERN],
-            'password' => ['bail', 'required', 'string', 'min:15', 'confirmed'],
+            'password' => ['bail', 'required', 'string', 'min:8', 'confirmed'],
         ];
     }
 
@@ -23,7 +23,7 @@ class SetupPasswordRequest extends FormRequest
             'token.*' => 'Tautan aktivasi tidak berlaku.',
             'password.required' => 'Masukkan kata sandi.',
             'password.string' => 'Kata sandi harus berupa teks.',
-            'password.min' => 'Kata sandi minimal 15 karakter.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi harus sama.',
         ];
     }
