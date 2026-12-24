@@ -45,7 +45,7 @@ class AkunAutentikasiLokalSeederTest extends AuthDatabaseTestCase
     public function test_akhir_baris_dibuang_sebelum_hash_tetapi_spasi_dipertahankan(): void
     {
         $metode = new ReflectionMethod($this->lokal, 'hashTerkonfirmasi');
-        $sandi = ' '.Str::random(13).' ';
+        $sandi = ' '.Str::random(6).' ';
         foreach (["\r\n", "\n", "\r"] as $akhir) {
             $hash = $metode->invoke($this->lokal, $sandi.$akhir, $sandi.$akhir);
             $this->assertTrue(Hash::check($sandi, $hash));
@@ -57,13 +57,13 @@ class AkunAutentikasiLokalSeederTest extends AuthDatabaseTestCase
     public function test_sandi_pendek_atau_konfirmasi_berbeda_ditolak(): void
     {
         $metode = new ReflectionMethod($this->lokal, 'hashTerkonfirmasi');
-        $pendek = Str::random(14);
+        $pendek = Str::random(7);
         foreach ([[$pendek, $pendek], [$pendek."\r\n", $pendek."\r\n"], [Str::random(16), Str::random(16)]] as $input) {
             try {
                 $metode->invoke($this->lokal, ...$input);
                 $this->fail('Validasi kata sandi harus gagal.');
             } catch (RuntimeException $e) {
-                $this->assertStringContainsString('minimal 15', $e->getMessage());
+                $this->assertStringContainsString('minimal 8', $e->getMessage());
             }
         }
         $this->assertDatabaseCount('users', 0);
@@ -74,7 +74,7 @@ class AkunAutentikasiLokalSeederTest extends AuthDatabaseTestCase
     {
         $hash = [];
         foreach (['admin', 'mahasiswa', 'pj', 'dosen'] as $key) {
-            $sandi = ' '.Str::random(13).' ';
+            $sandi = ' '.Str::random(6).' ';
             $hash[$key] = (new ReflectionMethod($this->lokal, 'hashTerkonfirmasi'))->invoke($this->lokal, $sandi."\r\n", $sandi."\n");
             $this->assertTrue(Hash::check($sandi, $hash[$key]));
         }
@@ -95,7 +95,7 @@ class AkunAutentikasiLokalSeederTest extends AuthDatabaseTestCase
         $reset = new ResetSandiAkunUji;
         $hash = [];
         foreach (['admin', 'mahasiswa', 'pj', 'dosen'] as $key) {
-            $sandi = ' '.Str::random(13).' ';
+            $sandi = ' '.Str::random(6).' ';
             $hash[$key] = (new ReflectionMethod($reset, 'hashTerkonfirmasi'))->invoke($reset, $sandi."\r", $sandi."\r\n");
             $this->assertTrue(Hash::check($sandi, $hash[$key]));
         }

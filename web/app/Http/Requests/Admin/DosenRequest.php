@@ -15,7 +15,7 @@ class DosenRequest extends FormRequest
             'email.unique' => 'Email sudah digunakan.',
             'email.email' => 'Masukkan alamat email yang valid.',
             'max.string' => 'Gunakan maksimal :max karakter.',
-            'password.min' => 'Kata sandi minimal 15 karakter.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi harus sama.',
         ];
     }
@@ -42,7 +42,7 @@ class DosenRequest extends FormRequest
 
         $rules['is_active'] = $this->routeIs('admin.dosen.status') ? ['required', 'boolean'] : 'missing';
         if ($this->routeIs('admin.dosen.store', 'admin.dosen.password')) {
-            $rules['password'] = ['bail', 'required', 'string', 'min:15', 'confirmed'];
+            $rules['password'] = ['bail', 'required', 'string', 'min:8', 'confirmed'];
         } else {
             $rules += ['password' => 'missing', 'password_confirmation' => 'missing'];
         }

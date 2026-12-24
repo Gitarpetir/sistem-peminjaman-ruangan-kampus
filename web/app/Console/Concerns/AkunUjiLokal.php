@@ -33,7 +33,7 @@ trait AkunUjiLokal
         $hash = [];
         foreach (self::AKUN as $key => [, $nama]) {
             $hash[$key] = $this->hashTerkonfirmasi(
-                $this->rahasia($command, "Kata sandi {$nama} (minimal 15 karakter)"),
+                $this->rahasia($command, "Kata sandi {$nama} (minimal 8 karakter)"),
                 $this->rahasia($command, "Konfirmasi kata sandi {$nama}"),
             );
         }
@@ -73,8 +73,8 @@ trait AkunUjiLokal
         // Helper terminal Windows dapat menyertakan akhir baris setelah Enter.
         $sandi = rtrim($sandi, "\r\n");
         $konfirmasi = rtrim($konfirmasi, "\r\n");
-        if (trim($sandi) === '' || mb_strlen($sandi) < 15 || $sandi !== $konfirmasi) {
-            throw new RuntimeException('Kata sandi harus minimal 15 karakter dan sama dengan konfirmasi.');
+        if (trim($sandi) === '' || mb_strlen($sandi) < 8 || $sandi !== $konfirmasi) {
+            throw new RuntimeException('Kata sandi harus minimal 8 karakter dan sama dengan konfirmasi.');
         }
 
         return Hash::make($sandi);

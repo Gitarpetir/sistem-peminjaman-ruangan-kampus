@@ -129,7 +129,7 @@ class PasswordSetupTest extends AuthDatabaseTestCase
         $response->assertOk()->assertViewIs('auth.setup-password')
             ->assertSee('action="'.route('password.setup.store').'"', false)
             ->assertSee('name="_token"', false)->assertSee('name="password"', false)
-            ->assertSee('name="password_confirmation"', false)->assertSee('minlength="15"', false)
+            ->assertSee('name="password_confirmation"', false)->assertSee('minlength="8"', false)
             ->assertHeader('Referrer-Policy', 'no-referrer');
         $this->assertTrue(str_contains($response->getContent(), 'name="token" value="'.$token.'"'));
         $this->assertTrue($response->headers->hasCacheControlDirective('no-store'));
@@ -140,7 +140,7 @@ class PasswordSetupTest extends AuthDatabaseTestCase
     public function test_first_password_preserves_spaces_and_allows_login_only_after_activation(): void
     {
         $token = $this->issue();
-        $password = ' '.Str::random(12).'! ';
+        $password = ' '.Str::random(5).'! ';
         $form = $this->form($token, $password);
         $this->postJson('/login', ['username' => $this->student->username, 'password' => $password])
             ->assertUnprocessable()->assertJsonValidationErrors('username');
@@ -159,7 +159,7 @@ class PasswordSetupTest extends AuthDatabaseTestCase
     public function test_password_validation_and_confirmation_do_not_consume_or_flash_secrets(): void
     {
         $token = $this->issue();
-        $short = $this->form($token, Str::random(14));
+        $short = $this->form($token, Str::random(7));
         $different = $this->form($token);
         $different['password_confirmation'] = Str::random(20);
         foreach ([$short, $different] as $form) {
@@ -170,7 +170,7 @@ class PasswordSetupTest extends AuthDatabaseTestCase
         }
         $this->assertNull($this->student->refresh()->password);
         $this->assertDatabaseHas('tautan_kata_sandi', ['jumlah_pemakaian' => 0, 'dipakai_pada' => null]);
-        $this->post('/atur-kata-sandi', $this->form($token, Str::lower(Str::random(15))))
+        $this->post('/atur-kata-sandi', $this->form($token, Str::lower(Str::random(8))))
             ->assertRedirectToRoute('login');
     }
 

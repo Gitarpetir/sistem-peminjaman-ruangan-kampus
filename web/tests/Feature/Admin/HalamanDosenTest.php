@@ -54,13 +54,13 @@ class HalamanDosenTest extends AuthDatabaseTestCase
         $this->get(self::URL.'/tambah')->assertOk()->assertSee('data-password-toggle="password_confirmation"', false);
         $data = ['nip' => '000071', 'nama' => 'Pengajar Uji', 'email' => 'pengajar@example.test'];
         $lama = Str::random(16);
-        $baru = ' '.Str::random(13).' ';
+        $baru = ' '.Str::random(6).' ';
         $this->post(self::URL, $data + ['password' => $lama, 'password_confirmation' => $lama])->assertRedirect(self::URL);
         $dosen = User::whereUsername('000071')->sole();
         $url = self::URL.'/'.$dosen->id;
         $this->get($url.'/edit')->assertSee('000071')->assertDontSee('name="password"', false);
         $this->put($url, ['nama' => 'Nama Baru'] + $data)->assertRedirect(self::URL);
-        $this->get($url.'/password')->assertSee('Nama Baru')->assertSee('minlength="15"', false);
+        $this->get($url.'/password')->assertSee('Nama Baru')->assertSee('minlength="8"', false);
         $this->patch($url.'/password', ['password' => $baru, 'password_confirmation' => $lama])
             ->assertSessionHasErrors('password')->assertSessionMissing('_old_input.password')->assertSessionMissing('_old_input.password_confirmation');
         $this->patch($url.'/password', ['password' => $baru, 'password_confirmation' => $baru])->assertRedirect(self::URL);

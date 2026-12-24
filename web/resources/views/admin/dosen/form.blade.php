@@ -32,12 +32,12 @@
             @endforeach
         @endif
         @if (!$dosen || $ubahSandi)
-            <p class="text-sm text-slate-600">Gunakan minimal 15 karakter. Dosen dapat langsung masuk dengan NIP dan kata sandi ini.</p>
+            <p class="text-sm text-slate-600">Gunakan minimal 8 karakter. Dosen dapat langsung masuk dengan NIP dan kata sandi ini.</p>
             @foreach (['password' => 'Kata sandi baru', 'password_confirmation' => 'Konfirmasi kata sandi'] as $field => $label)
                 <div>
                     <label for="{{ $field }}" class="form-label">{{ $label }}</label>
                     <div class="relative">
-                        <input class="form-input pr-12" type="password" name="{{ $field }}" id="{{ $field }}" minlength="15" autocomplete="new-password" required>
+                        <input class="form-input pr-12" type="password" name="{{ $field }}" id="{{ $field }}" minlength="8" autocomplete="new-password" required>
                         <button
                         type="button"
                         data-password-toggle="{{ $field }}"
