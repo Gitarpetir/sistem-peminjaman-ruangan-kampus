@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\Kelas;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -20,10 +22,17 @@ class KelasRequest extends FormRequest
         }
 
         $kelasId = $this->route('kelas');
+        $mataKuliahSekarang = $kelasId ? Kelas::whereKey($kelasId)->value('mata_kuliah_id') : null;
 
         return [
             'semester_id' => ['required', 'integer', 'exists:semester,id'],
-            'mata_kuliah_id' => ['required', 'integer', 'exists:mata_kuliah,id'],
+            'mata_kuliah_id' => [
+                'required',
+                'integer',
+                Rule::exists('mata_kuliah', 'id')->where(fn (Builder $query) => $query
+                    ->whereNull('teori_id')
+                    ->orWhere('id', $mataKuliahSekarang)),
+            ],
             'nama' => [
                 'required',
                 'string',
@@ -45,7 +54,7 @@ class KelasRequest extends FormRequest
         return [
             'required' => 'Kolom ini wajib diisi.',
             'semester_id.exists' => 'Semester yang dipilih tidak ditemukan.',
-            'mata_kuliah_id.exists' => 'Mata kuliah yang dipilih tidak ditemukan.',
+            'mata_kuliah_id.exists' => 'Pilih mata kuliah yang tersedia. Praktikum ikut di kelas mata kuliah teorinya.',
             'nama.max' => 'Nama kelas atau paralel maksimal 30 karakter.',
             'nama.unique' => 'Nama kelas atau paralel sudah digunakan pada mata kuliah dan semester yang sama.',
             'q.max' => 'Pencarian maksimal 150 karakter.',
