@@ -3,53 +3,54 @@
 namespace App\Services;
 
 use App\Models\LogAktivitas;
-use App\Models\Peminjaman;
 use App\Models\PengajuanPj;
 use App\Models\PenugasanPj;
 use App\Models\Ruangan;
 use App\Models\User;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Schema;
 
 class DashboardAdminService
 {
-    public function ringkasan(): array
+    private const JUMLAH_TAMPIL = 5;
+
+    public function __construct(
+        private readonly DaftarPjService $daftarPj,
+        private readonly KalenderService $kalender,
+    ) {}
+
+    public function ringkasan(User $admin): array
     {
-        $akun = User::query()
-            ->selectRaw('COUNT(CASE WHEN role = ? THEN 1 END) AS mahasiswa', [User::ROLE_MAHASISWA])
-            ->selectRaw('COUNT(CASE WHEN role = ? THEN 1 END) AS dosen', [User::ROLE_DOSEN])
-            ->selectRaw('COUNT(CASE WHEN is_active = 1 THEN 1 END) AS aktif')
-            ->selectRaw('COUNT(CASE WHEN is_active = 0 THEN 1 END) AS nonaktif')
-            ->toBase()->first();
-
-        $pj = PenugasanPj::query()->where('aktif', 1)->whereNull('berakhir_pada')
-            ->whereRelation('kelas.semester', 'aktif', 1)
-            ->selectRaw('COUNT(DISTINCT mahasiswa_id) AS mahasiswa, COUNT(*) AS kelas')
-            ->toBase()->first();
-
-        $menunggu = PengajuanPj::query()->where('status', 'menunggu')
-            ->whereRelation('kelas.semester', 'aktif', 1);
-
         return [
-            'akun' => $akun,
-            'pj' => $pj,
-            'totalMenunggu' => $menunggu->count(),
-            'pengajuanTerbaru' => $menunggu->with([
-                'mahasiswa:id,name,username', 'kelas.mataKuliah:id,nama', 'kelas.semester:id,tahun_akademik,jenis',
-            ])->latest()->orderByDesc('id')->limit(5)->get(),
-            'totalRuangan' => Schema::hasTable('ruangan') ? Ruangan::count() : null,
-            'totalPeminjaman' => Schema::hasTable('peminjaman') ? Peminjaman::count() : null,
-            'aktivitas' => $this->aktivitasTerbaru(),
+            'totalMenunggu' => PengajuanPj::query()->where('status', 'menunggu')->whereRelation('kelas.semester', 'aktif', 1)->count(),
+            'antrean' => $this->daftarPj->antrean(self::JUMLAH_TAMPIL),
+            'kegiatan' => $this->kegiatanHariIni($admin),
+            'aktivitas' => LogAktivitas::query()->latest()->orderByDesc('id')->limit(self::JUMLAH_TAMPIL)->get(['jenis_tindakan', 'created_at']),
+            'angka' => $this->angka(),
         ];
     }
 
-    private function aktivitasTerbaru(): ?Collection
+    private function kegiatanHariIni(User $admin): Collection
     {
-        if (! Schema::hasTable('log_aktivitas') || ! Schema::hasColumns('log_aktivitas', ['id', 'jenis_tindakan', 'created_at'])) {
-            return null;
-        }
+        $sekarang = now('Asia/Makassar');
+        $jam = $sekarang->format('H.i');
 
-        return LogAktivitas::query()->latest('created_at')->orderByDesc('id')->limit(5)
-            ->get(['jenis_tindakan', 'created_at']);
+        return $this->kalender->kegiatan($sekarang, $sekarang, $admin)
+            ->filter(fn (array $kegiatan) => $kegiatan['jam_selesai'] > $jam)
+            ->take(self::JUMLAH_TAMPIL)
+            ->map(fn (array $kegiatan) => [...$kegiatan, 'berlangsung' => $kegiatan['jam_mulai'] <= $jam])
+            ->values();
+    }
+
+    private function angka(): array
+    {
+        $akunAktif = User::query()->where('is_active', true)->toBase()->selectRaw('role, COUNT(*) AS jumlah')->groupBy('role')->pluck('jumlah', 'role');
+        $pj = PenugasanPj::query()->where('aktif', 1)->whereRelation('kelas.semester', 'aktif', 1);
+
+        return [
+            'mahasiswa' => (int) $akunAktif->get(User::ROLE_MAHASISWA),
+            'dosen' => (int) $akunAktif->get(User::ROLE_DOSEN),
+            'kelas_ber_pj' => $pj->count(),
+            'ruangan' => Ruangan::query()->where('is_aktif', true)->count(),
+        ];
     }
 }

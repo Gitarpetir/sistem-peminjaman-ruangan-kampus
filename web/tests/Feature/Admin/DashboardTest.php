@@ -11,7 +11,7 @@ use App\Models\PenugasanPj;
 use App\Models\Ruangan;
 use App\Models\Semester;
 use App\Models\User;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Carbon;
 use Tests\Feature\Auth\AuthDatabaseTestCase;
 
 class DashboardTest extends AuthDatabaseTestCase
@@ -34,49 +34,38 @@ class DashboardTest extends AuthDatabaseTestCase
         $this->assertGuest();
     }
 
-    public function test_ringkasan_ruangan_peminjaman_dan_kondisi_kosong(): void
+    public function test_kondisi_kosong(): void
     {
         $this->actingAs(User::factory()->admin()->create());
-        $response = $this->get(route('admin.dashboard'))->assertOk()->assertViewIs('admin.dashboard')
-            ->assertViewHas('totalMenunggu', 0)->assertViewHas('totalRuangan', 0)->assertViewHas('totalPeminjaman', 0)
-            ->assertSee('Tidak ada pengajuan PJ yang menunggu persetujuan.')->assertSee('Belum ada aktivitas.')
-            ->assertSee('0 mahasiswa')->assertDontSee('Data belum tersedia')->assertDontSee('masih dalam pengembangan');
-        $this->assertSame(['mahasiswa' => 0, 'dosen' => 0, 'aktif' => 1, 'nonaktif' => 0], (array) $response->viewData('akun'));
-        $this->assertCount(0, $response->viewData('aktivitas'));
 
+        $this->get(route('admin.dashboard'))->assertOk()->assertViewIs('admin.dashboard')
+            ->assertSee(['Semua pengajuan sudah diproses', 'Tidak ada kegiatan lagi hari ini.', 'Belum ada aktivitas.'])
+            ->assertViewHas('angka', ['mahasiswa' => 0, 'dosen' => 0, 'kelas_ber_pj' => 0, 'ruangan' => 0]);
+    }
+
+    public function test_kegiatan_hari_ini_yang_belum_selesai(): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-12 13:30', 'Asia/Makassar'));
+        $this->actingAs(User::factory()->admin()->create());
         $ruangan = Ruangan::create(['kode' => 'A12', 'nama' => 'A12', 'jenis' => 'kelas', 'kapasitas' => 40]);
-        Ruangan::create(['nama' => 'Laboratorium Big Data', 'jenis' => 'laboratorium', 'kapasitas' => 50, 'jumlah_komputer' => 50]);
-        Peminjaman::create([
-            'pemohon_id' => User::factory()->create()->id, 'ruangan_id' => $ruangan->id,
-            'tanggal' => '2026-10-12', 'jam_mulai' => '13:00:00', 'jam_selesai' => '15:00:00',
-            'keperluan' => 'Diskusi tugas akhir',
-        ]);
+        Ruangan::create(['nama' => 'A13', 'jenis' => 'kelas', 'kapasitas' => 40, 'is_aktif' => false]);
+        foreach ([
+            ['Rapat pagi', '08:00', '09:00', 'disetujui'], ['Diskusi berjalan', '13:00', '15:00', 'disetujui'],
+            ['Latihan sore', '16:00', '17:00', 'disetujui'], ['Belum diputuskan', '15:00', '16:00', 'menunggu'],
+        ] as [$keperluan, $mulai, $selesai, $status]) {
+            Peminjaman::create([
+                'pemohon_id' => User::factory()->create()->id, 'ruangan_id' => $ruangan->id, 'tanggal' => '2026-10-12',
+                'jam_mulai' => $mulai, 'jam_selesai' => $selesai, 'keperluan' => $keperluan, 'status' => $status,
+            ]);
+        }
 
         $this->get(route('admin.dashboard'))->assertOk()
-            ->assertViewHas('totalRuangan', 2)->assertViewHas('totalPeminjaman', 1);
+            ->assertSeeInOrder(['Diskusi berjalan', 'Berlangsung', 'Latihan sore', 'Nanti'])
+            ->assertDontSee('Rapat pagi')->assertDontSee('Belum diputuskan')
+            ->assertViewHas('angka', fn (array $angka) => $angka['ruangan'] === 1 && $angka['mahasiswa'] === 4);
     }
 
-    public function test_angka_nol_dibedakan_dari_tabel_yang_belum_tersedia(): void
-    {
-        $this->actingAs(User::factory()->admin()->create());
-        foreach ([
-            'verifikasi_surat', 'peminjaman', 'perpindahan_pertemuan', 'pengajuan_jadwal_permanen',
-            'pertemuan', 'jadwal_utama', 'fasilitas_ruangan', 'log_aktivitas', 'ruangan',
-        ] as $tabel) {
-            Schema::drop($tabel);
-        }
-
-        $response = $this->get(route('admin.dashboard'))->assertOk()->assertViewIs('admin.dashboard')
-            ->assertViewHas('totalMenunggu', 0)->assertSee('Tidak ada pengajuan PJ yang menunggu persetujuan.')
-            ->assertSee('0 mahasiswa')->assertDontSee('masih dalam pengembangan');
-        $this->assertSame(['mahasiswa' => 0, 'dosen' => 0, 'aktif' => 1, 'nonaktif' => 0], (array) $response->viewData('akun'));
-        foreach (['totalRuangan', 'totalPeminjaman', 'aktivitas'] as $key) {
-            $this->assertNull($response->viewData($key));
-        }
-        $this->assertSame(3, substr_count($response->getContent(), 'Data belum tersedia'));
-    }
-
-    public function test_statistik_paralel_dan_lima_pengajuan_terbaru_semester_aktif(): void
+    public function test_antrean_berisi_lima_pengajuan_terlama_semester_aktif(): void
     {
         $this->actingAs(User::factory()->admin()->create());
         User::factory()->dosen()->create(['is_active' => false]);
@@ -102,12 +91,11 @@ class DashboardTest extends AuthDatabaseTestCase
         PengajuanPj::create(['mahasiswa_id' => $pj->id, 'kelas_id' => $kelas->id, 'status' => 'menunggu']);
         PengajuanPj::create(['mahasiswa_id' => $pj->id, 'kelas_id' => $tujuan->id, 'status' => 'ditolak']);
 
-        $response = $this->get(route('admin.dashboard'))->assertOk()->assertViewHas('totalMenunggu', 6)
-            ->assertSee('1 mahasiswa')->assertSee('2 kelas pada semester aktif')
-            ->assertSeeInOrder(['Calon 1', 'Calon 2', 'Calon 3', 'Calon 4', 'Calon 5'])
-            ->assertDontSee('Calon 6')->assertSee('NIM 00001')->assertSee('Basis Data · C')->assertSee('Ganjil 2026/2027');
-        $this->assertSame(['mahasiswa' => 7, 'dosen' => 1, 'aktif' => 8, 'nonaktif' => 1], (array) $response->viewData('akun'));
-        $this->assertCount(5, $response->viewData('pengajuanTerbaru'));
+        $this->get(route('admin.dashboard'))->assertOk()
+            ->assertSee('6 calon PJ menunggu keputusanmu')->assertSee('Calon PJ Basis Data, C')
+            ->assertSee('5 calon lain untuk kelas ini')
+            ->assertViewHas('antrean', fn ($antrean) => $antrean->pluck('nama')->all() === ['Calon 6', 'Calon 5', 'Calon 4', 'Calon 3', 'Calon 2'])
+            ->assertViewHas('angka', ['mahasiswa' => 7, 'dosen' => 0, 'kelas_ber_pj' => 2, 'ruangan' => 0]);
     }
 
     public function test_aktivitas_terbaru_hanya_menampilkan_jenis_dan_waktu(): void
@@ -127,7 +115,7 @@ class DashboardTest extends AuthDatabaseTestCase
             $log->save();
         }
         $this->get(route('admin.dashboard'))->assertOk()
-            ->assertSeeInOrder(['Pj tindakan 6', 'Pj tindakan 5', 'Pj tindakan 4', 'Pj tindakan 3', 'Pj tindakan 2'])
-            ->assertDontSee('Pj tindakan 1')->assertDontSee('Detail internal');
+            ->assertSeeInOrder(['PJ tindakan 6', 'PJ tindakan 5', 'PJ tindakan 4', 'PJ tindakan 3', 'PJ tindakan 2'])
+            ->assertDontSee('PJ tindakan 1')->assertDontSee('Detail internal');
     }
 }

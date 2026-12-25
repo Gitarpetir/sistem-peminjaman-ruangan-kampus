@@ -7,20 +7,28 @@ use App\Models\Semester;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class DaftarPjService
 {
+    public function antrean(int $jumlah): Collection
+    {
+        return $this->daftarPengajuan([])
+            ->where('p.status', 'menunggu')->where('s.aktif', 1)
+            ->orderBy('p.created_at')->orderBy('p.id')->limit($jumlah)->get();
+    }
+
     public function pengajuan(array $filter): LengthAwarePaginator
     {
-        $query = $this->daftar(DB::table('pengajuan_pj as p'), $filter)
-            ->addSelect('p.status', 'p.alasan', 'p.created_at as diajukan_pada', 'p.diputuskan_pada');
+        $query = $this->daftarPengajuan($filter);
         if (isset($filter['status'])) {
             $query->where('p.status', $filter['status']);
         }
 
-        return $query->orderByDesc('p.created_at')->orderByDesc('p.id')->paginate(15)->appends($filter);
+        return $query->orderByRaw("CASE WHEN p.status = 'menunggu' THEN 0 ELSE 1 END")
+            ->orderByDesc('p.created_at')->orderByDesc('p.id')->paginate(15)->appends($filter);
     }
 
     public function aktif(array $filter): LengthAwarePaginator
@@ -35,15 +43,27 @@ class DaftarPjService
     {
         $semester = Semester::orderByDesc('tanggal_mulai')->get()->keyBy('id');
         if ($tab !== 'riwayat') {
-            $kelas = Kelas::with('mataKuliah:id,nama')->orderByDesc('semester_id')->orderBy('nama')->get();
-
-            return compact('semester', 'kelas');
+            return compact('semester');
         }
 
-        $mahasiswa = User::where('role', User::ROLE_MAHASISWA)->orderBy('name')->get(['id', 'username', 'name'])->keyBy('id');
-        $pelaku = User::whereIn('id', collect($hasil?->items())->pluck('pelaku_id')->filter()->unique())->pluck('name', 'id');
+        $catatan = collect($hasil?->items());
+        $idKelas = $catatan->pluck('data')->map(fn (?string $data) => json_decode($data ?? '', true)['kelas_id'] ?? null);
+        $pengguna = User::whereIn('id', $catatan->pluck('pelaku_id')->concat($catatan->pluck('pengguna_terkait_id'))->filter()->unique())
+            ->get(['id', 'username', 'name'])->keyBy('id');
+        $kelas = Kelas::with('mataKuliah:id,nama')->findMany($idKelas->filter()->unique())->keyBy('id');
 
-        return compact('semester', 'mahasiswa', 'pelaku');
+        return compact('semester', 'pengguna', 'kelas');
+    }
+
+    private function daftarPengajuan(array $filter): Builder
+    {
+        $saingan = DB::table('pengajuan_pj as lain')->selectRaw('COUNT(*)')
+            ->whereColumn('lain.kelas_id', 'p.kelas_id')->whereColumn('lain.id', '!=', 'p.id')
+            ->where('lain.status', 'menunggu');
+
+        return $this->daftar(DB::table('pengajuan_pj as p'), $filter)
+            ->addSelect('p.status', 'p.alasan', 'p.created_at as diajukan_pada', 'p.diputuskan_pada')
+            ->selectSub($saingan, 'saingan');
     }
 
     private function daftar(Builder $query, array $filter): Builder
@@ -57,7 +77,7 @@ class DaftarPjService
             ->join('mata_kuliah as m', 'm.id', '=', 'k.mata_kuliah_id')
             ->select('p.id', 'p.mahasiswa_id', 'u.name as nama', 'u.username as nim',
                 'p.kelas_id', 'k.nama as kelas', 'k.mata_kuliah_id', 'm.kode', 'm.nama as mata_kuliah',
-                'm.jenis as jenis_mata_kuliah', 'k.semester_id', 's.tahun_akademik', 's.jenis as semester');
+                'm.jenis as jenis_mata_kuliah', 'k.semester_id', 's.tahun_akademik', 's.jenis as semester', 's.aktif as semester_aktif');
 
         if (isset($filter['semester_id'])) {
             $query->where('k.semester_id', $filter['semester_id']);

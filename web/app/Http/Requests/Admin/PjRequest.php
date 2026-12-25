@@ -25,6 +25,7 @@ class PjRequest extends FormRequest
         $rules = [
             'page' => ['integer', 'min:1'],
             'semester_id' => ['nullable', 'integer', 'exists:semester,id'],
+            'q' => ['nullable', 'string', 'max:150'],
         ];
         if ($this->routeIs('admin.pj.riwayat')) {
             return $rules + [
@@ -33,7 +34,6 @@ class PjRequest extends FormRequest
         }
 
         return $rules + [
-            'q' => ['nullable', 'string', 'max:150'],
             'kelas_id' => ['nullable', 'integer', 'exists:kelas,id'],
             'status' => $this->routeIs('admin.pj.pengajuan')
                 ? ['nullable', Rule::in(['menunggu', 'disetujui', 'ditolak', 'dibatalkan'])]

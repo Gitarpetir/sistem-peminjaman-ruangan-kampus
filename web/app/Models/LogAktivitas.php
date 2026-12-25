@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Str;
 use LogicException;
 
 /**
@@ -48,6 +50,11 @@ class LogAktivitas extends Model
             'data' => 'array',
             'created_at' => 'datetime',
         ];
+    }
+
+    protected function namaTindakan(): Attribute
+    {
+        return Attribute::get(fn () => Str::of($this->jenis_tindakan)->replace(['.', '_'], ' ')->ucfirst()->replaceMatches('/^Pj\b/', 'PJ')->toString());
     }
 
     /** Pengguna yang melakukan tindakan. NULL berarti sistem. */
