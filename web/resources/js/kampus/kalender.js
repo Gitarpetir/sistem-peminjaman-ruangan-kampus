@@ -5,7 +5,7 @@ import { hariMinggu, keTanggal, keTeks, namaBulan, tambahHari, tanggalPanjang } 
 const NAMA_HARI = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 const GAYA_BULAT = 'grid size-11 place-items-center rounded-full bg-kabut-tua transition-colors duration-200 hover:bg-kabut-pekat disabled:cursor-not-allowed disabled:opacity-40';
 const GAYA_HARI = [
-    'h-11 rounded-13 font-medium enabled:hover:bg-kabut-tua focus-visible:-outline-offset-3 disabled:cursor-not-allowed disabled:font-normal disabled:text-[#aaa5ba]',
+    'h-11 rounded-13 font-medium transition-colors duration-150 enabled:hover:bg-kabut-tua focus-visible:-outline-offset-3 disabled:cursor-not-allowed disabled:font-normal disabled:text-[#aaa5ba]',
     'data-hari-ini:inset-ring-2 data-hari-ini:inset-ring-lila aria-selected:bg-biru! aria-selected:text-white aria-selected:inset-ring-0',
 ].join(' ');
 const LANGKAH = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };

@@ -2,7 +2,7 @@ import { ikon } from './ikon';
 import { bukaMunculan, tutupMunculan } from './munculan';
 
 const GAYA_PILIHAN = [
-    'group grid min-h-11 grid-cols-[minmax(0,1fr)_auto_21px] items-center gap-3.25 rounded-13 px-3.25 py-2 text-left leading-[1.35]',
+    'group grid min-h-11 grid-cols-[minmax(0,1fr)_auto_21px] items-center gap-3.25 rounded-13 px-3.25 py-2 text-left leading-[1.35] transition-colors duration-150',
     'hover:bg-kabut focus-visible:bg-kabut focus-visible:outline-0 aria-selected:bg-kabut-tua aria-selected:font-semibold aria-selected:text-biru-tua',
 ].join(' ');
 

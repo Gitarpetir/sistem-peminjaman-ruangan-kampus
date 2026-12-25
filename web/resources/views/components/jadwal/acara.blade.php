@@ -10,7 +10,7 @@
 <x-jadwal.tombol-kegiatan
     :kegiatan="$kegiatan"
     :attributes="$attributes->class([
-        'gap-0.5 overflow-hidden text-left leading-[1.2] transition duration-250 ease-lentur hover:z-3 hover:-translate-y-0.5 hover:shadow-[0_8px_22px_#1e0f7838]',
+        'gap-0.5 overflow-hidden text-left leading-[1.2] transition-shadow duration-200 hover:z-3 hover:shadow-[0_8px_22px_#1e0f7838]',
         match ($jenis) {
             'praktikum' => 'bg-praktikum text-white',
             'peminjaman' => 'bg-peminjaman text-[#3b2a00]',
