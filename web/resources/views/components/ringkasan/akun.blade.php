@@ -13,6 +13,6 @@
     ]);
 @endphp
 
-<x-kampus.panel :judul="'Akun '.$peran" :angka="array_sum($jumlah)" satuan="akun terdaftar" :pintu="$jumlah['aktif'] > 0">
+<x-kampus.panel :judul="'Akun '.$peran" :angka="array_sum($jumlah)" satuan="akun terdaftar" :terbuka="$jumlah['aktif'] > 0">
     <x-kampus.batang :butir="$butir" />
 </x-kampus.panel>

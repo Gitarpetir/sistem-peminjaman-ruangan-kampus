@@ -48,7 +48,7 @@
     @if ($tanggal->isSunday())
         <x-kampus.kosong judul="Hari Minggu tutup">Pilih tanggal lain dari Senin sampai Sabtu.</x-kampus.kosong>
     @else
-        <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.618fr)] items-start gap-antar max-laptop:gap-8.5 max-md:grid-cols-1 max-md:gap-13.75">
+        <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.618fr)] items-start gap-antar max-lg:grid-cols-1 max-lg:gap-13.75">
             <section>
                 <h2>{{ $availableRooms->count() }} ruangan kosong</h2>
                 <p class="mb-3.25 text-redup tabular-nums">{{ $tanggal->translatedFormat('l, j F') }}, {{ $rentang }}</p>

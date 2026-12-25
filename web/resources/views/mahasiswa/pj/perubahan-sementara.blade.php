@@ -17,7 +17,7 @@
 @endsection
 
 @section('content')
-    <div class="grid grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)] items-start gap-antar max-laptop:gap-8.5 max-md:grid-cols-1">
+    <x-kampus.belah>
         <form id="form-pindah" class="grid gap-8.5" method="POST" action="{{ route('mahasiswa.pj.pertemuan.simpan', $pertemuan) }}" data-isian-waktu data-pinjam="{{ route('mahasiswa.pj.pertemuan.pratinjau', $pertemuan) }}">
             @csrf
             @method('PATCH')
@@ -60,8 +60,10 @@
             </div>
         </form>
 
-        <x-kampus.pratinjau-pintu petunjuk="Pilih ruangan tujuannya." />
-    </div>
+        <x-slot:samping>
+            <x-kampus.pratinjau-pintu petunjuk="Pilih ruangan tujuannya." />
+        </x-slot:samping>
+    </x-kampus.belah>
 @endsection
 
 @push('modals')

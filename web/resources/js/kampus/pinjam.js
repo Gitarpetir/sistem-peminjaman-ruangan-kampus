@@ -1,4 +1,5 @@
 import { pasangPemeriksa } from './pemeriksa';
+import { bukaPintu, gantiPintu } from './pintu-ruang';
 
 export function pasangPinjam() {
     const form = document.querySelector('form[data-pinjam]');
@@ -11,18 +12,9 @@ export function pasangPinjam() {
     const kirim = form.querySelector('button:not([type=button])');
     const tulis = (nama, teks) => { pratinjau.querySelector(`[data-${nama}]`).textContent = teks; };
 
-    function gantiPintu() {
-        const jenis = form.querySelector('[data-ruang]:has(:checked)')?.dataset.jenis ?? 'kelas';
-
-        pratinjau.querySelectorAll('[data-pintu-jenis]').forEach((pintu) => {
-            pintu.hidden = pintu.dataset.pintuJenis !== jenis;
-            pintu.dataset.terbuka = false;
-        });
-    }
-
     function tampilkan({ boleh, pesan, waktu = '', catatan = '', dialihkan = '' }, bermasalah = !boleh) {
         pratinjau.dataset.nilai = dialihkan ? 'awas' : boleh ? 'baik' : bermasalah ? 'buruk' : '';
-        pratinjau.querySelector('[data-pintu-jenis]:not([hidden])').dataset.terbuka = boleh && !dialihkan;
+        bukaPintu(pratinjau, boleh && !dialihkan);
         tulis('pesan', pesan);
         tulis('waktu', waktu);
         tulis('catatan', catatan);
@@ -44,8 +36,8 @@ export function pasangPinjam() {
         kirim.disabled = true;
     });
     addEventListener('pageshow', ({ persisted }) => { if (persisted) kirim.disabled = false; });
-    form.addEventListener('change', ({ target }) => target.name === 'ruangan_id' && gantiPintu());
-    gantiPintu();
+    form.addEventListener('change', ({ target }) => target.name === 'ruangan_id' && gantiPintu(form, pratinjau));
+    gantiPintu(form, pratinjau);
     pasangPemeriksa(form, form.dataset.pinjam, {
         terima,
         tolak: (pesan) => tampilkan({ boleh: false, pesan }),

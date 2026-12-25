@@ -23,7 +23,7 @@
 @endsection
 
 @section('content')
-    <div class="grid grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)] items-start gap-antar max-laptop:gap-8.5 max-md:grid-cols-1">
+    <x-kampus.belah>
         <form class="grid gap-8.5" method="POST" action="{{ route('mahasiswa.pj.pertemuan.permanen.simpan', $pertemuan) }}" data-isian-waktu data-pinjam="{{ route('mahasiswa.pj.pertemuan.permanen.pratinjau', $pertemuan) }}">
             @csrf
             <x-pj.lingkup :pertemuan="$pertemuan" kini="seterusnya" />
@@ -70,6 +70,8 @@
             </div>
         </form>
 
-        <x-kampus.pratinjau-pintu petunjuk="Pilih ruangan barunya." />
-    </div>
+        <x-slot:samping>
+            <x-kampus.pratinjau-pintu petunjuk="Pilih ruangan barunya." />
+        </x-slot:samping>
+    </x-kampus.belah>
 @endsection

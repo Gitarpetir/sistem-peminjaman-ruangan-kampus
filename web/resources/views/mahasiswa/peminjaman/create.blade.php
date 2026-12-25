@@ -14,7 +14,7 @@
     @if ($ruangans->isEmpty())
         <x-kampus.kosong judul="Belum ada ruangan aktif">Peminjaman bisa diajukan setelah Admin Prodi mengaktifkan ruangan.</x-kampus.kosong>
     @else
-        <div class="grid grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)] items-start gap-antar max-laptop:gap-8.5 max-md:grid-cols-1">
+        <x-kampus.belah>
             <form class="grid gap-8.5" method="POST" action="{{ route('mahasiswa.peminjaman.store') }}" data-isian-waktu data-pinjam="{{ route('mahasiswa.peminjaman.pratinjau') }}">
                 @csrf
                 <div class="flex items-center gap-3.25">
@@ -50,7 +50,9 @@
                 </div>
             </form>
 
-            <x-kampus.pratinjau-pintu petunjuk="Pilih ruangan yang ingin dipinjam." />
-        </div>
+            <x-slot:samping>
+                <x-kampus.pratinjau-pintu petunjuk="Pilih ruangan yang ingin dipinjam." />
+            </x-slot:samping>
+        </x-kampus.belah>
     @endif
 @endsection

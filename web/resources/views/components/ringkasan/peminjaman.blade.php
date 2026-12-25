@@ -16,7 +16,7 @@
         </x-kampus.kartu-emas>
     </aside>
 @else
-    <x-kampus.panel judul="Butuh ruangan?" satuan="Pilih waktunya, lalu lihat ruangan yang kosong." pintu>
+    <x-kampus.panel judul="Butuh ruangan?" satuan="Pilih waktunya, lalu lihat ruangan yang kosong.">
         <x-kampus.tombol jenis="kuning" class="justify-self-start" :href="route('mahasiswa.ketersediaan.index')">Cari ruangan kosong</x-kampus.tombol>
     </x-kampus.panel>
 @endif

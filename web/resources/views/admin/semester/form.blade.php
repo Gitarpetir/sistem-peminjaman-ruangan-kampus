@@ -22,7 +22,7 @@
 @endsection
 
 @section('content')
-    <div @class(['grid grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)] items-start gap-antar max-laptop:gap-8.5 max-md:grid-cols-1', 'mt-8.5' => session('error')])>
+    <x-kampus.belah :class="session('error') ? 'mt-8.5' : ''">
         <form class="grid gap-5.25" method="POST" action="{{ $semester ? route('admin.semester.update', $semester) : route('admin.semester.store') }}">
             @csrf
             @if ($semester)
@@ -56,19 +56,23 @@
             <x-kampus.tombol class="justify-self-start max-md:w-full">{{ $semester ? 'Simpan perubahan' : 'Simpan semester' }}</x-kampus.tombol>
         </form>
 
-        @if ($bentrok->isNotEmpty())
-            <aside class="rounded-34 bg-kabut p-8.5 max-md:-order-1 max-md:p-5.25">
-                <x-jadwal.daftar-bentrok :bentrok="$bentrok" :maksimal="10" />
-            </aside>
-        @else
-            <x-kampus.panel class="max-md:hidden" judul="Lama semester" pintu>
-                <p class="font-judul text-judul leading-none font-semibold text-kuning tabular-nums" data-lama-semester>Pilih tanggal</p>
-                <x-kampus.langkah class="border-t border-white/20 pt-5.25" judul="Urutan menyiapkan semester" :daftar="[
-                    'Simpan semesternya.',
-                    'Buka kelas dan paralelnya.',
-                    'Susun jadwal, atau impor dari Excel.',
-                ]" />
-            </x-kampus.panel>
-        @endif
-    </div>
+        <x-slot:samping>
+            @if ($bentrok->isNotEmpty())
+                <aside class="rounded-34 bg-kabut p-8.5 max-lg:-order-1 max-md:p-5.25">
+                    <x-jadwal.daftar-bentrok :bentrok="$bentrok" :maksimal="10" />
+                </aside>
+            @else
+                <x-kampus.panel class="max-md:hidden" judul="Lama semester">
+                    <x-slot:kepala>
+                        <p class="mt-3.25 font-judul text-bagian leading-[1.2] font-semibold text-kuning tabular-nums" data-lama-semester>Pilih tanggal</p>
+                    </x-slot:kepala>
+                    <x-kampus.langkah judul="Urutan menyiapkan semester" :daftar="[
+                        'Simpan semesternya.',
+                        'Buka kelas dan paralelnya.',
+                        'Susun jadwal, atau impor dari Excel.',
+                    ]" />
+                </x-kampus.panel>
+            @endif
+        </x-slot:samping>
+    </x-kampus.belah>
 @endsection

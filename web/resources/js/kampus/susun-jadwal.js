@@ -1,4 +1,5 @@
 import { pasangPemeriksa } from './pemeriksa';
+import { bukaPintu, gantiPintu } from './pintu-ruang';
 
 const KETERANGAN = {
     kuliah: 'Jam selesai kuliah dihitung otomatis, 50 menit per SKS.',
@@ -11,6 +12,7 @@ export function pasangSusunJadwal() {
 
     const { jam_selesai: selesai } = form.elements;
     const pratinjau = document.querySelector('[data-pratinjau]');
+    const papan = pratinjau.parentElement;
     const pemilihKelas = form.querySelector('[data-pilihan-kelas] [data-pemilih]');
     const wadahPraktikum = form.querySelector('[data-pilihan-praktikum]');
     const jenis = () => form.elements.jenis_kegiatan.value;
@@ -41,14 +43,17 @@ export function pasangSusunJadwal() {
 
     form.addEventListener('change', ({ target }) => {
         if (target.name === 'kelas_id') gantiPraktikum();
+        if (target.name === 'ruangan_id') gantiPintu(form, papan);
         sesuaikanIsian();
     });
     sesuaikanIsian();
+    gantiPintu(form, papan);
 
     pasangPemeriksa(form, form.dataset.susunJadwal, {
         siap: () => form.elements.kelas_id.value !== '',
         terima(hasil) {
             pratinjau.innerHTML = hasil.isi;
+            bukaPintu(papan, hasil.status[form.elements.ruangan_id.value] === 'Kosong');
             if (jenis() === 'kuliah') selesai.value = hasil.jam_selesai;
         },
         tolak(teks) {
@@ -56,6 +61,7 @@ export function pasangSusunJadwal() {
             pesan.className = 'text-redup';
             pesan.textContent = teks;
             pratinjau.replaceChildren(pesan);
+            bukaPintu(papan, false);
         },
     });
 }

@@ -80,7 +80,7 @@
 
             @yield('content')
         </div>
-        <div class="h-36 bg-lorong mask-[linear-gradient(#0000_2px,#000_4px)] bg-center bg-repeat-x max-md:h-22.25 max-md:bg-size-[auto_100%]" aria-hidden="true"></div>
+        <div class="h-36 bg-lorong mask-[linear-gradient(#0000_2px,#000_4px),linear-gradient(90deg,#0000,#000_13%,#000_87%,#0000)] mask-intersect bg-center bg-repeat-x max-md:h-22.25 max-md:bg-size-[auto_100%]" aria-hidden="true"></div>
     </main>
 
     <footer class="relative bg-kaki py-8.5 max-md:pt-5.25 max-md:pb-36">
@@ -91,14 +91,14 @@
     <x-kampus.lembar id="lembar-akun" :judul="$pengguna->name" :label="$peran">
         <p class="text-redup tabular-nums">{{ $pengguna->username }}</p>
         <div class="grid gap-2">
-            <x-kampus.tombol jenis="polos" :href="route('profil.index')">Profil dan kata sandi</x-kampus.tombol>
+            <x-kampus.pilihan-menu ikon="pengguna" :href="route('profil.index')">Profil dan kata sandi</x-kampus.pilihan-menu>
             @if ($pengguna->role === 'mahasiswa')
-                <x-kampus.tombol jenis="polos" :href="route('mahasiswa.riwayat.index')">Semua aktivitasku</x-kampus.tombol>
-                <x-kampus.tombol jenis="polos" :href="route('mahasiswa.kontak-admin.index')">Kontak admin</x-kampus.tombol>
+                <x-kampus.pilihan-menu ikon="riwayat" :href="route('mahasiswa.riwayat.index')">Semua aktivitasku</x-kampus.pilihan-menu>
+                <x-kampus.pilihan-menu ikon="pesan" :href="route('mahasiswa.kontak-admin.index')">Kontak admin</x-kampus.pilihan-menu>
             @endif
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <x-kampus.tombol jenis="polos" class="w-full">Keluar</x-kampus.tombol>
+                <x-kampus.pilihan-menu ikon="keluar">Keluar</x-kampus.pilihan-menu>
             </form>
         </div>
     </x-kampus.lembar>
@@ -111,7 +111,7 @@
         <x-kampus.lembar id="lembar-lainnya" judul="Menu lainnya">
             <div class="grid gap-2">
                 @foreach ($menu->where('sisa', true) as $butir)
-                    <x-kampus.tombol jenis="polos" :href="$butir['url']">{{ $butir['label'] }}</x-kampus.tombol>
+                    <x-kampus.pilihan-menu :ikon="$butir['ikon']" :href="$butir['url']" :aktif="$butir['aktif']">{{ $butir['label'] }}</x-kampus.pilihan-menu>
                 @endforeach
             </div>
         </x-kampus.lembar>
