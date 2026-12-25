@@ -9,6 +9,8 @@
         'kiri' => '<path d="M14.5 6 8.5 12l6 6"/>',
         'kanan' => '<path d="m9.5 6 6 6-6 6"/>',
         'bawah' => '<path d="m6 9.5 6 6 6-6"/>',
+        'kurang' => '<path d="M6 12h12"/>',
+        'tambah' => '<path d="M6 12h12M12 6v12"/>',
         'beranda' => '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
         'jadwal' => '<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',
         'ruangan' => '<path d="M6 20V4h12v16M3 20h18M14 12h1"/>',

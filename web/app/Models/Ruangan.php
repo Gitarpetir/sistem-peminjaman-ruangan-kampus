@@ -2,12 +2,19 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Ruangan extends Model
 {
+    private const NAMA_SINGKAT = [
+        'Laboratorium Big Data' => 'Big Data',
+        'Laboratorium Manajemen Teknologi Informasi' => 'Lab MTI',
+        'Laboratorium Komputer Dasar' => 'Lab Dasar',
+    ];
+
     protected $table = 'ruangan';
 
     protected $fillable = [
@@ -26,6 +33,11 @@ class Ruangan extends Model
             'jumlah_komputer' => 'integer',
             'is_aktif' => 'boolean',
         ];
+    }
+
+    protected function namaSingkat(): Attribute
+    {
+        return Attribute::get(fn () => self::NAMA_SINGKAT[$this->nama] ?? $this->nama);
     }
 
     public function fasilitas(): BelongsToMany

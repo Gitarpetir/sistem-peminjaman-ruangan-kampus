@@ -115,7 +115,7 @@ class KelasAdminTest extends AuthDatabaseTestCase
             ->assertSee('Paralel 1')
             ->assertSee('Rina PJ')
             ->assertSee('NIM 241081710099')
-            ->assertDontSee('K1');
+            ->assertViewHas('kelasList', fn ($kelas) => $kelas->pluck('nama')->all() === ['Paralel 1']);
 
         // Pencarian kode MK, nama MK, nama kelas, dan escape wildcard %.
         foreach (['TI101', 'Basis', 'Paralel 1'] as $term) {

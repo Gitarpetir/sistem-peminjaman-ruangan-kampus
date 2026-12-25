@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', DashboardController::class)->name('dashboard');
 Route::get('jadwal', [KalenderController::class, 'mahasiswa'])->name('jadwal.index');
-Route::get('ketersediaan', KetersediaanController::class)->name('ketersediaan.index');
+Route::get('ketersediaan', [KetersediaanController::class, 'index'])->name('ketersediaan.index');
+Route::get('ketersediaan/denah', [KetersediaanController::class, 'denah'])->name('ketersediaan.denah');
 Route::get('ruangan', [RuanganController::class, 'index'])->name('ruangan.index');
 Route::get('ruangan/{ruangan}', [RuanganController::class, 'show'])->whereNumber('ruangan')->name('ruangan.show');
 Route::get('kontak-admin', fn (AksesPjService $akses) => view('kontak-admin.index', [

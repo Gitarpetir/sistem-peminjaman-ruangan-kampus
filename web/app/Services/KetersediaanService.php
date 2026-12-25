@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Peminjaman;
+use App\Models\Pertemuan;
 use App\Models\Ruangan;
 use App\Models\User;
 use Carbon\CarbonInterface;
@@ -10,6 +11,8 @@ use Illuminate\Support\Collection;
 
 class KetersediaanService
 {
+    private const BATAS_PENCARIAN = '17:00';
+
     public function __construct(
         private readonly RuanganService $ruangan,
         private readonly AturanOperasionalService $aturan,
@@ -31,6 +34,47 @@ class KetersediaanService
             ->reject(fn (Ruangan $ruangan) => in_array($ruangan->id, $terisi, true)
                 || $this->aturan->pelanggaran($ruangan, $tanggal->dayOfWeekIso, $mulai, $selesai) !== [])
             ->values();
+    }
+
+    public function denah(CarbonInterface $tanggal): Collection
+    {
+        $terisi = $this->bentrok->waktuTerisi($tanggal->toDateString());
+
+        return $this->ruangan->daftar(['status' => 'aktif'])
+            ->toBase()
+            ->map(fn (Ruangan $ruangan) => [
+                'id' => $ruangan->id,
+                'nama' => $ruangan->nama,
+                'nama_singkat' => $ruangan->nama_singkat,
+                'jenis' => $ruangan->jenis,
+                'kapasitas' => $ruangan->kapasitas,
+                'fasilitas' => $this->ringkasanFasilitas($ruangan),
+                'url' => route('mahasiswa.ruangan.show', $ruangan->id),
+                'tutup' => $this->aturan->pelanggaran(
+                    $ruangan,
+                    $tanggal->dayOfWeekIso,
+                    AturanOperasionalService::JAM_BUKA,
+                    AturanOperasionalService::JAM_TUTUP,
+                ) !== [],
+                'terisi' => $terisi->get($ruangan->id, collect())
+                    ->map(fn (Pertemuan|Peminjaman $kegiatan) => [
+                        $this->menit($kegiatan->jam_mulai),
+                        $this->menit($kegiatan->jam_selesai),
+                    ])
+                    ->values(),
+            ]);
+    }
+
+    public function tanggalAwal(): CarbonInterface
+    {
+        $sekarang = now('Asia/Makassar');
+        $tanggal = $sekarang->copy()->startOfDay();
+
+        if ($sekarang->format('H:i') > self::BATAS_PENCARIAN) {
+            $tanggal->addDay();
+        }
+
+        return $tanggal->isSunday() ? $tanggal->addDay() : $tanggal;
     }
 
     public function linimasa(Ruangan $ruangan, CarbonInterface $tanggal, User $pengguna): Collection
@@ -109,6 +153,21 @@ class KetersediaanService
                 'mulai' => $this->jam($peminjaman->jam_mulai),
                 'selesai' => $this->jam($peminjaman->jam_selesai),
             ]);
+    }
+
+    private function ringkasanFasilitas(Ruangan $ruangan): string
+    {
+        return $ruangan->fasilitas
+            ->pluck('nama')
+            ->when($ruangan->jumlah_komputer > 0, fn (Collection $nama) => $nama->prepend("{$ruangan->jumlah_komputer} komputer"))
+            ->implode(', ');
+    }
+
+    private function menit(string $jam): int
+    {
+        [$jamnya, $menit] = array_map('intval', explode(':', $jam));
+
+        return $jamnya * 60 + $menit;
     }
 
     private function batasWaktuLewat(CarbonInterface $tanggal, string $buka, string $tutup): string

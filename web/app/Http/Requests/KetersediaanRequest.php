@@ -59,7 +59,7 @@ class KetersediaanRequest extends FormRequest
         $sekarang = now('Asia/Makassar');
         $tanggal = $this->validated('tanggal')
             ? Carbon::parse($this->validated('tanggal'), 'Asia/Makassar')
-            : $this->tanggalAwal($sekarang);
+            : app(KetersediaanService::class)->tanggalAwal();
 
         if ($this->validated('jam_mulai')) {
             return [$tanggal, $this->validated('jam_mulai'), $this->validated('jam_selesai')];
@@ -75,15 +75,5 @@ class KetersediaanRequest extends FormRequest
     protected function getRedirectUrl(): string
     {
         return $this->url();
-    }
-
-    private function tanggalAwal(Carbon $sekarang): Carbon
-    {
-        $tanggal = $sekarang->copy()->startOfDay();
-        if ($sekarang->format('H:i') > '17:00') {
-            $tanggal->addDay();
-        }
-
-        return $tanggal->isSunday() ? $tanggal->addDay() : $tanggal;
     }
 }

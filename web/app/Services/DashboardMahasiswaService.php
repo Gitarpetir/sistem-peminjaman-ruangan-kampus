@@ -2,73 +2,48 @@
 
 namespace App\Services;
 
-use App\Models\Kelas;
 use App\Models\Peminjaman;
-use App\Models\Ruangan;
+use App\Models\Semester;
 use App\Models\User;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 class DashboardMahasiswaService
 {
     private const HARI_KE_DEPAN = 14;
 
-    private const JUMLAH_TERBARU = 5;
+    private const JUMLAH_TERBARU = 3;
 
     public function __construct(
         private readonly KalenderService $kalender,
+        private readonly KetersediaanService $ketersediaan,
         private readonly AksesPjService $aksesPj,
     ) {}
 
-    public function ringkasan(User $mahasiswa): array
+    public function ringkasan(User $mahasiswa, CarbonInterface $tanggal): array
     {
-        $kelasIds = $this->aksesPj->kelasDipegang();
-        $hariIni = today('Asia/Makassar');
-
         return [
-            'stats' => $this->statistik($mahasiswa),
-            'jadwalHariIni' => $this->kalender->kegiatan($hariIni, $hariIni, $mahasiswa)->map($this->barisJadwal(...)),
-            'jadwalTerdekat' => $this->jadwalTerdekat($mahasiswa, $kelasIds !== []),
+            'tanggal' => $tanggal->toDateString(),
+            'denah' => $this->ketersediaan->denah($tanggal),
+            'akhirSemester' => Semester::query()->where('aktif', 1)->first()?->tanggal_selesai->toDateString(),
+            'kelasBerikutnya' => $this->kelasBerikutnya($mahasiswa),
             'pengajuanTerbaru' => $this->pengajuanTerbaru($mahasiswa),
-            'kelasPj' => $this->kelasPj($kelasIds),
-            'notifications' => $mahasiswa->notifications()->limit(self::JUMLAH_TERBARU)->get(),
-            'unreadCount' => $mahasiswa->unreadNotifications()->count(),
         ];
     }
 
-    private function statistik(User $mahasiswa): array
+    private function kelasBerikutnya(User $mahasiswa): ?array
     {
-        $jumlah = Peminjaman::query()
-            ->where('pemohon_id', $mahasiswa->id)
-            ->groupBy('status')
-            ->selectRaw('status, COUNT(*) as jumlah')
-            ->pluck('jumlah', 'status');
+        if (! $this->aksesPj->punyaPenugasanAktif()) {
+            return null;
+        }
 
-        return [
-            'total_ruangan' => Ruangan::query()->where('is_aktif', true)->count(),
-            'menunggu' => (int) $jumlah->get('menunggu', 0),
-            'disetujui' => (int) $jumlah->get('disetujui', 0),
-            'ditolak' => (int) $jumlah->get('ditolak', 0),
-        ];
-    }
-
-    private function jadwalTerdekat(User $mahasiswa, bool $pjAktif): Collection
-    {
         $sekarang = now('Asia/Makassar');
-        $batas = $sekarang->copy()->addDays(self::HARI_KE_DEPAN);
-        $pinjamanSaya = $this->kalender
-            ->kegiatan($sekarang, $batas, $mahasiswa, ['jenis' => 'peminjaman'])
-            ->where('can_view_borrower', true);
-        $kelasSaya = $pjAktif
-            ? $this->kalender->kegiatan($sekarang, $batas, $mahasiswa, ['mata_kuliah_saya' => true])
-            : collect();
+        $kelas = $this->kalender
+            ->kegiatan($sekarang, $sekarang->copy()->addDays(self::HARI_KE_DEPAN), $mahasiswa, ['mata_kuliah_saya' => true])
+            ->first(fn (array $kegiatan) => "{$kegiatan['tanggal']} {$kegiatan['jam_mulai']}" > $sekarang->format('Y-m-d H.i'));
 
-        return $kelasSaya
-            ->concat($pinjamanSaya)
-            ->filter(fn (array $kegiatan) => "{$kegiatan['tanggal']} {$kegiatan['jam_selesai']}" > $sekarang->format('Y-m-d H.i'))
-            ->sortBy(['tanggal', 'jam_mulai'])
-            ->take(self::JUMLAH_TERBARU)
-            ->values()
-            ->map($this->barisJadwal(...));
+        return $kelas ? [...$kelas, 'mulai_dalam' => $this->mulaiDalam($kelas, $sekarang)] : null;
     }
 
     private function pengajuanTerbaru(User $mahasiswa): Collection
@@ -78,48 +53,25 @@ class DashboardMahasiswaService
             ->with('ruangan:id,nama')
             ->latest('id')
             ->limit(self::JUMLAH_TERBARU)
-            ->get()
-            ->toBase()
-            ->map(fn (Peminjaman $peminjaman) => [
-                'id' => $peminjaman->id,
-                'ruangan' => $peminjaman->ruangan->nama,
-                'tanggal' => $peminjaman->tanggal->locale('id')->translatedFormat('l, d F Y'),
-                'jam' => $this->jam($peminjaman->jam_mulai).'–'.$this->jam($peminjaman->jam_selesai),
-                'status' => $peminjaman->status,
-            ]);
+            ->get();
     }
 
-    private function kelasPj(array $kelasIds): Collection
+    private function mulaiDalam(array $kelas, CarbonInterface $sekarang): string
     {
-        return Kelas::query()
-            ->with('mataKuliah:id,kode,nama')
-            ->whereKey($kelasIds)
-            ->get()
-            ->toBase()
-            ->map(fn (Kelas $kelas) => [
-                'id' => $kelas->id,
-                'kelas' => $kelas->nama,
-                'kode' => $kelas->mataKuliah->kode,
-                'mata_kuliah' => $kelas->mataKuliah->nama,
-            ])
-            ->sortBy(['mata_kuliah', 'kelas'])
-            ->values();
-    }
+        $mulai = Carbon::createFromFormat('Y-m-d H.i', "{$kelas['tanggal']} {$kelas['jam_mulai']}", 'Asia/Makassar');
 
-    private function barisJadwal(array $kegiatan): array
-    {
-        return [
-            'jenis' => $kegiatan['jenis'],
-            'tanggal' => $kegiatan['tanggal'],
-            'tanggal_label' => $kegiatan['tanggal_label'],
-            'jam' => "{$kegiatan['jam_mulai']}–{$kegiatan['jam_selesai']}",
-            'ruangan' => $kegiatan['ruangan'],
-            'keterangan' => $kegiatan['judul'] ?? "{$kegiatan['mata_kuliah']} ({$kegiatan['kelas']})",
-        ];
-    }
+        if (! $mulai->isSameDay($sekarang)) {
+            return $mulai->isSameDay($sekarang->copy()->addDay())
+                ? 'Besok'
+                : $mulai->locale('id')->translatedFormat('l, j F');
+        }
 
-    private function jam(string $jam): string
-    {
-        return str_replace(':', '.', substr($jam, 0, 5));
+        $sisa = (int) $sekarang->copy()->startOfMinute()->diffInMinutes($mulai);
+        $teks = array_filter([
+            $sisa >= 60 ? intdiv($sisa, 60).' jam' : null,
+            $sisa % 60 ? ($sisa % 60).' menit' : null,
+        ]);
+
+        return implode(' ', $teks).' lagi';
     }
 }
