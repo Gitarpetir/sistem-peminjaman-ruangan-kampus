@@ -3,6 +3,7 @@
 use App\Http\Controllers\KalenderController;
 use App\Http\Controllers\Mahasiswa\DashboardController;
 use App\Http\Controllers\Mahasiswa\KetersediaanController;
+use App\Http\Controllers\Mahasiswa\NotifikasiController;
 use App\Http\Controllers\Mahasiswa\PeminjamanController;
 use App\Http\Controllers\Mahasiswa\PerpindahanController;
 use App\Http\Controllers\Mahasiswa\PerubahanPermanenController;
@@ -20,6 +21,9 @@ Route::get('ruangan/{ruangan}', [RuanganController::class, 'show'])->whereNumber
 Route::get('kontak-admin', fn (AksesPjService $akses) => view('kontak-admin.index', [
     'admin' => false, 'isPj' => $akses->punyaPenugasanAktif(),
 ]))->name('kontak-admin.index');
+
+Route::get('notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+Route::patch('notifikasi/dibaca', [NotifikasiController::class, 'dibaca'])->name('notifikasi.dibaca');
 
 Route::prefix('peminjaman')->name('peminjaman.')->group(function () {
     Route::get('/', [PeminjamanController::class, 'index'])->name('index');

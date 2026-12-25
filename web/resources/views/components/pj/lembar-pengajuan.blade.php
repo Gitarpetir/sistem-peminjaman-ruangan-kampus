@@ -1,4 +1,4 @@
-@props(['pengajuan'])
+@props(['pengajuan', 'terbuka' => false])
 
 @php
     $waktu = fn ($nilai) => $nilai?->locale('id')->translatedFormat('j F Y, H.i');
@@ -14,7 +14,7 @@
     ]);
 @endphp
 
-<x-kampus.lembar :id="'pengajuan-'.$pengajuan->id" :judul="$pengajuan->kelas->mataKuliah->nama">
+<x-kampus.lembar :id="'pengajuan-'.$pengajuan->id" :judul="$pengajuan->kelas->mataKuliah->nama" :data-terbuka="$terbuka">
     <x-kampus.status :nama="$pengajuan->status" />
 
     <dl class="grid gap-3.25">

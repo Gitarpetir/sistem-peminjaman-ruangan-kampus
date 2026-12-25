@@ -1,10 +1,11 @@
 @inject('menuUtama', 'App\Services\MenuService')
+@inject('layananNotifikasi', 'App\Services\NotifikasiService')
 @php
     $pengguna = auth()->user();
     $menu = $menuUtama->untuk($pengguna);
     $peran = $menuUtama->peran($pengguna);
     $inisial = Str::of($pengguna->name)->explode(' ')->filter()->take(2)->map(fn ($kata) => Str::upper(Str::substr($kata, 0, 1)))->implode('');
-    $adaKabarBaru = $pengguna->role === 'mahasiswa' && $pengguna->unreadNotifications()->exists();
+    $adaKabarBaru = $pengguna->role === 'mahasiswa' && $layananNotifikasi->adaBaru($pengguna);
     $kabar = session('success') ?? session('status') ?? session('info');
     $peringatan = session('error') ?? session('warning');
 @endphp
@@ -39,10 +40,10 @@
 
                 <div class="flex items-center gap-1.25 justify-self-end">
                     @if ($pengguna->role === 'mahasiswa')
-                        <button type="button" class="relative grid size-11 place-items-center rounded-full bg-white/9 transition-colors duration-200 hover:bg-white/20" data-buka="lembar-notifikasi" aria-label="Notifikasi{{ $adaKabarBaru ? ', ada yang baru' : '' }}">
+                        <button type="button" class="relative grid size-11 place-items-center rounded-full bg-white/9 transition-colors duration-200 hover:bg-white/20" data-buka="lembar-notifikasi" data-lonceng aria-label="Notifikasi{{ $adaKabarBaru ? ', ada yang baru' : '' }}">
                             <x-kampus.ikon nama="lonceng" class="size-6" />
                             @if ($adaKabarBaru)
-                                <span class="absolute top-0 right-0 size-3.75 rounded-full border-2 border-[#3f22d8] bg-[#ff6a55]"></span>
+                                <span data-tanda-baru class="absolute top-0 right-0 size-3.75 rounded-full border-2 border-[#3f22d8] bg-[#ff6a55]"></span>
                             @endif
                         </button>
                     @endif
@@ -102,19 +103,7 @@
     </x-kampus.lembar>
 
     @if ($pengguna->role === 'mahasiswa')
-        <x-kampus.lembar id="lembar-notifikasi" judul="Notifikasi">
-            @forelse ($pengguna->notifications()->limit(10)->get() as $notifikasi)
-                <div>
-                    @if ($judul = $notifikasi->data['title'] ?? $notifikasi->data['judul'] ?? null)
-                        <b>{{ $judul }}</b>
-                    @endif
-                    <p>{{ $notifikasi->data['message'] ?? $notifikasi->data['pesan'] ?? '' }}</p>
-                    <p class="text-kecil text-redup">{{ $notifikasi->created_at->locale('id')->diffForHumans() }}</p>
-                </div>
-            @empty
-                <p class="text-redup">Belum ada notifikasi.</p>
-            @endforelse
-        </x-kampus.lembar>
+        <x-notifikasi.lembar />
     @endif
 
     @if ($menu->contains('sisa', true))
