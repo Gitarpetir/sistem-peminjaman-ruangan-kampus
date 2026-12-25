@@ -13,8 +13,8 @@ Dokumen ini menunjukkan apa saja yang sudah diuji, hasilnya, dan yang masih perl
 | Skenario PRD | 20 dari 20 sesuai harapan |
 | Cara menguji | Tes otomatis Laravel dengan database SQLite dalam memori dan data fiktif |
 | Uji bersamaan | MariaDB 10.4 pada database terpisah |
-| Server online | Railway paket Free. Halaman admin, impor mahasiswa fiktif, dan pembuatan tautan sudah dicoba |
-| Belum dilakukan | UAT, ponsel sungguhan, Firefox, Edge, serta alur mahasiswa dan dosen di server online |
+| Server online | Railway paket Free. Halaman admin, impor mahasiswa fiktif, aktivasi akun, pengajuan peminjaman, persetujuan, dan notifikasi sudah dicoba. Sisi mahasiswa dijalankan dari Chrome di satu ponsel Android |
+| Belum dilakukan | UAT, iPhone, Firefox, Edge, serta alur PJ dan dosen di server online |
 
 Tes otomatis memeriksa aturan di server. Tes ini tidak menggantikan pendapat pengguna tentang mudah atau tidaknya aplikasi dipakai.
 
@@ -113,8 +113,8 @@ Kondisi awal: kelas 2 SKS berlangsung setiap Senin di A12 pukul 08.00–09.40. A
 | Dua persetujuan bersamaan tidak menghasilkan data ganda | Dua proses admin menyetujui 20 pasang peminjaman dan 20 pasang calon PJ pada saat yang sama di MariaDB. Setiap pasang menghasilkan tepat satu persetujuan | Terpenuhi |
 | Izin akses, sesi, kata sandi, dan CSRF | AuthenticationTest, PasswordSetupTest, dan ProfilTest | Terpenuhi |
 | Privasi peminjam | KalenderTest dan RiwayatTest | Terpenuhi |
-| Tampilan ponsel | Lebar 320 sampai 430 piksel di browser bawaan alat pengembang, yang memakai mesin yang sama dengan Chrome | Ulangi di ponsel sungguhan |
-| Chrome, Firefox, dan Edge | Belum diuji satu per satu | Belum |
+| Tampilan ponsel | Lebar 320 sampai 430 piksel di browser bawaan alat pengembang, yang memakai mesin yang sama dengan Chrome. Alur peminjaman juga selesai di satu ponsel Android | Sebagian. Ulangi di ponsel lain dan halaman lainnya |
+| Chrome, Firefox, dan Edge | Alur mahasiswa sudah dicoba di Chrome Android. Firefox dan Edge belum | Sebagian |
 | HTTPS | Di Railway, alamat HTTP dialihkan ke HTTPS dan cookie sesi hanya dikirim lewat HTTPS | Terpenuhi |
 | Minimal 80% peserta bisa meminjam tanpa bantuan | Menunggu UAT | Belum |
 
