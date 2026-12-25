@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DosenController;
+use App\Http\Controllers\Admin\ExcelJadwalController;
 use App\Http\Controllers\Admin\ExcelMahasiswaController;
 use App\Http\Controllers\Admin\JadwalController;
 use App\Http\Controllers\Admin\KelasController;
@@ -54,6 +55,9 @@ Route::prefix('ruangan')->name('ruangan.')->group(function () {
 Route::prefix('jadwal')->name('jadwal.')->group(function () {
     Route::get('/', [JadwalController::class, 'index'])->name('index');
     Route::get('/tambah', [JadwalController::class, 'create'])->name('create');
+    Route::get('/impor', [ExcelJadwalController::class, 'create'])->name('impor');
+    Route::post('/impor', [ExcelJadwalController::class, 'store'])->name('impor.store');
+    Route::get('/template', [ExcelJadwalController::class, 'template'])->name('template');
     Route::post('/', [JadwalController::class, 'store'])->name('store');
     Route::get('/{jadwal}/edit', [JadwalController::class, 'edit'])->whereNumber('jadwal')->name('edit');
     Route::put('/{jadwal}', [JadwalController::class, 'update'])->whereNumber('jadwal')->name('update');
