@@ -114,6 +114,16 @@ class JadwalUtamaService
         });
     }
 
+    public function kunciUntukImpor(int $semesterId, array $kelasIds): int
+    {
+        $adminId = $this->kunciAdminAktif();
+        Semester::query()->whereKey($semesterId)->sharedLock()->firstOrFail();
+        Kelas::query()->whereKey($kelasIds)->orderBy('id')->lockForUpdate()->get('id');
+        Ruangan::query()->orderBy('id')->lockForUpdate()->get('id');
+
+        return $adminId;
+    }
+
     public function ubah(int $id, array $data): JadwalUtama
     {
         $kelasLamaId = JadwalUtama::query()->findOrFail($id)->kelas_id;
