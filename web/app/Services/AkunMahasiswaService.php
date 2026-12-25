@@ -33,9 +33,17 @@ class AkunMahasiswaService
             ->distinct()->orderByDesc('angkatan')->pluck('angkatan')->all();
     }
 
+    public function belumAktivasi(): array
+    {
+        return $this->mahasiswa()->join('profil_mahasiswa', 'users.id', '=', 'profil_mahasiswa.user_id')
+            ->where('is_active', true)->whereNull('password')
+            ->groupBy('angkatan')->orderByDesc('angkatan')
+            ->selectRaw('angkatan, COUNT(*) AS jumlah')->pluck('jumlah', 'angkatan')->all();
+    }
+
     public function daftar(array $filter): LengthAwarePaginator
     {
-        $query = $this->mahasiswa()->with('profilMahasiswa');
+        $query = $this->mahasiswa()->with(['profilMahasiswa', 'penugasanPjAktif.kelas.mataKuliah']);
         if (isset($filter['q'])) {
             $term = '%'.strtr($filter['q'], ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
             $query->where(fn (Builder $q) => $q->whereRaw("name LIKE ? ESCAPE '!'", [$term])
@@ -52,7 +60,12 @@ class AkunMahasiswaService
             default => null,
         };
 
-        return $query->orderBy('username')->paginate(15)->appends($filter)->through($this->data(...));
+        return $query->orderBy('username')->paginate(15)->appends($filter)->through(fn (User $user) => [
+            ...$this->data($user),
+            'kelas_pj' => $user->penugasanPjAktif
+                ->map(fn ($penugasan) => $penugasan->kelas->mataKuliah->nama.', '.$penugasan->kelas->nama)
+                ->all(),
+        ]);
     }
 
     public function simpan(array $data, ?int $id = null): array

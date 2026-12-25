@@ -15,11 +15,14 @@ class MahasiswaController extends Controller
 
     public function index(MahasiswaRequest $request): JsonResponse|View
     {
-        $filter = $request->validated();
+        $filter = $request->safe()->except('page');
         $mahasiswa = $this->akun->daftar($filter);
 
         return $request->expectsJson() ? response()->json($mahasiswa) : view('admin.mahasiswa.index', [
-            'mahasiswa' => $mahasiswa, 'filter' => $filter, 'angkatan' => $this->akun->angkatan(),
+            'mahasiswa' => $mahasiswa,
+            'filter' => $filter,
+            'angkatan' => $this->akun->angkatan(),
+            'belumAktivasi' => $this->akun->belumAktivasi(),
         ]);
     }
 

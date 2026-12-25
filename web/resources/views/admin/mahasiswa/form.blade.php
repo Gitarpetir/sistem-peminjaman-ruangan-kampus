@@ -1,44 +1,41 @@
 @extends('layouts.app')
 
-@section('title', $mahasiswa ? 'Edit Mahasiswa' : 'Tambah Mahasiswa')
-@section('header', $mahasiswa ? 'Edit Mahasiswa' : 'Tambah Mahasiswa')
-@section('subheader', 'Akun & Aktivasi / Mahasiswa')
+@section('title', $mahasiswa ? 'Ubah akun' : 'Tambah mahasiswa')
+
+@section('atas')
+    <x-kampus.kembali :href="route('admin.mahasiswa.index')">Semua mahasiswa</x-kampus.kembali>
+    <div class="pt-atas pb-3.25">
+        <h1>{{ $mahasiswa ? 'Ubah akun' : 'Tambah mahasiswa' }}</h1>
+        <p class="mt-3.25 text-lavender">{{ $mahasiswa ? $mahasiswa['nama'] : 'Mahasiswa membuat kata sandinya sendiri lewat tautan aktivasi.' }}</p>
+    </div>
+@endsection
 
 @section('content')
-    <form method="POST" class="card mx-auto max-w-3xl space-y-5 p-5 sm:p-7"
-          action="{{ $mahasiswa ? route('admin.mahasiswa.update', $mahasiswa['id']) : route('admin.mahasiswa.store') }}">
+    <form class="grid max-w-160 gap-5.25" method="POST" action="{{ $mahasiswa ? route('admin.mahasiswa.update', $mahasiswa['id']) : route('admin.mahasiswa.store') }}">
         @csrf
         @if ($mahasiswa)
             @method('PUT')
         @endif
-        <div>
-            <h2 class="font-bold text-[#14274e]">Identitas mahasiswa</h2>
-            <p class="mt-1 text-sm text-slate-600">NIM digunakan untuk masuk. Mahasiswa membuat kata sandi sendiri melalui tautan aktivasi.</p>
+
+        <x-kampus.isian-teks nama="nama" label="Nama lengkap" :nilai="$mahasiswa['nama'] ?? null" maxlength="150" required />
+        <div class="grid grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)] gap-3.25 max-xs:grid-cols-1">
+            <x-kampus.isian-teks nama="nim" label="NIM" :nilai="$mahasiswa['nim'] ?? null" inputmode="numeric" maxlength="30" required />
+            <x-kampus.isian-teks nama="angkatan" label="Angkatan" :nilai="$mahasiswa['angkatan'] ?? null" inputmode="numeric" maxlength="4" required />
         </div>
-        <div class="grid gap-5 sm:grid-cols-2">
-            @foreach (['nim' => 'NIM', 'nama' => 'Nama', 'email' => 'Email', 'angkatan' => 'Angkatan'] as $field => $label)
-                <div>
-                    <label class="form-label" for="{{ $field }}">{{ $label }}</label>
-                    <input class="form-input @error($field) form-input-error @enderror" id="{{ $field }}" name="{{ $field }}"
-                           type="{{ match ($field) { 'email' => 'email', 'angkatan' => 'number', default => 'text' } }}"
-                           @if ($field === 'angkatan') min="0" max="65535" @else maxlength="{{ $field === 'nim' ? 30 : 150 }}" @endif
-                           value="{{ old($field, $mahasiswa[$field] ?? '') }}" required>
-                    @error($field)
-                        <p class="mt-1 text-xs text-rose-700" role="alert">{{ $message }}</p>
-                    @enderror
-                </div>
-            @endforeach
-        </div>
-        <div>
-            <label class="form-label" for="profil">Profil (opsional)</label>
-            <textarea class="form-input" name="profil" id="profil" rows="3" maxlength="65535">{{ old('profil', $mahasiswa['profil'] ?? '') }}</textarea>
-            @error('profil')
-                <p class="mt-1 text-xs text-rose-700" role="alert">{{ $message }}</p>
-            @enderror
-        </div>
-        <div class="flex flex-wrap justify-end gap-3 border-t border-slate-100 pt-5">
-            <a class="btn-secondary" href="{{ route('admin.mahasiswa.index') }}">Batal</a>
-            <button class="btn-primary" type="submit">Simpan mahasiswa</button>
+        <x-kampus.isian-teks nama="email" label="Email" :nilai="$mahasiswa['email'] ?? null" type="email" maxlength="150" required />
+        <x-kampus.uraian nama="profil" label="Profil (boleh kosong)">{{ old('profil', $mahasiswa['profil'] ?? '') }}</x-kampus.uraian>
+
+        <div class="flex flex-wrap gap-2 max-md:grid">
+            <x-kampus.tombol>{{ $mahasiswa ? 'Simpan perubahan' : 'Simpan akun' }}</x-kampus.tombol>
+            @if ($mahasiswa['is_active'] ?? false)
+                <x-kampus.tombol type="button" jenis="polos" data-buka="nonaktifkan-akun">Nonaktifkan akun</x-kampus.tombol>
+            @endif
         </div>
     </form>
 @endsection
+
+@if ($mahasiswa['is_active'] ?? false)
+    @push('modals')
+        <x-pengguna.nonaktifkan :nama="$mahasiswa['nama']" :alamat="route('admin.mahasiswa.status', $mahasiswa['id'])" />
+    @endpush
+@endif

@@ -71,7 +71,8 @@ Route::prefix('mahasiswa')->name('mahasiswa.')->group(function () {
     Route::get('/tambah', [MahasiswaController::class, 'create'])->name('create');
     Route::get('/{mahasiswa}/edit', [MahasiswaController::class, 'edit'])->whereNumber('mahasiswa')->name('edit');
     Route::get('/template', [ExcelMahasiswaController::class, 'template'])->name('template');
-    Route::post('/impor', [ExcelMahasiswaController::class, 'impor'])->name('impor');
+    Route::get('/impor', [ExcelMahasiswaController::class, 'create'])->name('impor');
+    Route::post('/impor', [ExcelMahasiswaController::class, 'impor'])->name('impor.store');
     Route::post('/aktivasi/angkatan', [ExcelMahasiswaController::class, 'angkatan'])->name('aktivasi.angkatan');
     Route::post('/{mahasiswa}/aktivasi', [ExcelMahasiswaController::class, 'individual'])
         ->whereNumber('mahasiswa')->name('aktivasi.individual');

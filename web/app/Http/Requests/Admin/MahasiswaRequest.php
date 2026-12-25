@@ -19,7 +19,7 @@ class MahasiswaRequest extends FormRequest
             'email.unique' => 'Email sudah digunakan.',
             'email.email' => 'Masukkan alamat email yang valid.',
             'max.string' => 'Gunakan maksimal :max karakter.',
-            'angkatan.*' => 'Masukkan angkatan berupa bilangan bulat antara 0 dan 65535.',
+            'angkatan.*' => 'Masukkan angkatan berupa tahun, misalnya 2025.',
             'status.in' => 'Pilih status akun yang tersedia.',
         ];
     }
@@ -54,7 +54,7 @@ class MahasiswaRequest extends FormRequest
             'nim' => ['required', 'string', 'max:30', Rule::unique('users', 'username')->ignore($id)],
             'nama' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($id)],
-            'angkatan' => ['required', 'integer', 'between:0,65535'],
+            'angkatan' => ['required', 'integer', 'between:2000,2099'],
         ];
     }
 }

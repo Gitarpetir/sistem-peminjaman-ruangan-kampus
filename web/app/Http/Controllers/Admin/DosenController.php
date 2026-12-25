@@ -15,7 +15,7 @@ class DosenController extends Controller
 
     public function index(DosenRequest $request): JsonResponse|View
     {
-        $filter = $request->validated();
+        $filter = $request->safe()->except('page');
         $dosen = $this->akun->daftar($filter);
 
         return $request->expectsJson() ? response()->json($dosen) : view('admin.dosen.index', compact('dosen', 'filter'));
