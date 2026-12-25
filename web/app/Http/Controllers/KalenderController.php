@@ -27,6 +27,7 @@ class KalenderController extends Controller
         return view($view, [
             ...$this->kalender->pilihanFilter(),
             'events' => $this->kalender->kegiatan($mulai, $sampai, $request->user(), $request->validated()),
+            'semester' => $this->kalender->namaSemester($request->tanggal()),
             'viewMode' => $request->tampilan(),
             'selectedDate' => $request->tanggal()->toDateString(),
         ]);

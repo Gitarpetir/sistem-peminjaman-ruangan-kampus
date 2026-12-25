@@ -50,6 +50,9 @@
 
     --background-image-tombol: linear-gradient(120deg, #5a3ff5, var(--color-biru) 60%);
     --background-image-tombol-kuning: linear-gradient(120deg, #ffdc70, #ffbe1f);
+    --background-image-kuliah: linear-gradient(120deg, #ddd6ff, #c3b7ff);
+    --background-image-praktikum: linear-gradient(120deg, #5b40f4, #3015cc);
+    --background-image-peminjaman: linear-gradient(120deg, #ffdf7d, #ffc221);
     --background-image-langit: radial-gradient(60% 90% at 88% 0, #5b3bf5 0, #5b3bf500 100%), radial-gradient(50% 80% at 4% 30%, #3f22d8 0, #3f22d800 100%), linear-gradient(#24118f, var(--color-malam));
     --background-image-lembaran: radial-gradient(720px 420px at 100% 0, #ebe5ff 0, #ebe5ff00 100%);
     --background-image-kaki: linear-gradient(#fff, #f0ecff 45%, #e6dfff);

@@ -19,7 +19,7 @@
             <x-kampus.masukan
                 nama="username"
                 type="text"
-                value="{{ old('username') }}"
+                :value="old('username')"
                 maxlength="30"
                 autocomplete="username"
                 autocapitalize="none"
