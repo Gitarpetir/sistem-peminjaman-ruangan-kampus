@@ -51,7 +51,7 @@ class DashboardMahasiswaTest extends JadwalTestCase
         $this->pinjam('menunggu', '2026-08-25', '13:00', '14:00', 'A15')->update(['keperluan' => 'Milik orang lain']);
         $this->actingAs($saya);
 
-        $respons = $this->dashboard()->assertSee('A12, 08.00–10.00')->assertDontSee('Milik orang lain');
+        $respons = $this->dashboard()->assertSee('Kamis, 08.00–10.00 di A12')->assertDontSee('Milik orang lain');
 
         $this->assertSame(['dibatalkan', 'ditolak', 'disetujui'], $respons->viewData('pengajuanTerbaru')->pluck('status')->all());
     }

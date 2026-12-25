@@ -1,4 +1,5 @@
-const JEDA = 250;
+import { pasangPemeriksa } from './pemeriksa';
+
 const KETERANGAN = {
     kuliah: 'Jam selesai kuliah dihitung otomatis, 50 menit per SKS.',
     praktikum: 'Jam selesai praktikum diisi sendiri.',
@@ -13,8 +14,6 @@ export function pasangSusunJadwal() {
     const pemilihKelas = form.querySelector('[data-pilihan-kelas] [data-pemilih]');
     const wadahPraktikum = form.querySelector('[data-pilihan-praktikum]');
     const jenis = () => form.elements.jenis_kegiatan.value;
-    let jeda;
-    let permintaan;
 
     function gantiPraktikum() {
         const kelas = JSON.parse(pemilihKelas.dataset.pemilih).find(({ nilai }) => String(nilai) === form.elements.kelas_id.value);
@@ -40,53 +39,23 @@ export function pasangSusunJadwal() {
         }
     }
 
-    function tandaiRuang(status) {
-        form.querySelectorAll('[data-ruang]').forEach((ruang) => {
-            ruang.dataset.status = status[ruang.dataset.ruang] ?? '';
-            ruang.querySelector('[data-status-ruang]').textContent = ruang.dataset.status;
-        });
-    }
-
-    async function periksa() {
-        permintaan?.abort();
-        permintaan = new AbortController();
-        if (!form.elements.kelas_id.value) return;
-
-        const isian = new URLSearchParams([...new FormData(form)].filter(([nama]) => !nama.startsWith('_')));
-        try {
-            const jawaban = await fetch(`${form.dataset.susunJadwal}?${isian}`, {
-                headers: { Accept: 'application/json' },
-                signal: permintaan.signal,
-            });
-            const hasil = await jawaban.json();
-
-            tandaiRuang(hasil.status ?? {});
-            if (jawaban.ok) {
-                pratinjau.innerHTML = hasil.isi;
-                if (jenis() === 'kuliah') selesai.value = hasil.jam_selesai;
-                return;
-            }
-
-            const pesan = document.createElement('p');
-            pesan.className = 'text-redup';
-            pesan.textContent = Object.values(hasil.errors ?? {}).flat()[0] ?? 'Pengecekan belum berhasil. Coba muat ulang halaman.';
-            pratinjau.replaceChildren(pesan);
-        } catch (galat) {
-            if (galat.name !== 'AbortError') tandaiRuang({});
-        }
-    }
-
-    form.addEventListener('input', () => {
-        clearTimeout(jeda);
-        jeda = setTimeout(periksa, JEDA);
-    });
     form.addEventListener('change', ({ target }) => {
         if (target.name === 'kelas_id') gantiPraktikum();
         sesuaikanIsian();
-        clearTimeout(jeda);
-        jeda = setTimeout(periksa);
     });
-
     sesuaikanIsian();
-    periksa();
+
+    pasangPemeriksa(form, form.dataset.susunJadwal, {
+        siap: () => form.elements.kelas_id.value !== '',
+        terima(hasil) {
+            pratinjau.innerHTML = hasil.isi;
+            if (jenis() === 'kuliah') selesai.value = hasil.jam_selesai;
+        },
+        tolak(teks) {
+            const pesan = document.createElement('p');
+            pesan.className = 'text-redup';
+            pesan.textContent = teks;
+            pratinjau.replaceChildren(pesan);
+        },
+    });
 }

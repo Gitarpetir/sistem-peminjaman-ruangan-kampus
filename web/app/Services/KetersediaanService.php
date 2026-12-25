@@ -11,7 +11,11 @@ use Illuminate\Support\Collection;
 
 class KetersediaanService
 {
+    public const JAM_LEWAT = 'Jam mulai sudah lewat. Pilih jam berikutnya.';
+
     private const BATAS_PENCARIAN = '17:00';
+
+    private const JAM_AWAL = ['08:00', '10:00'];
 
     public function __construct(
         private readonly RuanganService $ruangan,
@@ -34,6 +38,19 @@ class KetersediaanService
             ->reject(fn (Ruangan $ruangan) => in_array($ruangan->id, $terisi, true)
                 || $this->aturan->pelanggaran($ruangan, $tanggal->dayOfWeekIso, $mulai, $selesai) !== [])
             ->values();
+    }
+
+    public function status(Collection $ruangans, CarbonInterface $tanggal, string $jamMulai, string $jamSelesai): Collection
+    {
+        $terisi = $this->bentrok->ruanganTerisi([$tanggal->toDateString()], $jamMulai, $jamSelesai);
+
+        return $ruangans->mapWithKeys(fn (Ruangan $ruangan) => [
+            $ruangan->id => match (true) {
+                $this->aturan->pelanggaran($ruangan, $tanggal->dayOfWeekIso, $jamMulai, $jamSelesai) !== [] => 'Tutup',
+                in_array($ruangan->id, $terisi, true) => 'Terisi',
+                default => 'Kosong',
+            },
+        ]);
     }
 
     public function denah(CarbonInterface $tanggal): Collection
@@ -75,6 +92,15 @@ class KetersediaanService
         }
 
         return $tanggal->isSunday() ? $tanggal->addDay() : $tanggal;
+    }
+
+    public function jamAwal(CarbonInterface $tanggal): array
+    {
+        $jamBerikutnya = now('Asia/Makassar')->subMinute()->startOfHour()->addHour()->hour;
+
+        return $tanggal->isToday() && $jamBerikutnya > 8
+            ? [sprintf('%02d:00', min($jamBerikutnya, 17)), sprintf('%02d:00', min($jamBerikutnya + 2, 18))]
+            : self::JAM_AWAL;
     }
 
     public function linimasa(Ruangan $ruangan, CarbonInterface $tanggal, User $pengguna): Collection

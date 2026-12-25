@@ -2,7 +2,7 @@
 
 @php
     $hariIni = today('Asia/Makassar')->toDateString();
-    $tanggal = $kini ? Illuminate\Support\Carbon::parse($kini)->locale('id') : null;
+    $tanggal = Illuminate\Support\Carbon::canBeCreatedFromFormat($kini, 'Y-m-d') ? Illuminate\Support\Carbon::parse($kini)->locale('id') : null;
 @endphp
 
 <div {{ $attributes->class('grid gap-2') }}>
