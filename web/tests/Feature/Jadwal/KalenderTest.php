@@ -109,10 +109,37 @@ class KalenderTest extends JadwalTestCase
             $pengganti['jenis'], $pengganti['jenis_kegiatan'], $pengganti['ruangan'], $pengganti['jam_mulai'],
         ]);
         $this->assertSame(
-            'Dipindahkan dari Senin, 24 Agustus 2026 pukul 08.00–09.40 WITA di A12. Alasan: Dosen dinas luar',
+            'Dipindahkan dari Senin, 24 Agustus 2026 pukul 08.00–09.40 WITA di A12.',
             $pengganti['keterangan_perubahan'],
         );
         $this->assertCount(1, $this->kegiatan(['tanggal' => '2026-08-31']));
+    }
+
+    public function test_alasan_perpindahan_hanya_terlihat_oleh_pj_kelas_dan_admin(): void
+    {
+        $pertemuan = $this->buatJadwal()->pertemuan()->orderBy('nomor_pertemuan')->first();
+        $this->pindahkan($pertemuan, '2026-08-26', 'A13', '10:00', '11:40');
+        $tanggal = ['tanggal' => '2026-08-26'];
+        $pjKelasLain = User::factory()->create();
+        PenugasanPj::create([
+            'kelas_id' => $this->buatKelas($this->kelas->mataKuliah, 'Paralel 2')->id,
+            'mahasiswa_id' => $pjKelasLain->id, 'mulai_pada' => now(), 'aktif' => 1,
+        ]);
+
+        $this->masukSebagai(User::ROLE_DOSEN);
+        $this->get(self::DOSEN.'?tanggal=2026-08-26')->assertSee('Dipindahkan dari')->assertDontSee('Dosen dinas luar');
+        $this->actingAs($pjKelasLain);
+        $this->assertStringNotContainsString('Alasan', $this->kegiatan($tanggal)->sole()['keterangan_perubahan']);
+
+        $pj = $this->masukSebagai(User::ROLE_MAHASISWA);
+        $penugasan = $this->jadikanPj($pj);
+        $this->assertStringEndsWith('di A12. Alasan: Dosen dinas luar', $this->kegiatan($tanggal)->sole()['keterangan_perubahan']);
+        $penugasan->update(['aktif' => null, 'berakhir_pada' => now()]);
+        $this->assertStringNotContainsString('Alasan', $this->kegiatan($tanggal)->sole()['keterangan_perubahan']);
+
+        $hari = $pertemuan->refresh()->tanggal;
+        $this->assertStringContainsString('Dosen dinas luar',
+            app(KalenderService::class)->kegiatan($hari, $hari, $this->admin)->sole()['keterangan_perubahan']);
     }
 
     public function test_hanya_peminjaman_yang_disetujui_atau_selesai_ditampilkan(): void
