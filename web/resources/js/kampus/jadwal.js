@@ -29,8 +29,8 @@ export function pasangJadwal() {
         if (acara) bukaKegiatan(JSON.parse(acara.dataset.kegiatan));
     });
 
-    document.querySelector('[data-jadwal]')?.addEventListener('click', ({ target }) => {
-        const tombol = target.closest('[data-kalender]');
+    document.addEventListener('click', ({ target }) => {
+        const tombol = target.closest('[data-jadwal] [data-kalender]');
         if (!tombol) return;
 
         const { kini, hariIni, kalender } = tombol.dataset;

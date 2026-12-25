@@ -25,6 +25,8 @@ Jangan menambahkan kartu atau memilih **Upgrade** jika ingin tetap gratis. Buka 
 
 Di laptop, tugas yang menandai peminjaman selesai berjalan setiap menit. Di Railway tugas itu akan membuat layanan tidak pernah tertidur dan menghabiskan jatah. Karena itu `SELESAIKAN_SAAT_DIKUNJUNGI=true` membuatnya berjalan saat web dibuka, paling sering sekali per menit. Status di layar tetap benar karena dihitung dari waktu sekarang.
 
+Halaman yang sedang dilihat memeriksa perubahan setiap 5 detik, jadi server tidak tertidur selama ada yang memakainya. Pemeriksaan berhenti saat tab disembunyikan atau tidak disentuh selama 10 menit.
+
 Database bangun beberapa detik lebih lama daripada web. `DB_TUNGGU_DETIK=15` membuat aplikasi menunggu database paling lama 15 detik sebelum menampilkan kesalahan.
 
 ## Memperbarui aplikasi

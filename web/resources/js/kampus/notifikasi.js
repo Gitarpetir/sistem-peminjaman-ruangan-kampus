@@ -23,11 +23,17 @@ async function tandaiDibaca(wadah) {
 }
 
 export function pasangNotifikasi() {
-    const lonceng = document.querySelector('[data-lonceng]');
-    if (!lonceng) return;
+    if (!document.querySelector('[data-lonceng]')) return;
 
-    lonceng.addEventListener('click', () => tandaiDibaca(document.getElementById(lonceng.dataset.buka)));
+    const bacaHalaman = () => {
+        const halaman = document.querySelector('main [data-tandai-dibaca]');
+        if (halaman) tandaiDibaca(halaman);
+    };
 
-    const halaman = document.querySelector('main [data-tandai-dibaca]');
-    if (halaman) tandaiDibaca(halaman);
+    document.addEventListener('click', ({ target }) => {
+        const lonceng = target.closest('[data-lonceng]');
+        if (lonceng) tandaiDibaca(document.getElementById(lonceng.dataset.buka));
+    });
+    document.addEventListener('data-berubah', bacaHalaman);
+    bacaHalaman();
 }
