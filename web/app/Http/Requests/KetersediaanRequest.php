@@ -2,25 +2,22 @@
 
 namespace App\Http\Requests;
 
-use App\Http\Requests\Concerns\MerapikanJam;
+use App\Http\Requests\Concerns\MemeriksaWaktu;
 use App\Services\KetersediaanService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Validator;
 
 class KetersediaanRequest extends FormRequest
 {
-    use MerapikanJam;
-
-    private const JAM_AWAL = ['08:00', '10:00'];
+    use MemeriksaWaktu;
 
     public function rules(): array
     {
         return [
-            'tanggal' => ['bail', 'nullable', 'required_with:jam_mulai', 'date_format:Y-m-d', 'after_or_equal:today', 'before:2100-01-01'],
-            'jam_mulai' => ['bail', 'nullable', 'required_with:jam_selesai', 'date_format:H:i', 'after_or_equal:06:00', 'before:18:00'],
-            'jam_selesai' => ['bail', 'nullable', 'required_with:jam_mulai', 'date_format:H:i', 'after:jam_mulai', 'before_or_equal:18:00'],
+            'tanggal' => ['bail', 'nullable', 'required_with:jam_mulai', ...$this->aturanTanggal()],
+            'jam_mulai' => ['bail', 'nullable', 'required_with:jam_selesai', ...$this->aturanJamMulai()],
+            'jam_selesai' => ['bail', 'nullable', 'required_with:jam_mulai', ...$this->aturanJamSelesai()],
             'jenis' => ['nullable', Rule::in(['kelas', 'laboratorium'])],
             'kapasitas_min' => ['nullable', 'integer', 'min:1', 'max:65535'],
             'fasilitas' => ['nullable', 'array'],
@@ -33,11 +30,7 @@ class KetersediaanRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'tanggal.after_or_equal' => 'Pilih tanggal hari ini atau setelahnya.',
-            'tanggal.*' => 'Pilih tanggal yang valid.',
-            'jam_selesai.after' => 'Jam selesai harus lebih akhir dari jam mulai.',
-            'jam_mulai.*' => 'Pilih jam mulai antara 06.00 dan 18.00 WITA.',
-            'jam_selesai.*' => 'Pilih jam selesai paling lambat 18.00 WITA.',
+            ...$this->pesanWaktu(),
             'jenis.*' => 'Jenis ruangan yang dipilih tidak tersedia.',
             'kapasitas_min.*' => 'Isi kapasitas minimal dengan angka yang valid.',
             'fasilitas.*' => 'Pilihan fasilitas tidak valid.',
@@ -47,37 +40,16 @@ class KetersediaanRequest extends FormRequest
         ];
     }
 
-    public function after(KetersediaanService $ketersediaan): array
-    {
-        return [function (Validator $validator) use ($ketersediaan) {
-            if ($validator->errors()->isEmpty() && $this->filled('jam_mulai')
-                && $ketersediaan->sudahLewat(Carbon::parse($this->input('tanggal'), 'Asia/Makassar'), $this->input('jam_mulai'))) {
-                $validator->errors()->add('jam_mulai', 'Jam mulai sudah lewat. Pilih jam berikutnya.');
-            }
-        }];
-    }
-
     public function waktu(): array
     {
-        $sekarang = now('Asia/Makassar');
+        $ketersediaan = app(KetersediaanService::class);
         $tanggal = $this->validated('tanggal')
             ? Carbon::parse($this->validated('tanggal'), 'Asia/Makassar')
-            : app(KetersediaanService::class)->tanggalAwal();
+            : $ketersediaan->tanggalAwal();
 
-        if ($this->validated('jam_mulai')) {
-            return [$tanggal, $this->validated('jam_mulai'), $this->validated('jam_selesai')];
-        }
-
-        $jamBerikutnya = $sekarang->copy()->subMinute()->startOfHour()->addHour()->hour;
-
-        return $tanggal->isToday() && $jamBerikutnya > 8
-            ? [$tanggal, sprintf('%02d:00', min($jamBerikutnya, 17)), sprintf('%02d:00', min($jamBerikutnya + 2, 18))]
-            : [$tanggal, ...self::JAM_AWAL];
-    }
-
-    protected function prepareForValidation(): void
-    {
-        $this->rapikanJam(['jam_mulai', 'jam_selesai']);
+        return $this->validated('jam_mulai')
+            ? [$tanggal, $this->validated('jam_mulai'), $this->validated('jam_selesai')]
+            : [$tanggal, ...$ketersediaan->jamAwal($tanggal)];
     }
 
     protected function getRedirectUrl(): string

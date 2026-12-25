@@ -2,12 +2,17 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Peminjaman extends Model
 {
+    public const STATUS_BERJALAN = ['menunggu', 'disetujui'];
+
     protected $table = 'peminjaman';
 
     protected $fillable = [
@@ -33,6 +38,52 @@ class Peminjaman extends Model
             'diputuskan_pada' => 'datetime',
             'dibatalkan_pada' => 'datetime',
         ];
+    }
+
+    protected function rentangJam(): Attribute
+    {
+        return Attribute::get(fn () => str_replace(':', '.', substr($this->jam_mulai, 0, 5).'–'.substr($this->jam_selesai, 0, 5)));
+    }
+
+    protected function waktuLengkap(): Attribute
+    {
+        return Attribute::get(fn () => $this->tanggal->copy()->locale('id')->translatedFormat('l, j F').', '.$this->rentang_jam);
+    }
+
+    protected function mulaiPada(): Attribute
+    {
+        return Attribute::get(fn (): CarbonInterface => $this->tanggal->copy()->setTimeFromTimeString($this->jam_mulai));
+    }
+
+    protected function selesaiPada(): Attribute
+    {
+        return Attribute::get(fn (): CarbonInterface => $this->tanggal->copy()->setTimeFromTimeString($this->jam_selesai));
+    }
+
+    protected function statusKini(): Attribute
+    {
+        return Attribute::get(fn () => $this->status === 'disetujui' && ! $this->selesai_pada->isFuture() ? 'selesai' : $this->status);
+    }
+
+    protected function bisaDibatalkan(): Attribute
+    {
+        return Attribute::get(fn () => in_array($this->status, self::STATUS_BERJALAN, true) && $this->mulai_pada->isFuture());
+    }
+
+    public function scopeBelumLewat(Builder $query, string $kolomJam): void
+    {
+        [$tanggal, $jam] = explode(' ', now('Asia/Makassar')->format('Y-m-d H:i:s'));
+
+        $query->where(fn (Builder $query) => $query
+            ->whereDate('tanggal', '>', $tanggal)
+            ->orWhere(fn (Builder $query) => $query->whereDate('tanggal', $tanggal)->where($kolomJam, '>', $jam)));
+    }
+
+    public function scopeAkanDatang(Builder $query): void
+    {
+        $query->where(fn (Builder $query) => $query
+            ->where(fn (Builder $query) => $query->where('status', 'menunggu')->belumLewat('jam_mulai'))
+            ->orWhere(fn (Builder $query) => $query->where('status', 'disetujui')->belumLewat('jam_selesai')));
     }
 
     public function pemohon(): BelongsTo

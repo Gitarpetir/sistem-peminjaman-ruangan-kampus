@@ -3,6 +3,7 @@
 use App\Http\Controllers\KalenderController;
 use App\Http\Controllers\Mahasiswa\DashboardController;
 use App\Http\Controllers\Mahasiswa\KetersediaanController;
+use App\Http\Controllers\Mahasiswa\PeminjamanController;
 use App\Http\Controllers\Mahasiswa\PjController;
 use App\Http\Controllers\Mahasiswa\RuanganController;
 use App\Services\AksesPjService;
@@ -17,6 +18,14 @@ Route::get('ruangan/{ruangan}', [RuanganController::class, 'show'])->whereNumber
 Route::get('kontak-admin', fn (AksesPjService $akses) => view('kontak-admin.index', [
     'admin' => false, 'isPj' => $akses->punyaPenugasanAktif(),
 ]))->name('kontak-admin.index');
+
+Route::prefix('peminjaman')->name('peminjaman.')->group(function () {
+    Route::get('/', [PeminjamanController::class, 'index'])->name('index');
+    Route::get('/ajukan', [PeminjamanController::class, 'create'])->name('create');
+    Route::get('/pratinjau', [PeminjamanController::class, 'pratinjau'])->name('pratinjau');
+    Route::post('/', [PeminjamanController::class, 'store'])->name('store');
+    Route::patch('/{peminjaman}/batalkan', [PeminjamanController::class, 'batalkan'])->whereNumber('peminjaman')->name('batalkan');
+});
 
 Route::post('kelas/{kelas}/pengajuan-pj', [PjController::class, 'ajukan'])
     ->whereNumber('kelas')->name('pj.ajukan');
