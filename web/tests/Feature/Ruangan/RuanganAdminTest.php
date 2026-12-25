@@ -131,6 +131,45 @@ class RuanganAdminTest extends RuanganTestCase
         $this->getJson(self::URL.'?status=nonaktif')->assertOk()->assertJsonCount(1)->assertJsonPath('0.nama', 'A14');
     }
 
+    public function test_halaman_kelola_ruangan(): void
+    {
+        $this->a14->update(['is_aktif' => false]);
+        $a12 = Ruangan::firstWhere('nama', 'A12');
+
+        $this->get(self::URL.'?status=nonaktif')->assertOk()
+            ->assertSee(route('admin.ruangan.edit', $this->a14))->assertDontSee(route('admin.ruangan.edit', $a12))
+            ->assertSee('Saring (1)');
+        $this->get(self::URL.'/tambah')->assertOk()->assertSee('Ruangan baru langsung aktif')->assertDontSee('Nonaktifkan ruangan');
+        $this->get(self::URL."/{$this->a14->id}/edit")->assertOk()->assertSee('Aktifkan ruangan')->assertSee('value="75"', false);
+        $this->get(self::URL."/{$a12->id}/edit")->assertSee(route('admin.ruangan.konfirmasi-nonaktif', $a12));
+    }
+
+    public function test_formulir_mempertahankan_isian_saat_ditolak(): void
+    {
+        $halaman = self::URL."/{$this->a14->id}/edit";
+        $tv = Fasilitas::firstWhere('nama', 'TV');
+
+        $this->from($halaman)->followingRedirects()
+            ->put(self::URL."/{$this->a14->id}", ['nama' => 'A12', 'fasilitas' => [$tv->id], 'fasilitas_baru' => ['Proyektor']] + self::BARU)
+            ->assertSee('Nama ruangan sudah digunakan.')->assertSee('value="Proyektor"', false)
+            ->assertSee('value="'.$tv->id.'"', false);
+        $this->assertSame(5, $this->a14->fresh()->fasilitas()->count());
+    }
+
+    public function test_halaman_konfirmasi_menampilkan_kegiatan_yang_menahan(): void
+    {
+        $alamat = self::URL."/{$this->a14->id}/konfirmasi-nonaktif";
+        $this->get($alamat)->assertOk()->assertSee('Tidak ada jadwal yang terganggu')->assertSee('name="is_aktif" value="0"', false);
+
+        $this->pertemuan('2026-10-19');
+        $this->pinjam('disetujui');
+        $this->pinjam('menunggu');
+
+        $this->get($alamat)->assertOk()
+            ->assertSee('2 kegiatan masih memakai ruangan ini')->assertDontSee('name="is_aktif"', false)
+            ->assertSeeInOrder(['Kuliah dan praktikum (1)', 'Basis Data, Paralel 1', 'Senin, 19 Oktober 2026, 08.00–09.40', 'Peminjaman yang disetujui (1)', 'Pengajuan yang masih menunggu (1)']);
+    }
+
     public function test_admin_menambah_ruangan_dengan_fasilitas_dan_tercatat(): void
     {
         $tv = Fasilitas::firstWhere('nama', 'TV');

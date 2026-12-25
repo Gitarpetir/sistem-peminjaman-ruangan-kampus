@@ -27,10 +27,11 @@ class RuanganController extends Controller
             return response()->json($ruangans);
         }
 
-        return $this->tampilkanJikaTersedia('admin.ruangan.index', [
+        return view('admin.ruangan.index', [
             'ruangans' => $ruangans,
             'filter' => $filter,
             'daftarFasilitas' => $this->ruangan->daftarFasilitas(),
+            'daftarKapasitas' => $this->ruangan->daftarKapasitas(),
         ]);
     }
 
@@ -67,7 +68,7 @@ class RuanganController extends Controller
 
         return $request->expectsJson()
             ? response()->json($data)
-            : $this->tampilkanJikaTersedia('admin.ruangan.konfirmasi-nonaktif', $data);
+            : view('admin.ruangan.konfirmasi-nonaktif', $data);
     }
 
     public function status(RuanganRequest $request, int $ruangan): JsonResponse|RedirectResponse
@@ -87,7 +88,7 @@ class RuanganController extends Controller
 
     private function formulir(?Ruangan $ruangan = null): View
     {
-        return $this->tampilkanJikaTersedia('admin.ruangan.form', [
+        return view('admin.ruangan.form', [
             'ruangan' => $ruangan,
             'daftarFasilitas' => $this->ruangan->daftarFasilitas(),
         ]);
@@ -98,12 +99,5 @@ class RuanganController extends Controller
         return $request->expectsJson()
             ? response()->json($ruangan, $status)
             : to_route('admin.ruangan.index')->with('success', $pesan);
-    }
-
-    private function tampilkanJikaTersedia(string $view, array $data): View
-    {
-        abort_unless(view()->exists($view), 404);
-
-        return view($view, $data);
     }
 }
