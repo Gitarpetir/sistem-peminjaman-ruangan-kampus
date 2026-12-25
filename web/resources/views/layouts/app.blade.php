@@ -90,6 +90,7 @@
     <x-kampus.lembar id="lembar-akun" :judul="$pengguna->name" :label="$peran">
         <p class="text-redup tabular-nums">{{ $pengguna->username }}</p>
         <div class="grid gap-2">
+            <x-kampus.tombol jenis="polos" :href="route('profil.index')">Profil dan kata sandi</x-kampus.tombol>
             @if ($pengguna->role === 'mahasiswa')
                 <x-kampus.tombol jenis="polos" :href="route('mahasiswa.riwayat.index')">Semua aktivitasku</x-kampus.tombol>
                 <x-kampus.tombol jenis="polos" :href="route('mahasiswa.kontak-admin.index')">Kontak admin</x-kampus.tombol>

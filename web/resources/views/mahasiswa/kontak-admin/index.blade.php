@@ -14,7 +14,7 @@
             @csrf
             <div class="grid gap-2">
                 <span class="font-semibold">Topik</span>
-                <x-kampus.pemilih label="Topik" nama="topik" :pilihan="$susun(App\Models\KontakAdmin::TOPIK)" :kini="old('topik', 'pj')" />
+                <x-kampus.pemilih label="Topik" nama="topik" :pilihan="$susun(App\Models\KontakAdmin::TOPIK)" :kini="old('topik', request()->query('topik') === 'akun' ? 'akun' : 'pj')" />
                 <x-kampus.salah nama="topik" />
             </div>
             @if ($kelas)
