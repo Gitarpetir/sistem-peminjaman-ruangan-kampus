@@ -9,5 +9,5 @@
 @endsection
 
 @section('actions')
-    <a class="tombol" href="{{ url()->previous('/') }}">Muat ulang</a>
+    <x-kampus.tombol href="{{ url()->previous('/') }}">Muat ulang</x-kampus.tombol>
 @endsection

@@ -1,14 +1,13 @@
 @import 'tailwindcss';
+@import './desain.css';
+@import './pintu.css' layer(components);
+@import './gerak.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
 @source '../views/**/*.blade.php';
 @source '../js/**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-
     --color-navy-950: #0c1933;
     --color-navy-900: #14274e;
     --color-navy-800: #1b3466;
@@ -17,18 +16,77 @@
     --color-navy-50: #eef4fc;
 }
 
+@utility wadah {
+    width: min(1240px, 100% - 2 * var(--spacing-tepi));
+    margin-inline: auto;
+}
+
 @layer base {
+    *,
+    ::before,
+    ::after {
+        min-width: 0;
+    }
+
     html {
         scroll-behavior: smooth;
+        scroll-padding-top: 80px;
+        color-scheme: light;
     }
 
     body {
-        @apply bg-[#f3f5f9] text-slate-800 antialiased selection:bg-blue-100 selection:text-[#14274e];
+        overflow-x: clip;
+        background: var(--color-white);
+        color: var(--color-tinta);
+        font: 16px/1.618 var(--font-sans);
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-judul);
+        font-weight: 600;
+        letter-spacing: -.015em;
+        text-wrap: balance;
+    }
+
+    h1 {
+        font-size: var(--text-judul);
+        line-height: 1.05;
+    }
+
+    h2 {
+        font-size: var(--text-bagian);
+        line-height: 1.15;
+    }
+
+    h3 {
+        font-size: var(--text-sub);
+        line-height: 1.25;
     }
 
     button:not(:disabled),
     [role='button']:not([aria-disabled='true']) {
         cursor: pointer;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-lila);
+        outline-offset: 3px;
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            animation: none !important;
+            transition: none !important;
+        }
     }
 }
 

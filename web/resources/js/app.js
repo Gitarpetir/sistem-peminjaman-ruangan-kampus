@@ -1,3 +1,5 @@
+import './kampus';
+
 /**
  * Interaksi UI dasar Sistem Peminjaman Ruangan Kampus.
  * Digunakan bersama oleh tampilan Mahasiswa, PJ, Dosen, dan Admin.

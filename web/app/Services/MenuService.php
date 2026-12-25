@@ -26,6 +26,8 @@ class MenuService
             ->values()
             ->map(fn (array $butir, int $urutan) => [
                 'label' => $butir['label'],
+                'ekor' => $butir['ekor'] ?? null,
+                'singkat' => $butir['singkat'] ?? null,
                 'ikon' => $butir['ikon'],
                 'url' => route($butir['rute']),
                 'aktif' => request()->routeIs($butir['rute'], ...$butir['pola']),
@@ -71,7 +73,7 @@ class MenuService
             $this->butir('Ruangan', 'ruangan', 'mahasiswa.ruangan.index', ['mahasiswa.ruangan.*']),
             $this->butir('Peminjaman', 'peminjaman', 'mahasiswa.peminjaman.index', ['mahasiswa.peminjaman.*', 'mahasiswa.riwayat.*']),
             $this->aksesPj->punyaPenugasanAktif()
-                ? $this->butir('Mata kuliah saya', 'kelas', 'mahasiswa.pj.kelas', ['mahasiswa.pj.*'])
+                ? $this->butir('Mata kuliah', 'kelas', 'mahasiswa.pj.kelas', ['mahasiswa.pj.*']) + ['ekor' => 'saya', 'singkat' => 'Kelas']
                 : $this->butir('Jadi PJ', 'pj', 'mahasiswa.pj.pengajuan', ['mahasiswa.pj.*']),
         ];
     }

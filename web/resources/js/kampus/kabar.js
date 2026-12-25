@@ -5,9 +5,9 @@ export function kabari(teks) {
     const kabar = document.querySelector('[data-kabar]');
 
     kabar.textContent = teks;
-    kabar.classList.add('tampil');
+    kabar.toggleAttribute('data-tampil', true);
     clearTimeout(hitungan);
-    hitungan = setTimeout(() => kabar.classList.remove('tampil'), LAMA_TAMPIL);
+    hitungan = setTimeout(() => kabar.removeAttribute('data-tampil'), LAMA_TAMPIL);
 }
 
 export function tampilkanKabarAwal() {

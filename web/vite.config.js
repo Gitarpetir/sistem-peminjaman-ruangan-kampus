@@ -9,8 +9,6 @@ export default defineConfig({
             input: [
                 'resources/css/app.css',
                 'resources/js/app.js',
-                'resources/css/kampus.css',
-                'resources/js/kampus.js',
             ],
             refresh: true,
             fonts: [

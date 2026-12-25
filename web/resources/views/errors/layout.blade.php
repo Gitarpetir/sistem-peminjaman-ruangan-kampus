@@ -10,32 +10,22 @@
     <link rel="icon" href="{{ asset('images/ulm.webp') }}" type="image/webp">
     @if ($adaAset)
         @fonts
-        @vite(['resources/css/kampus.css'])
+        @vite(['resources/css/app.css'])
     @endif
 </head>
 <body>
-    <main class="masuk">
-        <div class="sisi">
-            <div class="tumpuk">
-                <div>
-                    <p class="nama-situs">Kode @yield('code')</p>
-                    <h1>@yield('heading')</h1>
-                    <div class="redup keterangan-galat">@yield('message')</div>
-                </div>
-                <div class="aksi-tumpuk">
-                    @yield('actions')
-                    <a class="tombol @hasSection('actions') polos @endif" href="{{ url('/') }}">Ke halaman utama</a>
-                </div>
+    <x-kampus.halaman-tamu :terbuka="false">
+        <div class="grid w-full max-w-105 gap-5.25">
+            <div>
+                <p class="mb-3.25 font-judul text-sub leading-[1.2] font-semibold text-biru max-xs:text-[16px]">Kode @yield('code')</p>
+                <h1>@yield('heading')</h1>
+                <div class="mt-3.25 text-redup">@yield('message')</div>
             </div>
-
-            <footer>
-                <x-kampus.identitas-prodi>
-                    <b>Program Studi Teknologi Informasi</b>Fakultas Teknik<br>Universitas Lambung Mangkurat
-                </x-kampus.identitas-prodi>
-            </footer>
+            <div class="grid gap-2">
+                @yield('actions')
+                <x-kampus.tombol href="{{ url('/') }}" :jenis="$__env->hasSection('actions') ? 'polos' : 'utama'">Ke halaman utama</x-kampus.tombol>
+            </div>
         </div>
-
-        <x-kampus.gerbang :terbuka="false" />
-    </main>
+    </x-kampus.halaman-tamu>
 </body>
 </html>
