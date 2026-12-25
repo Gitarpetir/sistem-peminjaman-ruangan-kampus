@@ -5,13 +5,9 @@
 @section('subheader', 'Kelas dan paralel yang dibuka setiap semester.')
 
 @php
-    $namaHari = App\Services\TemplateExcelJadwal::HARI;
     $tanpaPj = (bool) ($filter['tanpa_pj'] ?? false);
     $disaring = $tanpaPj || filled($filter['q'] ?? null);
     $urlTanpaPj = route('admin.kelas.index', array_filter([...$filter, 'tanpa_pj' => $tanpaPj ? null : 1]));
-    $ringkasJadwal = fn ($kelas) => $kelas->jadwalTerbaru
-        ->map(fn ($jadwal) => $namaHari[$jadwal->hari].' '.str_replace(':', '.', substr($jadwal->jam_mulai, 0, 5)))
-        ->implode(', ') ?: 'Belum ada jadwal';
 @endphp
 
 @if ($semesters->isNotEmpty())
@@ -43,7 +39,7 @@
             <p class="sr-only" role="status">{{ $kelasList->total() }} kelas</p>
             @forelse ($kelasList as $kelas)
                 @php($pj = $kelas->penugasanAktif?->mahasiswa)
-                <x-kampus.baris :judul="$kelas->mataKuliah->nama.', '.$kelas->nama" :keterangan="$ringkasJadwal($kelas)" :data-buka="'kelas-'.$kelas->id" aria-haspopup="dialog">
+                <x-kampus.baris :judul="$kelas->mataKuliah->nama.', '.$kelas->nama" :keterangan="$kelas->ringkasan_jadwal" :data-buka="'kelas-'.$kelas->id" aria-haspopup="dialog">
                     <x-slot:kotak>
                         <x-kampus.kotak>
                             <b class="font-judul text-[21px] font-semibold tabular-nums">{{ $kelas->mataKuliah->sks }}</b>

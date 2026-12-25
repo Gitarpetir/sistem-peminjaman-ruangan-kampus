@@ -3,26 +3,57 @@
 namespace App\Http\Controllers\Mahasiswa;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PengajuanPjRequest;
+use App\Services\AksesPjService;
+use App\Services\KelasPjService;
 use App\Services\PenugasanPjService;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class PjController extends Controller
 {
-    public function __construct(private readonly PenugasanPjService $pj) {}
+    public function __construct(
+        private readonly PenugasanPjService $pj,
+        private readonly KelasPjService $kelasPj,
+        private readonly AksesPjService $aksesPj,
+    ) {}
 
-    public function ajukan(int $kelas): RedirectResponse
+    public function kelas(Request $request): View|RedirectResponse
     {
-        $this->pj->ajukan($kelas);
+        $daftar = $this->kelasPj->dipegang($request->user());
 
-        return back()->with('status', 'Pengajuan PJ menunggu persetujuan admin.');
+        return $daftar->isEmpty()
+            ? to_route('mahasiswa.pj.pengajuan')
+            : view('mahasiswa.pj.mata-kuliah', ['daftar' => $daftar]);
     }
 
-    public function batalkan(int $pengajuan): RedirectResponse
+    public function pengajuan(PengajuanPjRequest $request): View
     {
-        $this->pj->batalkan($pengajuan);
+        $mahasiswa = $request->user();
+        $milikSaya = $request->validated('tab') === 'saya';
+        $cari = $request->validated('q');
 
-        return back()->with('status', 'Pengajuan PJ dibatalkan.');
+        return view('mahasiswa.pj.pengajuan', [
+            'milikSaya' => $milikSaya,
+            'daftar' => $milikSaya ? $this->kelasPj->pengajuan($mahasiswa) : $this->kelasPj->tanpaPj($mahasiswa, $cari),
+            'filter' => ['q' => $cari],
+            'semester' => $this->kelasPj->semesterAktif(),
+            'jumlahMenunggu' => $this->kelasPj->jumlahMenunggu($mahasiswa),
+            'isPj' => $this->aksesPj->punyaPenugasanAktif(),
+        ]);
+    }
+
+    public function ajukan(Request $request, int $kelas): RedirectResponse
+    {
+        return $this->jalankan($request, 'Pengajuan terkirim. Tunggu keputusan Admin Prodi.', fn () => $this->pj->ajukan($kelas));
+    }
+
+    public function batalkan(Request $request, int $pengajuan): RedirectResponse
+    {
+        return $this->jalankan($request, 'Pengajuan PJ dibatalkan.', fn () => $this->pj->batalkan($pengajuan));
     }
 
     public function mundur(Request $request, int $penugasan): RedirectResponse
@@ -30,8 +61,27 @@ class PjController extends Controller
         $request->validate(['konfirmasi' => ['accepted']], [
             'konfirmasi.accepted' => 'Konfirmasikan pengunduran diri Anda.',
         ]);
-        $this->pj->mundur($penugasan, $request->boolean('konfirmasi'));
 
-        return back()->with('status', 'Penugasan PJ untuk kelas tersebut telah berakhir.');
+        return $this->jalankan(
+            $request,
+            'Kamu bukan lagi PJ kelas itu.',
+            fn () => $this->pj->mundur($penugasan, $request->boolean('konfirmasi')),
+            fn () => to_route($this->aksesPj->punyaPenugasanAktif() ? 'mahasiswa.pj.kelas' : 'mahasiswa.pj.pengajuan'),
+        );
+    }
+
+    private function jalankan(Request $request, string $pesan, Closure $aksi, ?Closure $tujuan = null): RedirectResponse
+    {
+        try {
+            $aksi();
+        } catch (HttpException $exception) {
+            if ($request->expectsJson() || ! in_array($exception->getStatusCode(), [409, 422, 503], true)) {
+                throw $exception;
+            }
+
+            return back()->with('error', $exception->getMessage());
+        }
+
+        return ($tujuan ? $tujuan() : back())->with('success', $pesan);
     }
 }

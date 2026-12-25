@@ -135,6 +135,7 @@ class KalenderService
             'jenis' => $pertemuan->dipindahkan ? 'perubahan_sementara' : $jadwal->jenis_kegiatan,
             'jenis_kegiatan' => $jadwal->jenis_kegiatan,
             'mata_kuliah' => $jadwal->mataKuliah->nama,
+            'kelas_id' => $jadwal->kelas_id,
             'kelas' => $jadwal->kelas->nama,
             'pj' => $pj?->name,
             ...($this->bolehUbahJadwal($pertemuan, $pengguna) ? ['jadwal_id' => $jadwal->id] : []),

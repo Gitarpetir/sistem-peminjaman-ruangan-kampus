@@ -27,6 +27,8 @@ Route::prefix('peminjaman')->name('peminjaman.')->group(function () {
     Route::patch('/{peminjaman}/batalkan', [PeminjamanController::class, 'batalkan'])->whereNumber('peminjaman')->name('batalkan');
 });
 
+Route::get('mata-kuliah', [PjController::class, 'kelas'])->name('pj.kelas');
+Route::get('pengajuan-pj', [PjController::class, 'pengajuan'])->name('pj.pengajuan');
 Route::post('kelas/{kelas}/pengajuan-pj', [PjController::class, 'ajukan'])
     ->whereNumber('kelas')->name('pj.ajukan');
 Route::post('pengajuan-pj/{pengajuan}/batalkan', [PjController::class, 'batalkan'])

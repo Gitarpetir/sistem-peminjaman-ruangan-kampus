@@ -3,32 +3,13 @@
 @php
     $jenis = $kegiatan['jenis_kegiatan'] ?? 'peminjaman';
     $dipindahkan = $kegiatan['jenis'] === 'perubahan_sementara';
-    $dariKelas = $jenis !== 'peminjaman';
     $judul = $kegiatan['mata_kuliah'] ?? $kegiatan['keperluan'] ?? $kegiatan['judul'];
     $jam = "{$kegiatan['jam_mulai']}–{$kegiatan['jam_selesai']}";
-    $label = ucfirst($jenis).($dipindahkan ? ', dipindahkan sementara' : '');
-    $rincian = array_filter([
-        'Ruangan' => $kegiatan['ruangan'],
-        'Tanggal' => $kegiatan['tanggal_label'],
-        'Jam' => "{$jam} WITA",
-        'Kelas' => $kegiatan['kelas'] ?? null,
-        'PJ' => $dariKelas ? ($kegiatan['pj'] ?? 'Belum ada') : null,
-        'Perubahan' => $kegiatan['keterangan_perubahan'] ?? null,
-        'Peminjam' => $dariKelas ? null : ($kegiatan['peminjam'] ?? 'Hanya terlihat oleh peminjam dan admin'),
-        'Keperluan' => $kegiatan['keperluan'] ?? null,
-    ]);
-    $tautan = match (true) {
-        isset($kegiatan['jadwal_id']) => ['teks' => 'Ubah jadwal tetap', 'url' => route('admin.jadwal.edit', $kegiatan['jadwal_id'])],
-        isset($kegiatan['peminjaman_id']) => ['teks' => 'Buka peminjaman', 'url' => route(auth()->user()->role.'.peminjaman.index', ['buka' => $kegiatan['peminjaman_id']])],
-        default => null,
-    };
 @endphp
 
-<button
-    type="button"
-    data-kegiatan="{{ json_encode(['judul' => $judul, 'jenis' => $label, 'rincian' => $rincian, 'tautan' => $tautan], JSON_UNESCAPED_UNICODE) }}"
-    aria-label="{{ $judul }}, {{ $label }}, {{ $kegiatan['ruangan'] }}, {{ $jam }}"
-    {{ $attributes->class([
+<x-jadwal.tombol-kegiatan
+    :kegiatan="$kegiatan"
+    :attributes="$attributes->class([
         'gap-0.5 overflow-hidden text-left leading-[1.2] transition duration-250 ease-lentur hover:z-3 hover:-translate-y-0.5 hover:shadow-[0_8px_22px_#1e0f7838]',
         match ($jenis) {
             'praktikum' => 'bg-praktikum text-white',
@@ -40,7 +21,7 @@
             'agenda' => 'grid w-full grid-cols-[minmax(0,1fr)_105px] items-center gap-x-3.25 gap-y-1.25 rounded-21 px-5.25 py-3.25 max-xs:px-3.25',
             default => 'absolute inset-x-1.25 flex flex-col rounded-13 p-3.25 lg:max-desktop:inset-x-0.5 lg:max-desktop:p-2',
         },
-    ]) }}
+    ])"
 >
     <b @class([
         'font-semibold',
@@ -54,4 +35,4 @@
             <span class="block truncate">{{ $keterangan }}</span>
         @endif
     </small>
-</button>
+</x-jadwal.tombol-kegiatan>
