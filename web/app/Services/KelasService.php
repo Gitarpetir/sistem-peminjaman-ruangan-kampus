@@ -25,11 +25,12 @@ class KelasService
 
         $query = Kelas::query()
             ->with([
-                'semester:id,tahun_akademik,jenis,aktif',
+                'semester:id,tahun_akademik,jenis,aktif,tanggal_selesai',
                 'mataKuliah:id,kode,nama,sks,jenis,kategori,semester_kurikulum,teori_id',
                 'mataKuliah.teori:id,kode,nama',
                 'mataKuliah.praktikum:id,kode,nama,teori_id',
                 'penugasanAktif.mahasiswa:id,username,name',
+                'jadwalTerbaru.ruangan:id,nama',
             ])
             ->withCount(['pengajuanPj', 'penugasanPj']);
 
@@ -39,6 +40,10 @@ class KelasService
 
         if (isset($filter['mata_kuliah_id'])) {
             $query->where('mata_kuliah_id', $filter['mata_kuliah_id']);
+        }
+
+        if ($filter['tanpa_pj'] ?? false) {
+            $query->doesntHave('penugasanAktif');
         }
 
         if (isset($filter['q'])) {

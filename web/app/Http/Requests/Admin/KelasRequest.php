@@ -14,6 +14,7 @@ class KelasRequest extends FormRequest
                 'q' => ['nullable', 'string', 'max:150'],
                 'semester_id' => ['nullable', 'integer', 'exists:semester,id'],
                 'mata_kuliah_id' => ['nullable', 'integer', 'exists:mata_kuliah,id'],
+                'tanpa_pj' => ['nullable', 'boolean'],
                 'page' => ['integer', 'min:1'],
             ];
         }

@@ -7,6 +7,7 @@ const format = (pilihan) => new Intl.DateTimeFormat('id-ID', pilihan);
 const FORMAT_HARI = format({ weekday: 'long' });
 const FORMAT_BULAN = format({ month: 'long', year: 'numeric' });
 const FORMAT_PANJANG = format({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const FORMAT_LENGKAP = format({ day: 'numeric', month: 'short', year: 'numeric' });
 const FORMAT_SINGKAT = format({ day: 'numeric', month: 'short' });
 
 export const jam = (menit) => `${dua(Math.floor(menit / 60))}.${dua(menit % 60)}`;
@@ -31,6 +32,7 @@ export const hariMinggu = (teks) => keTanggal(teks).getDay() === 0;
 export const namaHari = (teks) => FORMAT_HARI.format(keTanggal(teks));
 export const namaBulan = (teks) => FORMAT_BULAN.format(keTanggal(teks));
 export const tanggalPanjang = (teks) => FORMAT_PANJANG.format(keTanggal(teks));
+export const tanggalLengkap = (teks) => FORMAT_LENGKAP.format(keTanggal(teks));
 export const tanggalSingkat = (teks) => FORMAT_SINGKAT.format(keTanggal(teks));
 export const sebutHari = (teks, hariIni) => {
     if (teks === hariIni) return 'Hari ini';

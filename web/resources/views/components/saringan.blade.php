@@ -21,5 +21,6 @@
                 :kini="$url($butir['kolom'], $filter[$butir['kolom']] ?? null)"
             />
         @endforeach
+        {{ $slot }}
     </div>
 </form>

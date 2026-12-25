@@ -1,96 +1,65 @@
 @extends('layouts.app')
 
-@section('title', $semester ? 'Ubah Semester' : 'Tambah Semester')
-@section('header', $semester ? 'Ubah Semester' : 'Tambah Semester')
-@section('subheader', 'Tentukan tahun akademik, jenis semester, dan rentang tanggal perkuliahan')
+@section('title', $semester ? 'Ubah semester' : 'Tambah semester')
+
+@php
+    $tahunIni = (int) today('Asia/Makassar')->year;
+    $tahunDipilih = old('tahun_akademik', $semester?->tahun_akademik ?? $tahunIni.'/'.($tahunIni + 1));
+    $daftarTahun = collect(range($tahunIni - 1, $tahunIni + 3))
+        ->map(fn (int $tahun) => $tahun.'/'.($tahun + 1))
+        ->push($tahunDipilih)
+        ->unique()
+        ->sort();
+    $bentrok = collect(session('bentrok'));
+@endphp
+
+@section('atas')
+    <x-kampus.kembali :href="route('admin.semester.index')">Semua semester</x-kampus.kembali>
+    <div class="pt-atas pb-3.25">
+        <h1>{{ $semester ? 'Ubah semester' : 'Tambah semester' }}</h1>
+        <p class="mt-3.25 text-lavender">{{ $semester ? 'Jika tanggalnya berubah, jadwal semester ini ikut disesuaikan.' : 'Jadwal kuliah berjalan dari tanggal mulai sampai tanggal selesai.' }}</p>
+    </div>
+@endsection
 
 @section('content')
-    <div class="max-w-2xl space-y-5">
-        <x-tab-akademik />
+    <div @class(['grid grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)] items-start gap-antar max-laptop:gap-8.5 max-md:grid-cols-1', 'mt-8.5' => session('error')])>
+        <form class="grid gap-5.25" method="POST" action="{{ $semester ? route('admin.semester.update', $semester) : route('admin.semester.store') }}">
+            @csrf
+            @if ($semester)
+                @method('PUT')
+            @endif
 
-        <x-conflict-list :items="session('bentrok', [])" />
+            <x-kampus.pilih-satu nama="jenis" label="Semester" :pilihan="['ganjil' => 'Ganjil', 'genap' => 'Genap']" :kini="$semester?->jenis ?? 'ganjil'" />
 
-        <x-card :title="$semester ? 'Perbarui Data Semester' : 'Formulir Semester Baru'">
-            <form method="POST" action="{{ $semester ? route('admin.semester.update', $semester->id) : route('admin.semester.store') }}" class="space-y-4">
-                @csrf
-                @if ($semester)
-                    @method('PUT')
-                @endif
+            <div class="grid gap-2">
+                <span class="font-semibold">Tahun akademik</span>
+                <x-kampus.pemilih label="Tahun akademik" nama="tahun_akademik" :kini="$tahunDipilih" :pilihan="$daftarTahun->map(fn ($tahun) => ['nilai' => $tahun, 'teks' => $tahun])->values()->all()" />
+                <x-kampus.salah nama="tahun_akademik" />
+            </div>
 
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <x-form-input
-                        name="tahun_akademik"
-                        label="Tahun Akademik"
-                        :value="$semester?->tahun_akademik"
-                        placeholder="2026/2027"
-                        maxlength="9"
-                        hint="Format YYYY/YYYY, misalnya 2026/2027."
-                        required
-                    />
-                    <x-form-select
-                        name="jenis"
-                        label="Jenis Semester"
-                        :options="['ganjil' => 'Ganjil', 'genap' => 'Genap']"
-                        :selected="$semester?->jenis"
-                        placeholder="Pilih jenis semester"
-                        required
-                    />
-                </div>
-
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <x-form-input
-                        name="tanggal_mulai"
-                        type="date"
-                        label="Tanggal Mulai"
-                        :value="$semester?->tanggal_mulai?->format('Y-m-d')"
-                        required
-                    />
-                    <x-form-input
-                        name="tanggal_selesai"
-                        type="date"
-                        label="Tanggal Selesai"
-                        :value="$semester?->tanggal_selesai?->format('Y-m-d')"
-                        required
-                    />
-                </div>
-
-                @if (! $semester)
-                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                        <label class="flex cursor-pointer items-start gap-2.5 text-sm text-slate-700">
-                            <input
-                                type="checkbox"
-                                name="aktifkan"
-                                value="1"
-                                @checked(old('aktifkan'))
-                                class="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#275dad] focus:ring-[#275dad]"
-                            >
-                            <span>
-                                <span class="font-semibold text-[#14274e]">Langsung aktifkan semester ini setelah disimpan</span>
-                                @if ($semesterAktif)
-                                    <span class="mt-1 block text-xs text-amber-800">
-                                        Perhatian: mengaktifkan semester baru akan menggantikan {{ ucfirst($semesterAktif->jenis) }} {{ $semesterAktif->tahun_akademik }}, mengakhiri {{ $dampakAktif['pj_aktif'] }} penugasan PJ aktif, dan membatalkan {{ $dampakAktif['pengajuan_menunggu'] }} pengajuan PJ menunggu tanpa menghapus riwayat.
-                                    </span>
-                                @else
-                                    <span class="mt-1 block text-xs text-slate-500">
-                                        Saat ini belum ada semester aktif.
-                                    </span>
-                                @endif
-                            </span>
-                        </label>
+            <div class="grid grid-cols-2 gap-3.25 max-xs:grid-cols-1">
+                @foreach (['tanggal_mulai' => 'Tanggal mulai', 'tanggal_selesai' => 'Tanggal selesai'] as $kolom => $label)
+                    <div class="grid content-start gap-2">
+                        <x-kampus.isian-tanggal :nama="$kolom" :label="$label" :kini="old($kolom, $semester?->$kolom?->toDateString())" lampau />
+                        <x-kampus.salah :nama="$kolom" />
                     </div>
-                @else
-                    <p class="text-xs text-slate-500">
-                        Status aktif semester saat ini:
-                        <x-status-badge :status="$semester->aktif === 1 ? 'aktif' : 'nonaktif'" size="xs" class="ml-1" />
-                        · Pergantian semester aktif dilakukan melalui halaman daftar semester agar dampak terhadap PJ dikonfirmasi terlebih dahulu.
-                    </p>
-                @endif
+                @endforeach
+            </div>
 
-                <div class="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
-                    <x-button type="submit">{{ $semester ? 'Simpan Perubahan' : 'Simpan Semester' }}</x-button>
-                    <x-button :href="route('admin.semester.index')" variant="secondary">Batal</x-button>
+            @unless ($semester)
+                <div class="grid gap-3.25">
+                    <x-kampus.centang class="peer" name="aktifkan" value="1" :checked="(bool) old('aktifkan')">Langsung aktifkan semester ini</x-kampus.centang>
+                    <x-semester.dampak :aktif="$semesterAktif" :dampak="$dampakAktif" class="in-[form:not(:has([name=aktifkan]:checked))]:hidden" />
                 </div>
-            </form>
-        </x-card>
+            @endunless
+
+            <x-kampus.tombol class="justify-self-start max-md:w-full">{{ $semester ? 'Simpan perubahan' : 'Simpan semester' }}</x-kampus.tombol>
+        </form>
+
+        @if ($bentrok->isNotEmpty())
+            <aside class="rounded-34 bg-kabut p-8.5 max-md:-order-1 max-md:p-5.25">
+                <x-jadwal.daftar-bentrok :bentrok="$bentrok" :maksimal="10" />
+            </aside>
+        @endif
     </div>
 @endsection

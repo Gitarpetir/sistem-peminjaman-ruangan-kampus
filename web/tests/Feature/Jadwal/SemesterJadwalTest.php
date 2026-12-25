@@ -81,7 +81,7 @@ class SemesterJadwalTest extends JadwalTestCase
         $this->followingRedirects()->from($formulir)
             ->put("/admin/semester/{$this->semester->id}", $this->dataSemester(['tanggal_selesai' => '2026-12-31']))
             ->assertOk()
-            ->assertSee('Jadwal yang bentrok (1)')
+            ->assertSee('Bentrok pada 1 tanggal')
             ->assertSee('Senin, 21 Desember 2026')
             ->assertDontSee('Rapat himpunan');
     }
