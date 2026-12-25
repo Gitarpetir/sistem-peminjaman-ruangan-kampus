@@ -69,13 +69,14 @@ class ExcelMahasiswaTest extends AuthDatabaseTestCase
     {
         $this->withoutVite();
         $this->admin();
-        $this->get(self::BASE)->assertSee(route('admin.mahasiswa.template'))
-            ->assertSee('multipart/form-data')->assertSee('24 jam')->assertSee('mencabut tautan sebelumnya');
-        $this->from(self::BASE)->post(self::BASE.'/impor', ['file' => $this->upload([self::FIRST, self::FIRST])])
-            ->assertRedirect(self::BASE)->assertSessionHasErrors(['baris.3.nim', 'baris.3.email']);
+        $halaman = self::BASE.'/impor';
+        $this->get(self::BASE)->assertSee($halaman)->assertSee('sudah membuat kata sandi');
+        $this->get($halaman)->assertSee(route('admin.mahasiswa.template'))->assertSee('multipart/form-data');
+        $this->from($halaman)->post(self::BASE.'/impor', ['file' => $this->upload([self::FIRST, self::FIRST])])
+            ->assertRedirect($halaman)->assertSessionHasErrors(['baris.3.nim', 'baris.3.email']);
         $this->assertDatabaseCount('profil_mahasiswa', 0);
-        $this->withCookie(config('session.cookie'), session()->getId())->get(self::BASE)
-            ->assertSee('Baris 3, NIM')->assertSee('Baris 3, Email');
+        $this->withCookie(config('session.cookie'), session()->getId())->get($halaman)
+            ->assertSee(['2 isian perlu diperbaiki', 'Baris 3, NIM', 'Baris 3, Email']);
         $this->post(self::BASE.'/impor', ['file' => $this->upload([self::FIRST, self::SECOND])])
             ->assertRedirect(self::BASE)->assertSessionHas('success');
         $this->get(self::BASE)->assertSee('2 mahasiswa berhasil diimpor')->assertSee('0000123');
@@ -89,7 +90,8 @@ class ExcelMahasiswaTest extends AuthDatabaseTestCase
         $student = $this->student();
         $url = self::BASE.'/'.$student->id.'/aktivasi';
         $this->get(self::BASE)->assertSee('action="'.url($url).'"', false)
-            ->assertSee('form="ekspor-angkatan-form"', false)->assertSee('Tautan sebelumnya akan dicabut');
+            ->assertSee(route('admin.mahasiswa.aktivasi.angkatan'))
+            ->assertSee(['1 belum aktivasi', '24 jam', 'Tautan lama angkatan ini tidak bisa dipakai lagi']);
         $this->post($url)->assertDownload('aktivasi-mahasiswa.xlsx');
         $this->post(self::BASE.'/aktivasi/angkatan', ['angkatan' => 2025])->assertDownload('aktivasi-angkatan.xlsx');
         $this->get(self::BASE)->assertDontSee('/atur-kata-sandi/')->assertDontSee('token_hash');

@@ -8,12 +8,18 @@ use App\Services\ExcelMahasiswaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
+use Illuminate\View\View;
 use SensitiveParameter;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class ExcelMahasiswaController extends Controller
 {
     public function __construct(private readonly ExcelMahasiswaService $excel) {}
+
+    public function create(): View
+    {
+        return view('admin.mahasiswa.impor');
+    }
 
     public function template(): Response
     {
@@ -25,7 +31,7 @@ class ExcelMahasiswaController extends Controller
         $jumlah = $this->excel->impor($request->file('file'));
 
         return $request->expectsJson() ? response()->json(['jumlah' => $jumlah], 201)
-            : to_route('admin.mahasiswa.index')->with('success', "$jumlah mahasiswa berhasil diimpor. Terbitkan tautan aktivasi secara terpisah.");
+            : to_route('admin.mahasiswa.index')->with('success', "$jumlah mahasiswa berhasil diimpor. Sekarang terbitkan tautan aktivasinya.");
     }
 
     public function individual(int $mahasiswa): Response|RedirectResponse
@@ -48,8 +54,8 @@ class ExcelMahasiswaController extends Controller
             }
 
             return back()->with('error', $e->getStatusCode() === 422
-                ? 'Tidak ada mahasiswa yang memenuhi syarat aktivasi.'
-                : 'Ekspor gagal. Penerbitan tautan dibatalkan.');
+                ? 'Tidak ada akun aktif yang masih menunggu aktivasi.'
+                : 'Rekap gagal dibuat, jadi belum ada tautan yang diterbitkan. Coba lagi.');
         }
     }
 

@@ -35,30 +35,30 @@ class HalamanDosenTest extends AuthDatabaseTestCase
     public function test_pencarian_filter_dan_paginasi(): void
     {
         $this->actingAs(User::factory()->admin()->create());
-        $this->get(self::URL)->assertSee('Belum ada akun dosen.')->assertSee(route('admin.mahasiswa.index'));
+        $this->get(self::URL)->assertSee('Belum ada akun dosen')->assertSee(route('admin.mahasiswa.index'));
         foreach (range(10, 26) as $i) {
             User::factory()->dosen()->create(['username' => "000$i", 'name' => "Pengajar $i", 'is_active' => $i !== 26]);
         }
         $url = self::URL.'?q=Pengajar&status=aktif';
-        $this->get($url)->assertOk()->assertSee('Daftar dosen (16)')->assertSee('Pengajar 10')
+        $this->get($url)->assertOk()->assertSee('16 dosen')->assertSee('Pengajar 10')
             ->assertSee('q=Pengajar&status=aktif&page=2')->assertDontSee('Pengajar 25');
         $this->get($url.'&page=2')->assertSee('Pengajar 25')->assertDontSee('Pengajar 26');
-        $this->get(self::URL.'?q=00026&status=nonaktif')->assertSee('Pengajar 26')->assertSee('Aktifkan');
-        $this->get(self::URL.'?q=kosong')->assertSee('Tidak ada dosen yang sesuai');
+        $this->get(self::URL.'?q=00026&status=nonaktif')->assertSee(['Pengajar 26', 'Aktifkan akun']);
+        $this->get(self::URL.'?q=kosong')->assertSee('Akun tidak ditemukan');
     }
 
     public function test_tambah_edit_ganti_sandi_dan_nonaktifkan(): void
     {
         $admin = User::factory()->admin()->create();
         $this->actingAs($admin);
-        $this->get(self::URL.'/tambah')->assertOk()->assertSee('data-password-toggle="password_confirmation"', false);
+        $this->get(self::URL.'/tambah')->assertOk()->assertSee('aria-controls="password_confirmation"', false);
         $data = ['nip' => '000071', 'nama' => 'Pengajar Uji', 'email' => 'pengajar@example.test'];
         $lama = Str::random(16);
         $baru = ' '.Str::random(6).' ';
         $this->post(self::URL, $data + ['password' => $lama, 'password_confirmation' => $lama])->assertRedirect(self::URL);
         $dosen = User::whereUsername('000071')->sole();
         $url = self::URL.'/'.$dosen->id;
-        $this->get($url.'/edit')->assertSee('000071')->assertDontSee('name="password"', false);
+        $this->get($url.'/edit')->assertSee(['000071', 'Nonaktifkan akun'])->assertDontSee('name="password"', false);
         $this->put($url, ['nama' => 'Nama Baru'] + $data)->assertRedirect(self::URL);
         $this->get($url.'/password')->assertSee('Nama Baru')->assertSee('minlength="8"', false);
         $this->patch($url.'/password', ['password' => $baru, 'password_confirmation' => $lama])

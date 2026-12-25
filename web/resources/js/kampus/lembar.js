@@ -1,3 +1,5 @@
+import { kabari } from './kabar';
+
 export function pasangLembar() {
     document.addEventListener('click', ({ target }) => {
         if (target.matches('dialog[data-lembar]')) return target.close();
@@ -8,5 +10,11 @@ export function pasangLembar() {
 
         document.querySelector('dialog[data-lembar][open]')?.close();
         document.getElementById(pembuka.dataset.buka).showModal();
+    });
+
+    document.addEventListener('submit', ({ target }) => {
+        if (!('unduh' in target.dataset)) return;
+        target.closest('dialog')?.close();
+        kabari(target.dataset.unduh);
     });
 }
