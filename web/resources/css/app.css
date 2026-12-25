@@ -7,15 +7,6 @@
 @source '../views/**/*.blade.php';
 @source '../js/**/*.js';
 
-@theme {
-    --color-navy-950: #0c1933;
-    --color-navy-900: #14274e;
-    --color-navy-800: #1b3466;
-    --color-navy-700: #25488a;
-    --color-navy-600: #275dad;
-    --color-navy-50: #eef4fc;
-}
-
 @utility wadah {
     width: min(1240px, 100% - 2 * var(--spacing-tepi));
     margin-inline: auto;
@@ -87,35 +78,5 @@
             animation: none !important;
             transition: none !important;
         }
-    }
-}
-
-@layer components {
-    .btn-primary {
-        @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#14274e] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#1d3669] focus:outline-none focus:ring-2 focus:ring-[#275dad] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
-    }
-
-    .btn-secondary {
-        @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#275dad] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
-    }
-
-    .btn-danger {
-        @apply inline-flex items-center justify-center gap-2 rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
-    }
-
-    .form-label {
-        @apply mb-1.5 block text-xs font-semibold text-slate-700 sm:text-sm;
-    }
-
-    .form-input {
-        @apply block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-[#275dad] focus:outline-none focus:ring-2 focus:ring-[#275dad]/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500;
-    }
-
-    .form-input-error {
-        @apply border-rose-400 focus:border-rose-500 focus:ring-rose-500/20;
-    }
-
-    .card {
-        @apply rounded-xl border border-slate-200/90 bg-white shadow-xs;
     }
 }
