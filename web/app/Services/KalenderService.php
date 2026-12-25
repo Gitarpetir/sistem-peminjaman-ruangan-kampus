@@ -6,6 +6,7 @@ use App\Models\MataKuliah;
 use App\Models\Peminjaman;
 use App\Models\Pertemuan;
 use App\Models\Ruangan;
+use App\Models\Semester;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -49,6 +50,17 @@ class KalenderService
                 ->get(['id', 'nama', 'jenis', 'kapasitas', 'is_aktif']),
             'mataKuliahs' => MataKuliah::query()->orderBy('nama')->get(['id', 'kode', 'nama']),
         ];
+    }
+
+    public function namaSemester(CarbonInterface $tanggal): ?string
+    {
+        $semester = Semester::query()
+            ->whereDate('tanggal_mulai', '<=', $tanggal)
+            ->whereDate('tanggal_selesai', '>=', $tanggal)
+            ->orderByDesc('aktif')
+            ->first(['tahun_akademik', 'jenis']);
+
+        return $semester ? 'Semester '.ucfirst($semester->jenis)." {$semester->tahun_akademik}" : null;
     }
 
     public function kegiatan(CarbonInterface $mulai, CarbonInterface $sampai, User $pengguna, array $filter = []): Collection

@@ -85,13 +85,13 @@
                     <h2>{{ $kelasBerikutnya['mata_kuliah'] }}</h2>
                     <p>{{ $kelasBerikutnya['kelas'] }} di {{ $kelasBerikutnya['ruangan'] }}, selesai {{ $kelasBerikutnya['jam_selesai'] }}</p>
                 </div>
-                <x-kampus.tombol jenis="gelap" class="justify-self-start" href="{{ route('mahasiswa.jadwal.index', ['tanggal' => $kelasBerikutnya['tanggal'], 'mata_kuliah_saya' => 1]) }}">Lihat jadwal</x-kampus.tombol>
+                <x-kampus.tombol jenis="gelap" class="justify-self-start" :href="route('mahasiswa.jadwal.index', ['tanggal' => $kelasBerikutnya['tanggal'], 'mata_kuliah_saya' => 1])">Lihat jadwal</x-kampus.tombol>
             </x-kampus.kartu-emas>
         @elseif ($urlJadiPj)
             <x-kampus.kartu-emas>
                 <h2>Pegang mata kuliahmu sebagai PJ</h2>
                 <p>PJ bisa memindahkan jadwal kelasnya sendiri.</p>
-                <x-kampus.tombol jenis="gelap" class="justify-self-start" href="{{ $urlJadiPj }}">Lihat kelas</x-kampus.tombol>
+                <x-kampus.tombol jenis="gelap" class="justify-self-start" :href="$urlJadiPj">Lihat kelas</x-kampus.tombol>
             </x-kampus.kartu-emas>
         @endif
 
@@ -99,7 +99,7 @@
             <div class="mb-3.25 flex items-center justify-between gap-3.25">
                 <h2>Peminjamanmu</h2>
                 @if ($urlPeminjaman)
-                    <x-kampus.taut href="{{ $urlPeminjaman }}">Lihat semua</x-kampus.taut>
+                    <x-kampus.taut :href="$urlPeminjaman">Lihat semua</x-kampus.taut>
                 @endif
             </div>
             @forelse ($pengajuanTerbaru as $pinjam)
@@ -112,7 +112,7 @@
 @endsection
 
 @push('modals')
-    <x-kampus.lembar id="lembar-ruang" judul="Ruangan" data-ajukan="{{ $urlAjukan }}" data-jadwal="{{ route('mahasiswa.jadwal.index') }}">
+    <x-kampus.lembar id="lembar-ruang" judul="Ruangan" :data-ajukan="$urlAjukan" :data-jadwal="route('mahasiswa.jadwal.index')">
         <div>
             <b data-ruang="hari"></b>
             <p class="text-redup" data-ruang="kosong"></p>

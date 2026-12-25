@@ -297,11 +297,57 @@ class KalenderTest extends JadwalTestCase
             $this->masukSebagai($role);
             $this->get($url)->assertStatus($status);
         }
-        $this->get(self::MAHASISWA)->assertSee('Ajukan Peminjaman');
-        $this->masukSebagai(User::ROLE_DOSEN);
-        $this->get(self::DOSEN)->assertSee('Mode Hanya Baca')->assertDontSee('Ajukan Peminjaman');
+        $this->get(self::DOSEN)->assertDontSee('Pinjam ruangan');
 
         Auth::logout();
         $this->get(self::MAHASISWA)->assertRedirect('/login');
+    }
+
+    public function test_tampilan_mingguan_memakai_satu_ruangan_dan_menandai_hari_tutup(): void
+    {
+        $this->buatJadwal();
+        $this->jadwalPraktikum();
+        $this->masukSebagai(User::ROLE_MAHASISWA);
+        $minggu = fn (array $filter = []) => $this->get(self::MAHASISWA.'?'.http_build_query([
+            'view' => 'mingguan', 'tanggal' => '2026-08-24', ...$filter,
+        ]))->assertOk();
+
+        $minggu()->assertSee('24–29 Agustus')->assertSee('Ruangan digunakan untuk perkuliahan mahasiswa magister.')
+            ->assertSee('data-kegiatan', false);
+        $minggu(['ruangan_id' => $this->ruangan('Laboratorium Big Data')->id])
+            ->assertSee('Praktikum Basis Data')->assertDontSee('mahasiswa magister');
+        $minggu(['ruangan_id' => $this->ruangan('A13')->id])->assertDontSee('data-kegiatan', false);
+    }
+
+    public function test_pindah_tanggal_melewati_hari_minggu_dan_mempertahankan_filter(): void
+    {
+        $this->masukSebagai(User::ROLE_DOSEN);
+        $tautan = fn (array $isian) => e(route('dosen.jadwal.index', $isian));
+
+        $this->get(self::DOSEN.'?tanggal=2026-08-29&jenis=kuliah')
+            ->assertSee($tautan(['view' => 'harian', 'tanggal' => '2026-08-31', 'jenis' => 'kuliah']), false)
+            ->assertSee($tautan(['view' => 'harian', 'tanggal' => '2026-08-28', 'jenis' => 'kuliah']), false);
+        $this->get(self::DOSEN.'?view=bulanan&tanggal=2026-08-30')
+            ->assertSee($tautan(['view' => 'harian', 'tanggal' => '2026-08-31']), false)
+            ->assertSee($tautan(['view' => 'bulanan', 'tanggal' => '2026-09-01']), false);
+    }
+
+    public function test_saringan_mata_kuliah_saya_hanya_ditawarkan_kepada_pj_aktif(): void
+    {
+        $mahasiswa = $this->masukSebagai(User::ROLE_MAHASISWA);
+        $this->get(self::MAHASISWA)->assertDontSee('mata_kuliah_saya');
+
+        $this->jadikanPj($mahasiswa);
+        $this->get(self::MAHASISWA)->assertSee('mata_kuliah_saya');
+    }
+
+    public function test_kalender_tetap_terbuka_saat_semua_ruangan_nonaktif(): void
+    {
+        DB::table('ruangan')->update(['is_aktif' => false]);
+        $this->masukSebagai(User::ROLE_DOSEN);
+
+        $this->get(self::DOSEN.'?view=mingguan')->assertOk()->assertSee('Belum ada ruangan aktif');
+        $this->get(self::DOSEN)->assertOk();
+        $this->get(self::DOSEN.'?view=bulanan')->assertOk();
     }
 }

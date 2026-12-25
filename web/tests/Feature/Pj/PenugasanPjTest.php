@@ -36,12 +36,12 @@ class PenugasanPjTest extends PjDatabaseTestCase
         $this->pj->setujui($id);
         $this->masuk(2);
         $this->get(route('mahasiswa.jadwal.index'))->assertOk()
-            ->assertSee('PJ Aktif')->assertSee('Mata Kuliah Saya')->assertSee('mata_kuliah_saya');
+            ->assertSee('Mata kuliah saya')->assertSee('mata_kuliah_saya');
         $this->masuk(1);
         $this->pj->gantiSemester(1, 2);
         $this->masuk(2);
         $this->get(route('mahasiswa.jadwal.index'))->assertOk()
-            ->assertDontSee('PJ Aktif')->assertDontSee('Mata Kuliah Saya');
+            ->assertDontSee('Mata kuliah saya')->assertDontSee('mata_kuliah_saya');
     }
 
     public function test_pengajuan_dan_pembatalan_hanya_oleh_pemilik(): void

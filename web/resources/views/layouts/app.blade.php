@@ -90,9 +90,9 @@
         <p class="text-redup tabular-nums">{{ $pengguna->username }}</p>
         <div class="grid gap-2">
             @if ($pengguna->role === 'mahasiswa')
-                <x-kampus.tombol jenis="polos" href="{{ route('mahasiswa.kontak-admin.index') }}">Kontak admin</x-kampus.tombol>
+                <x-kampus.tombol jenis="polos" :href="route('mahasiswa.kontak-admin.index')">Kontak admin</x-kampus.tombol>
             @elseif ($pengguna->role === 'admin')
-                <x-kampus.tombol jenis="polos" href="{{ route('admin.kontak-admin.index') }}">Kontak admin</x-kampus.tombol>
+                <x-kampus.tombol jenis="polos" :href="route('admin.kontak-admin.index')">Kontak admin</x-kampus.tombol>
             @endif
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
@@ -121,7 +121,7 @@
         <x-kampus.lembar id="lembar-lainnya" judul="Menu lainnya">
             <div class="grid gap-2">
                 @foreach ($menu->where('sisa', true) as $butir)
-                    <x-kampus.tombol jenis="polos" href="{{ $butir['url'] }}">{{ $butir['label'] }}</x-kampus.tombol>
+                    <x-kampus.tombol jenis="polos" :href="$butir['url']">{{ $butir['label'] }}</x-kampus.tombol>
                 @endforeach
             </div>
         </x-kampus.lembar>

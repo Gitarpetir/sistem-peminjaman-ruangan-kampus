@@ -9,7 +9,7 @@
                 <h1>Tautan Tidak Valid</h1>
                 <p class="mt-3.25 text-redup">Tautan ini sudah dipakai, dicabut, atau lewat dari 24 jam. Minta tautan baru ke Admin Prodi.</p>
             </div>
-            <x-kampus.tombol href="{{ route('login') }}">Ke halaman masuk</x-kampus.tombol>
+            <x-kampus.tombol :href="route('login')">Ke halaman masuk</x-kampus.tombol>
         </div>
     @else
         <form class="grid w-full max-w-105 gap-5.25" method="POST" action="{{ route('password.setup.store') }}" data-aktivasi novalidate>

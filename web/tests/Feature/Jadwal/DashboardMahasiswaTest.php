@@ -77,6 +77,8 @@ class DashboardMahasiswaTest extends JadwalTestCase
             $kelas = $this->dashboard()->viewData('kelasBerikutnya');
             $this->assertSame([$tanggal, $mulaiDalam], [$kelas['tanggal'], $kelas['mulai_dalam']], $waktu);
         }
+
+        $this->dashboard()->assertSee(e(route('mahasiswa.jadwal.index', ['tanggal' => '2026-08-31', 'mata_kuliah_saya' => 1])), false);
     }
 
     public function test_mahasiswa_diarahkan_ke_dashboard_dan_peran_lain_ditolak(): void

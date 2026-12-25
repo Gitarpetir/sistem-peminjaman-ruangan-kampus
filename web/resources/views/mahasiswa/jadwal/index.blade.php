@@ -1,33 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'Jadwal & Kalender Ruangan')
-@section('header', 'Jadwal & Kalender Ruangan')
-@section('subheader', 'Seluruh jadwal perkuliahan, praktikum, perubahan sementara, dan peminjaman disetujui (WITA)')
+@section('title', 'Jadwal ruangan')
+@section('header', 'Jadwal ruangan')
+@section('subheader', ($semester ?? 'Di luar masa semester').', waktu WITA')
 
-@php
-    use Illuminate\Support\Facades\Route;
-
-    $isPj = auth()->user()->penugasanPjAktif()
-        ->whereNull('berakhir_pada')->whereRelation('kelas.semester', 'aktif', 1)->exists();
-
-    $actionUrl = Route::has('mahasiswa.jadwal.index') ? route('mahasiswa.jadwal.index') : url('/mahasiswa/jadwal');
-    $bookingUrl = Route::has('mahasiswa.peminjaman.create') ? route('mahasiswa.peminjaman.create') : url('/mahasiswa/peminjaman');
-@endphp
+@if (Route::has('mahasiswa.peminjaman.create'))
+    @section('header-actions')
+        <x-kampus.tombol jenis="kuning" :href="route('mahasiswa.peminjaman.create')">Pinjam ruangan</x-kampus.tombol>
+    @endsection
+@endif
 
 @section('content')
-    @isset($events)
-        <x-schedule-calendar
-            :action-url="$actionUrl"
-            :booking-url="$bookingUrl"
-            :ruangans="$ruangans ?? []"
-            :mata-kuliahs="$mataKuliahs ?? []"
-            :events="$events ?? []"
-            :view-mode="$viewMode ?? 'harian'"
-            :selected-date="$selectedDate ?? null"
-            :read-only="false"
-            :show-my-courses-filter="$isPj"
-        />
-    @else
-        <x-alert type="info" :dismissible="false">Data jadwal belum tersedia. Ketersediaan ruangan belum dapat ditentukan.</x-alert>
-    @endisset
+    <x-papan-jadwal :alamat="route('mahasiswa.jadwal.index')" :$events :$ruangans :$mataKuliahs :$viewMode :$selectedDate />
 @endsection

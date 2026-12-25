@@ -23,7 +23,7 @@
             </div>
             <div class="grid gap-2">
                 @yield('actions')
-                <x-kampus.tombol href="{{ url('/') }}" :jenis="$__env->hasSection('actions') ? 'polos' : 'utama'">Ke halaman utama</x-kampus.tombol>
+                <x-kampus.tombol :href="url('/')" :jenis="$__env->hasSection('actions') ? 'polos' : 'utama'">Ke halaman utama</x-kampus.tombol>
             </div>
         </div>
     </x-kampus.halaman-tamu>
