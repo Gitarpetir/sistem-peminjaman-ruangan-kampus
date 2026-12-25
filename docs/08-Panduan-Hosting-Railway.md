@@ -11,7 +11,7 @@ Jangan mengirim kata sandi, `APP_KEY`, atau isi tab **Variables** lewat chat, Is
 | Biaya | $0 dan tanpa kartu. Setiap bulan mendapat jatah pemakaian $5 yang tidak terbawa ke bulan berikutnya |
 | Jika jatah habis | Semua layanan berhenti sampai bulan berikutnya. Data tetap disimpan |
 | Batas | 1 proyek, 3 layanan, memori 0,5 GB per layanan, penyimpanan database 0,5 GB |
-| Saat sepi | Web dan database tertidur setelah 5–10 menit. Kunjungan pertama sesudahnya lebih lambat karena keduanya dinyalakan lagi, lalu normal |
+| Saat sepi | Web dan database tertidur setelah 5–10 menit. Kunjungan pertama sesudahnya butuh sekitar 10 detik karena keduanya dinyalakan lagi, lalu normal |
 | Alamat | Berakhiran `up.railway.app`, belum bisa memakai domain sendiri |
 
 Jangan menambahkan kartu atau memilih **Upgrade** jika ingin tetap gratis. Buka web beberapa menit sebelum presentasi supaya sudah menyala.
