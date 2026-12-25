@@ -93,7 +93,7 @@ class ExcelMahasiswaService
         // Commit setelah seluruh XLSX tersedia di memori, termasuk untuk penerbitan ulang.
         return DB::transaction(function () use ($terbitkan, $mahasiswaId, $angkatan) {
             $rows = $terbitkan();
-            abort_if(! $rows, 422, 'Tidak ada mahasiswa yang memenuhi syarat aktivasi.');
+            abort_if(! $rows, 422, 'Tidak ada akun aktif yang masih menunggu aktivasi.');
             try {
                 $bytes = $this->excel->tulis($rows);
             } catch (Throwable) {

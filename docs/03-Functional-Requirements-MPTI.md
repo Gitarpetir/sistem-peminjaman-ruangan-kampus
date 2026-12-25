@@ -33,11 +33,13 @@ Lihat [panduan impor mahasiswa dan ekspor tautan aktivasi](Impor-Mahasiswa.md) u
 
 #### Bagaimana mahasiswa mengatur kata sandi?
 
-Admin menerbitkan tautan untuk satu mahasiswa atau sekaligus untuk satu angkatan. Hanya mahasiswa dengan akun aktif yang belum membuat kata sandi yang mendapat tautan. Setiap mahasiswa mendapat tautan berbeda yang berlaku selama **24 jam** sejak diterbitkan.
+Admin menerbitkan tautan untuk satu mahasiswa atau sekaligus untuk satu angkatan. Tautan per angkatan hanya untuk mahasiswa dengan akun aktif yang belum membuat kata sandi. Setiap mahasiswa mendapat tautan berbeda yang berlaku selama **24 jam** sejak diterbitkan.
 
 Saat menerbitkan tautan, hanya admin yang bisa mengunduh rekap Excel berisi **NIM**, **Nama**, **Tautan Atur Kata Sandi**, dan **Status**. Admin mengirimkan tautan milik masing-masing mahasiswa secara pribadi. File rekap tetap dipegang admin.
 
 Mahasiswa membuka tautan untuk membuat dan mengonfirmasi kata sandinya. Tautan hanya dapat digunakan sekali dan baru dianggap terpakai setelah kata sandi berhasil disimpan. Penerbitan ulang mencabut tautan lama. Jika pembuatan rekap gagal, sistem membatalkan penerbitan sehingga tautan lama yang masih berlaku tetap dapat digunakan.
+
+**Jika mahasiswa lupa kata sandi** — Mahasiswa menghubungi Admin Prodi. Admin memastikan identitasnya, lalu menerbitkan tautan baru untuk akun itu dengan aturan yang sama. Kata sandi lama tetap berlaku sampai mahasiswa menyimpan yang baru. Setelah itu, semua perangkat yang masih masuk dengan kata sandi lama otomatis keluar. Jika mahasiswa mengganti sendiri kata sandinya di Profil, tautan yang belum dipakai dicabut. Penerbitan tautan dan penggantian kata sandi tercatat di riwayat tanpa memuat tautan atau kata sandinya.
 
 #### Apa yang boleh dilakukan setelah login?
 

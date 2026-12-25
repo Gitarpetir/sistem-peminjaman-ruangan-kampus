@@ -184,7 +184,6 @@ class PasswordSetupTest extends AuthDatabaseTestCase
             'used' => ['used'],
             'inactive' => ['inactive'],
             'not a student' => ['dosen'],
-            'already activated' => ['activated'],
         ];
     }
 
@@ -199,7 +198,6 @@ class PasswordSetupTest extends AuthDatabaseTestCase
             'used' => DB::table('tautan_kata_sandi')->update(['jumlah_pemakaian' => 1]),
             'inactive' => $this->student->update(['is_active' => false]),
             'dosen' => $this->student->update(['role' => User::ROLE_DOSEN]),
-            'activated' => $this->student->update(['password' => Str::random(20)]),
         };
         $before = $this->student->refresh()->password;
         $this->get(route('password.setup', ['token' => $token]))->assertGone()
@@ -244,14 +242,14 @@ class PasswordSetupTest extends AuthDatabaseTestCase
         $this->assertDatabaseCount('tautan_kata_sandi', 0);
     }
 
-    public function test_individual_issuance_rejects_nonstudents_inactive_and_activated_accounts(): void
+    public function test_individual_issuance_rejects_nonstudents_and_inactive_accounts(): void
     {
         $this->actingAs($this->admin);
         $ineligible = [
             $this->admin,
             User::factory()->dosen()->create(),
             User::factory()->belumAktif()->create(['is_active' => false]),
-            User::factory()->create(),
+            User::factory()->create(['is_active' => false]),
         ];
         foreach ($ineligible as $user) {
             $this->assertRejected(fn () => $this->service->terbitkan($user->id), 422);
@@ -297,6 +295,56 @@ class PasswordSetupTest extends AuthDatabaseTestCase
         $this->post('/atur-kata-sandi', $this->form($token))->assertGone();
         $this->assertNull($this->student->refresh()->password);
         $this->assertDatabaseHas('tautan_kata_sandi', ['jumlah_pemakaian' => 0, 'dipakai_pada' => null]);
+    }
+
+    public function test_forgotten_password_is_replaced_through_a_new_link(): void
+    {
+        [$lama, $baru] = ['sandi-lama-uji', 'sandi-baru-uji'];
+        $this->student->update(['password' => $lama]);
+        $masuk = fn (string $sandi) => $this->post('/login', ['username' => '0002', 'password' => $sandi]);
+
+        $masuk($lama)->assertRedirectToRoute('mahasiswa.dashboard');
+        $sesiLama = session()->getId();
+        $this->flushSession();
+        $token = $this->issue();
+        $this->assertTrue(Hash::check($lama, $this->student->refresh()->password));
+        $this->get(route('password.setup', ['token' => $token]))->assertOk()->assertSee('0002');
+
+        $this->post('/atur-kata-sandi', $this->form($token, $baru))->assertRedirectToRoute('login');
+        $this->post('/atur-kata-sandi', $this->form($token))->assertGone();
+        $this->assertTrue(Hash::check($baru, $this->student->refresh()->password));
+
+        $this->withCookie(config('session.cookie'), $sesiLama)->get('/profil')->assertRedirectToRoute('login');
+        $this->flushSession();
+        $masuk($lama)->assertSessionHasErrors('username');
+        $masuk($baru)->assertRedirectToRoute('mahasiswa.dashboard');
+
+        $catatan = DB::table('log_aktivitas')->orderBy('id')->get();
+        $this->assertSame(['akun.mahasiswa.tautan_dibuat', 'akun.kata_sandi_diganti'], $catatan->pluck('jenis_tindakan')->all());
+        $this->assertSame([$this->admin->id, $this->student->id], $catatan->pluck('pelaku_id')->all());
+        $this->assertStringNotContainsString($token, $catatan->toJson());
+    }
+
+    public function test_changing_password_from_profile_revokes_the_pending_link(): void
+    {
+        $this->student->update(['password' => 'sandi-lama-uji']);
+        $token = $this->issue();
+
+        $this->actingAs($this->student)->patch('/profil/kata-sandi', [
+            'current_password' => 'sandi-lama-uji', 'password' => 'sandi-baru-uji', 'password_confirmation' => 'sandi-baru-uji',
+        ])->assertSessionHas('success');
+        auth()->logout();
+        $this->flushSession();
+
+        $this->post('/atur-kata-sandi', $this->form($token))->assertGone();
+        $this->assertTrue(Hash::check('sandi-baru-uji', $this->student->refresh()->password));
+    }
+
+    public function test_first_activation_is_not_logged_as_a_password_change(): void
+    {
+        $this->post('/atur-kata-sandi', $this->form($this->issue()))->assertRedirectToRoute('login');
+
+        $this->assertDatabaseCount('log_aktivitas', 0);
     }
 
     public function test_form_is_guest_only_and_uses_web_csrf(): void

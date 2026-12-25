@@ -231,12 +231,29 @@ class ExcelMahasiswaTest extends AuthDatabaseTestCase
         $this->admin();
         $inactive = $this->student();
         $inactive->update(['is_active' => false]);
-        foreach ([$inactive, User::factory()->create(), User::factory()->dosen()->create()] as $user) {
+        foreach ([$inactive, User::factory()->create(['is_active' => false]), User::factory()->dosen()->create()] as $user) {
             $this->postJson(self::BASE.'/'.$user->id.'/aktivasi')->assertUnprocessable();
         }
         $this->postJson(self::BASE.'/aktivasi/angkatan', ['angkatan' => 2025])->assertUnprocessable();
         $this->postJson(self::BASE.'/aktivasi/angkatan')->assertJsonValidationErrors('angkatan');
         $this->assertDatabaseCount('tautan_kata_sandi', 0);
+    }
+
+    public function test_tautan_baru_untuk_mahasiswa_yang_lupa_kata_sandi(): void
+    {
+        $this->withoutVite();
+        $this->admin();
+        $lupa = $this->student();
+        $lupa->update(['password' => 'sandi-lama-uji']);
+        $url = self::BASE."/{$lupa->id}/aktivasi";
+
+        $this->get(self::BASE)->assertSee('action="'.url($url).'"', false)->assertSee(['Mahasiswa ini lupa kata sandi?', 'Buat tautan baru']);
+        $sheet = $this->read($this->post($url)->assertDownload('aktivasi-mahasiswa.xlsx')->getContent())->getActiveSheet();
+        $this->assertSame([$lupa->username, 'Ganti kata sandi'], [$sheet->getCell('A2')->getValue(), $sheet->getCell('D2')->getValue()]);
+        $this->get('/admin/riwayat?jenis=akun')->assertSee('Tautan ganti kata sandi dibuat');
+
+        $this->postJson(self::BASE.'/aktivasi/angkatan', ['angkatan' => 2025])->assertUnprocessable();
+        app(TautanKataSandiService::class)->periksa(basename($sheet->getCell('C2')->getValue()));
     }
 
     public function test_akses_dibatasi_untuk_admin_aktif(): void

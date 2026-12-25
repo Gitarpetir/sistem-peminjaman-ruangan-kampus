@@ -34,7 +34,7 @@
         <div>
             <x-kampus.galat>{{ $errors->first() ?: session('error') ?? session('warning') }}</x-kampus.galat>
             <x-kampus.tombol class="w-full peer-[:not(:empty)]:mt-3.25" data-kirim>Masuk</x-kampus.tombol>
-            <p class="mt-3.25 text-kecil text-redup">Belum punya akses? Hubungi Admin Prodi.</p>
+            <p class="mt-3.25 text-kecil text-redup">Belum punya akses atau lupa kata sandi? Hubungi Admin Prodi.</p>
         </div>
     </form>
 @endsection

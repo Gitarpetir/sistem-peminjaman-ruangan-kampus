@@ -2,10 +2,15 @@
 
 namespace App\Services;
 
+use App\Events\AktivitasAkunMahasiswa;
+use App\Models\LogAktivitas;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 use SensitiveParameter;
 
 class TautanKataSandiService
@@ -26,8 +31,14 @@ class TautanKataSandiService
     {
         return DB::transaction(function () use ($mahasiswaId) {
             $adminId = $this->adminAktif();
-            $mahasiswa = $this->calonAktivasi()->lockForUpdate()->find($mahasiswaId);
-            abort_unless($mahasiswa, 422, 'Akun tidak memenuhi syarat aktivasi.');
+            $mahasiswa = $this->mahasiswaAktif()->lockForUpdate()->find($mahasiswaId);
+            abort_unless($mahasiswa, 422, 'Tautan hanya bisa dibuat untuk akun mahasiswa yang aktif.');
+
+            if ($mahasiswa->password !== null) {
+                event(new AktivitasAkunMahasiswa(
+                    'akun.mahasiswa.tautan_dibuat', $adminId, $mahasiswa->id, 'aktif', 'aktif', [], now()->toDateTimeString(),
+                ));
+            }
 
             return $this->buatTautan($mahasiswa, $adminId);
         });
@@ -40,7 +51,7 @@ class TautanKataSandiService
             $adminId = $this->adminAktif();
             $anggota = DB::table('profil_mahasiswa')->select('user_id')->where('angkatan', $angkatan);
 
-            return $this->calonAktivasi()->whereIn('id', $anggota)
+            return $this->mahasiswaAktif()->whereNull('password')->whereIn('id', $anggota)
                 ->orderBy('id')->lockForUpdate()->get()
                 ->map(fn ($mahasiswa) => $this->buatTautan($mahasiswa, $adminId))
                 ->all();
@@ -59,19 +70,42 @@ class TautanKataSandiService
         return $id;
     }
 
-    private function calonAktivasi(): Builder
+    private function mahasiswaAktif(): Builder
     {
-        return DB::table('users')->select('id', 'username', 'name')
-            ->where('role', 'mahasiswa')->where('is_active', true)->whereNull('password');
+        return DB::table('users')->select('id', 'username', 'name', 'password')
+            ->where('role', 'mahasiswa')->where('is_active', true);
+    }
+
+    private function cabut(int $userId): void
+    {
+        DB::table('tautan_kata_sandi')->where('user_id', $userId)
+            ->whereNull('dicabut_pada')->whereNull('dipakai_pada')
+            ->update(['dicabut_pada' => now(), 'updated_at' => now()]);
+    }
+
+    public function catatPenggantian(int $userId): void
+    {
+        $this->cabut($userId);
+
+        $log = new LogAktivitas([
+            'pelaku_id' => $userId,
+            'jenis_tindakan' => 'akun.kata_sandi_diganti',
+            'subjek_type' => Relation::getMorphAlias(User::class),
+            'subjek_id' => $userId,
+            'pengguna_terkait_id' => $userId,
+        ]);
+        $log->created_at = now();
+
+        if (! $log->save()) {
+            throw new RuntimeException('Pencatatan aktivitas akun gagal.');
+        }
     }
 
     /** Dipanggil setelah akun dikunci. Tautan lengkap hanya untuk ekspor saat penerbitan. */
     private function buatTautan(object $mahasiswa, int $adminId): array
     {
         $now = now();
-        DB::table('tautan_kata_sandi')->where('user_id', $mahasiswa->id)
-            ->whereNull('dicabut_pada')->whereNull('dipakai_pada')
-            ->update(['dicabut_pada' => $now, 'updated_at' => $now]);
+        $this->cabut($mahasiswa->id);
 
         $token = bin2hex(random_bytes(32));
         DB::table('tautan_kata_sandi')->insert([
@@ -89,7 +123,7 @@ class TautanKataSandiService
             'NIM' => $mahasiswa->username,
             'Nama' => $mahasiswa->name,
             'Tautan Atur Kata Sandi' => self::urlAktivasi($token),
-            'Status' => 'Belum diaktivasi',
+            'Status' => $mahasiswa->password === null ? 'Belum diaktivasi' : 'Ganti kata sandi',
         ];
     }
 
@@ -104,8 +138,8 @@ class TautanKataSandiService
     public function periksa(#[SensitiveParameter] string $token): object
     {
         $pemilik = $this->tautanValid(hash('sha256', $token))->select('user_id');
-        $mahasiswa = $this->calonAktivasi()->whereIn('id', $pemilik)->first();
-        abort_unless($mahasiswa, 410, 'Tautan aktivasi tidak berlaku.');
+        $mahasiswa = $this->mahasiswaAktif()->whereIn('id', $pemilik)->first();
+        abort_unless($mahasiswa, 410, 'Tautan kata sandi tidak berlaku.');
 
         return $mahasiswa;
     }
@@ -114,17 +148,18 @@ class TautanKataSandiService
     {
         $hash = hash('sha256', $token);
         $userId = $this->tautanValid($hash)->value('user_id');
-        abort_unless($userId, 410, 'Tautan aktivasi tidak berlaku.');
+        abort_unless($userId, 410, 'Tautan kata sandi tidak berlaku.');
 
         DB::transaction(function () use ($hash, $userId, $password) {
             // Urutan kunci sama dengan penerbitan ulang. Baca ulang setelah menunggu kunci.
-            $akun = $this->calonAktivasi()->where('id', $userId);
-            abort_unless((clone $akun)->lockForUpdate()->first(), 410, 'Tautan aktivasi tidak berlaku.');
+            $akun = $this->mahasiswaAktif()->where('id', $userId);
+            $mahasiswa = (clone $akun)->lockForUpdate()->first();
+            abort_unless($mahasiswa, 410, 'Tautan kata sandi tidak berlaku.');
             $tautan = $this->tautanValid($hash)->where('user_id', $userId)->lockForUpdate()->first();
-            abort_unless($tautan, 410, 'Tautan aktivasi tidak berlaku.');
+            abort_unless($tautan, 410, 'Tautan kata sandi tidak berlaku.');
 
             $saved = $akun->update(['password' => Hash::make($password), 'updated_at' => now()]);
-            abort_unless($saved === 1, 410, 'Tautan aktivasi tidak berlaku.');
+            abort_unless($saved === 1, 410, 'Tautan kata sandi tidak berlaku.');
 
             // Jika waktu habis selama hashing, batalkan juga penyimpanan kata sandi.
             $used = $this->tautanValid($hash)->where('user_id', $userId)->update([
@@ -132,7 +167,11 @@ class TautanKataSandiService
                 'dipakai_pada' => now(),
                 'updated_at' => now(),
             ]);
-            abort_unless($used === 1, 410, 'Tautan aktivasi tidak berlaku.');
+            abort_unless($used === 1, 410, 'Tautan kata sandi tidak berlaku.');
+
+            if ($mahasiswa->password !== null) {
+                $this->catatPenggantian($userId);
+            }
         });
     }
 }

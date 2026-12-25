@@ -26,6 +26,12 @@ Isi semua kolom dengan nilai langsung. Sistem menolak formula serta NIM atau ema
 
 ## Menerbitkan tautan
 
-Setelah impor, terbitkan tautan secara terpisah untuk satu mahasiswa atau satu angkatan. Rekap Excel berisi **NIM**, **Nama**, **Tautan Atur Kata Sandi**, dan **Status**. Rekap hanya memuat mahasiswa dengan akun aktif yang belum membuat kata sandi. Setiap tautan berlaku 24 jam dan habis setelah kata sandi berhasil disimpan. Penerbitan ulang mencabut tautan lama. Jika pembuatan berkas gagal, transaksi dibatalkan.
+Setelah impor, terbitkan tautan secara terpisah untuk satu mahasiswa atau satu angkatan. Rekap Excel berisi **NIM**, **Nama**, **Tautan Atur Kata Sandi**, dan **Status**. Rekap angkatan hanya memuat mahasiswa dengan akun aktif yang belum membuat kata sandi. Setiap tautan berlaku 24 jam dan habis setelah kata sandi berhasil disimpan. Penerbitan ulang mencabut tautan lama. Jika pembuatan berkas gagal, transaksi dibatalkan.
+
+### Mahasiswa yang lupa kata sandi
+
+Buka akun mahasiswa di halaman Pengguna, lalu pilih **Buat tautan baru**. Pastikan yang meminta memang pemilik akun, misalnya dengan mencocokkan kartu mahasiswanya. Kata sandi lama tetap berlaku sampai mahasiswa menyimpan yang baru. Di rekap, statusnya tertulis **Ganti kata sandi**.
+
+### Menjaga kerahasiaan tautan
 
 Simpan rekap khusus untuk admin. Bagikan hanya tautan masing-masing mahasiswa secara pribadi. Jika unduhan terputus setelah berkas berhasil dibuat, terbitkan ulang tautan yang diperlukan.
