@@ -19,8 +19,16 @@ php artisan db:seed --class=AkunAutentikasiLokalSeeder
 
 1. Seeder hanya menerima lingkungan `local` dengan MySQL atau MariaDB pada `localhost`, `127.0.0.1`, atau `::1`. Nama database pada konfigurasi dan hasil `SELECT DATABASE()` harus sama persis dengan `peminjaman_ruangan`.
 2. Periksa host, port, dan database yang ditampilkan. Tekan Enter untuk membatalkan atau jawab `yes` untuk melanjutkan.
-3. Masukkan dan konfirmasikan kata sandi setiap akun, minimal 15 karakter. Input disembunyikan. Jika terminal tidak mendukung input tersembunyi, proses berhenti. Hanya hash Laravel yang disimpan.
+3. Masukkan dan konfirmasikan kata sandi setiap akun, minimal 8 karakter. Input disembunyikan. Jika terminal tidak mendukung input tersembunyi, proses berhenti. Hanya hash Laravel yang disimpan.
 4. Seeder memeriksa ulang tujuan sebelum menulis. Jika ada konflik, seluruh transaksi dibatalkan. Periksa identitas atau kode yang bentrok tanpa menghapus data lama. Menjalankan ulang seeder tidak mengganti kata sandi.
+
+## Mengganti kata sandi akun uji
+
+Gunakan perintah ini jika lupa kata sandi atau ingin menggantinya. Isi kata sandi baru untuk keempat akun. Data lain tidak berubah.
+
+```powershell
+php artisan lokal:reset-sandi-uji
+```
 
 ## Data akademik uji
 

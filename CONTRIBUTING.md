@@ -266,4 +266,6 @@ Setiap anggota bertanggung jawab untuk:
 - [Jobdesk Tim](docs/01-Jobdesk-Tim-MPTI.docx)
 - [Product Requirements Document](docs/02-PRD-Peminjaman-Ruangan.docx)
 - [Functional Requirements](docs/03-Functional-Requirements-MPTI.md)
+- [Pengujian Sistem](docs/05-Pengujian-Sistem.md)
+- [Template UAT dan Bug](docs/06-Template-UAT-dan-Bug.md)
 - [GitHub Projects](https://github.com/users/Gitarpetir/projects/4)

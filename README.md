@@ -20,6 +20,8 @@ Proyek ini merupakan tugas Kelompok 4 untuk mata kuliah Manajemen Proyek Teknolo
 | [Product Requirements Document (PRD)](docs/02-PRD-Peminjaman-Ruangan.docx) | Saat memahami alur aplikasi, delapan ruangan, serta katalog 68 kode mata kuliah. |
 | [Kebutuhan fungsional FR-01 sampai FR-14](docs/03-Functional-Requirements-MPTI.md) | Saat membuat fitur, memeriksa hak akses, atau menyusun kasus uji. |
 | [Impor mahasiswa dan ekspor tautan aktivasi](docs/Impor-Mahasiswa.md) | Saat menyiapkan template Excel, memeriksa data mahasiswa, atau menerbitkan tautan aktivasi. |
+| [Pengujian sistem](docs/05-Pengujian-Sistem.md) | Saat memeriksa hasil uji, menyusun laporan, atau menelusuri tes untuk setiap FR. |
+| [Template UAT dan bug](docs/06-Template-UAT-dan-Bug.md) | Saat menguji aplikasi bersama pengguna atau melaporkan bug. |
 | [Panduan kontribusi](CONTRIBUTING.md) | Saat membuat branch, menguji perubahan, dan mengajukan Pull Request. |
 
 Jika proposal UTS berbeda dengan Tugas Lanjutan UTS, gunakan Tugas Lanjutan UTS sebagai acuan revisi. Untuk perilaku aplikasi yang sudah disepakati tim, ikuti kebutuhan fungsional terbaru. Catat perbedaan yang belum diputuskan di Issue terkait.
