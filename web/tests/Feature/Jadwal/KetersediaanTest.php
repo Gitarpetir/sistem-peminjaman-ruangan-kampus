@@ -94,7 +94,7 @@ class KetersediaanTest extends JadwalTestCase
             $this->linimasa('2026-08-29', 'A14')->all());
 
         $this->assertSame([], $this->tersedia('2026-08-30', '10:00', '12:00'));
-        $this->halaman('2026-08-30', '10:00', '12:00')->assertSee('Hari Minggu Tidak Dapat Dipilih');
+        $this->halaman('2026-08-30', '10:00', '12:00')->assertSee('Hari Minggu tutup');
     }
 
     public function test_filter_kapasitas_jenis_fasilitas_dan_status(): void
@@ -126,7 +126,7 @@ class KetersediaanTest extends JadwalTestCase
             ['kosong', '11.00', '18.00', 'Kosong / Tersedia', true],
         ], $this->linimasa('2026-08-24', 'A12')->all());
         $this->halaman('2026-08-24', '12:00', '13:00', ['ruangan_id' => $this->ruangan('A12')->id])
-            ->assertSee('Ada pengajuan Menunggu')->assertDontSee('Rapat himpunan');
+            ->assertSee('Ada pengajuan yang masih menunggu')->assertDontSee('Rapat himpunan');
     }
 
     public function test_waktu_yang_sudah_lewat_tidak_ditawarkan(): void
@@ -183,6 +183,30 @@ class KetersediaanTest extends JadwalTestCase
         $this->get(self::HALAMAN.'?tanggal=2026-08-26')->assertOk()->assertViewHas('selectedStartTime', '08:00');
     }
 
+    public function test_jam_boleh_ditulis_dengan_titik(): void
+    {
+        $this->masukSebagai(User::ROLE_MAHASISWA);
+
+        foreach (['8.00' => '08:00', '08.30' => '08:30', '9' => '09:00'] as $ditulis => $dibaca) {
+            $this->halaman('2026-08-25', $ditulis, '10.40')
+                ->assertViewHas('selectedStartTime', $dibaca)
+                ->assertViewHas('selectedEndTime', '10:40');
+        }
+    }
+
+    public function test_pilihan_ruangan_mempertahankan_waktu_dan_saringan(): void
+    {
+        $this->masukSebagai(User::ROLE_MAHASISWA);
+        $a14 = $this->ruangan('A14');
+
+        $this->halaman('2026-08-25', '08:00', '09:40', ['jenis' => 'kelas', 'kapasitas_min' => 75])
+            ->assertSee(route('mahasiswa.ketersediaan.index', [
+                'jenis' => 'kelas', 'kapasitas_min' => 75, 'tanggal' => '2026-08-25',
+                'jam_mulai' => '08:00', 'jam_selesai' => '09:40', 'ruangan_id' => $a14->id,
+            ]))
+            ->assertSee('1 ruangan kosong');
+    }
+
     public static function pencarianTidakSah(): array
     {
         $waktu = ['tanggal' => '2026-08-25', 'jam_mulai' => '08:00', 'jam_selesai' => '10:00'];
@@ -197,6 +221,7 @@ class KetersediaanTest extends JadwalTestCase
             'jam terbalik' => [[...$waktu, 'jam_selesai' => '07:00'], 'jam_selesai'],
             'sebelum buka' => [[...$waktu, 'jam_mulai' => '05:59'], 'jam_mulai'],
             'setelah tutup' => [[...$waktu, 'jam_selesai' => '18:01'], 'jam_selesai'],
+            'menit mustahil' => [[...$waktu, 'jam_mulai' => '08.75'], 'jam_mulai'],
             'format jam' => [[...$waktu, 'jam_mulai' => '8 pagi'], 'jam_mulai'],
             'jenis' => [[...$waktu, 'jenis' => 'aula'], 'jenis'],
             'kapasitas' => [[...$waktu, 'kapasitas_min' => 0], 'kapasitas_min'],

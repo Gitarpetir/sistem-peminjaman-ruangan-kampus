@@ -1,7 +1,7 @@
-@props(['lab' => false])
+@props(['lab' => false, 'muat' => 'slice'])
 
 @if ($lab)
-    <svg viewBox="0 0 100 90" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <svg viewBox="0 0 100 90" preserveAspectRatio="xMidYMax {{ $muat }}" aria-hidden="true">
         <path d="M0 68h100v22H0z" fill="#d99a00"/>
         <rect x="10" y="26" width="36" height="24" rx="3" fill="#17112f"/>
         <rect x="54" y="26" width="36" height="24" rx="3" fill="#17112f"/>
@@ -12,7 +12,7 @@
         <path d="M10 63v20M90 63v20" stroke="#17112f" stroke-width="3"/>
     </svg>
 @else
-    <svg viewBox="0 0 100 90" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <svg viewBox="0 0 100 90" preserveAspectRatio="xMidYMax {{ $muat }}" aria-hidden="true">
         <path d="M0 66h100v24H0z" fill="#d99a00"/>
         <rect x="18" y="8" width="64" height="32" rx="3" fill="#fff"/>
         <path d="M26 18h30M26 26h20" stroke="#a99bff" stroke-width="3" stroke-linecap="round"/>

@@ -18,11 +18,11 @@ export function pasangPemilih() {
                 if (nilai === kini) return;
                 if (!masukan) return pindah(nilai);
 
-                const { teks } = pilihan.find((butir) => String(butir.nilai) === nilai);
+                const { teks, singkat = teks } = pilihan.find((butir) => String(butir.nilai) === nilai);
                 masukan.value = nilai;
                 tombol.dataset.kini = nilai;
                 tombol.ariaLabel = `${label}: ${teks}`;
-                tombol.querySelector('[data-teks]').textContent = teks;
+                tombol.querySelector('[data-teks]').textContent = singkat;
                 masukan.dispatchEvent(new Event('change', { bubbles: true }));
             },
         });

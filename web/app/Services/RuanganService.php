@@ -49,6 +49,11 @@ class RuanganService
         return Fasilitas::query()->orderBy('nama')->get(['id', 'nama']);
     }
 
+    public function daftarKapasitas(): array
+    {
+        return Ruangan::query()->distinct()->orderBy('kapasitas')->pluck('kapasitas')->all();
+    }
+
     public function tambah(array $data): Ruangan
     {
         return $this->simpan(new Ruangan(['is_aktif' => true]), $data);

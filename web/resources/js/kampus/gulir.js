@@ -12,6 +12,10 @@ export function pasangGulir() {
     sessionStorage.removeItem(KUNCI);
     if (alamat === location.pathname) scrollTo({ top: posisi, behavior: 'instant' });
 
+    const sorotan = document.querySelector('[data-sorot]');
+    const letak = sorotan?.getBoundingClientRect().top;
+    if (letak < 0 || letak > innerHeight * .75) sorotan.scrollIntoView({ behavior: 'instant' });
+
     document.addEventListener('click', (kejadian) => {
         const biasa = !kejadian.ctrlKey && !kejadian.metaKey && !kejadian.shiftKey;
         if (biasa && kejadian.target.closest('a[data-tetap]')) simpan();

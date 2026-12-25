@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\MerapikanJam;
 use App\Services\KetersediaanService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
@@ -10,6 +11,8 @@ use Illuminate\Validation\Validator;
 
 class KetersediaanRequest extends FormRequest
 {
+    use MerapikanJam;
+
     private const JAM_AWAL = ['08:00', '10:00'];
 
     public function rules(): array
@@ -70,6 +73,11 @@ class KetersediaanRequest extends FormRequest
         return $tanggal->isToday() && $jamBerikutnya > 8
             ? [$tanggal, sprintf('%02d:00', min($jamBerikutnya, 17)), sprintf('%02d:00', min($jamBerikutnya + 2, 18))]
             : [$tanggal, ...self::JAM_AWAL];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->rapikanJam(['jam_mulai', 'jam_selesai']);
     }
 
     protected function getRedirectUrl(): string

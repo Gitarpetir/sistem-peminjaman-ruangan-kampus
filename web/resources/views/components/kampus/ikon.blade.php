@@ -5,6 +5,7 @@
         'centang' => '<path d="m5.5 12.5 4 4 9-9"/>',
         'mata' => '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="coret" d="M4 4l16 16"/>',
         'lonceng' => '<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7zM10 20h4"/>',
+        'cari' => '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
         'silang' => '<path d="m7 7 10 10M17 7 7 17"/>',
         'kiri' => '<path d="M14.5 6 8.5 12l6 6"/>',
         'kanan' => '<path d="m9.5 6 6 6-6 6"/>',
