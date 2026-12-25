@@ -46,7 +46,7 @@
     <x-jadwal.lembar-kegiatan />
 
     @foreach ($usulan as $butir)
-        <x-permanen.lembar :usulan="$butir" />
+        <x-permanen.lembar :usulan="$butir" :terbuka="$butir->id === request()->integer('buka')" />
     @endforeach
 
     @foreach ($daftar as ['penugasan' => $penugasan, 'kelas' => $kelas])

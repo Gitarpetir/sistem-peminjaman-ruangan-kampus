@@ -28,7 +28,7 @@
     @if ($milikSaya)
         @forelse ($daftar as $pengajuan)
             <x-pj.baris-kelas :kelas="$pengajuan->kelas" :keterangan="'Diajukan '.$pengajuan->created_at->locale('id')->translatedFormat('j F Y')" :status="$pengajuan->status" :lembar="'pengajuan-'.$pengajuan->id" />
-            <x-pj.lembar-pengajuan :pengajuan="$pengajuan" />
+            <x-pj.lembar-pengajuan :pengajuan="$pengajuan" :terbuka="$pengajuan->id === request()->integer('buka')" />
         @empty
             <x-kampus.kosong judul="Belum ada pengajuan">Kelas yang kamu ajukan dan keputusannya muncul di sini.</x-kampus.kosong>
         @endforelse

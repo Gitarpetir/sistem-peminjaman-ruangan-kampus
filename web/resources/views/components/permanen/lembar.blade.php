@@ -1,4 +1,4 @@
-@props(['usulan', 'admin' => false])
+@props(['usulan', 'admin' => false, 'terbuka' => false])
 @inject('persetujuan', 'App\Services\PersetujuanPermanenService')
 
 @php
@@ -20,7 +20,7 @@
     ]);
 @endphp
 
-<x-kampus.lembar :id="'permanen-'.$usulan->id" :judul="$jadwal->mataKuliah->nama" label="Perubahan jadwal tetap">
+<x-kampus.lembar :id="'permanen-'.$usulan->id" :judul="$jadwal->mataKuliah->nama" label="Perubahan jadwal tetap" :data-terbuka="$terbuka">
     <x-kampus.status :nama="$usulan->status" />
 
     <dl class="grid gap-3.25">

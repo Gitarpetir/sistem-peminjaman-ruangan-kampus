@@ -284,7 +284,7 @@ class PerubahanPermanenTest extends JadwalTestCase
         $this->actingAs($this->admin);
         app(PenugasanPjService::class)->gantiSemester($this->semester->id, $berikut->id);
         $this->assertSame(['dibatalkan', 'Tugas PJ kelas ini sudah berakhir.'], [$lagi->refresh()->status, $lagi->alasan_keputusan]);
-        $this->assertSame('dibatalkan', $this->pj->notifications()->sole()->data['status']);
+        $this->assertEqualsCanonicalizing(['dibatalkan', 'semester_berganti'], $this->pj->notifications()->get()->pluck('data.status')->all());
     }
 
     public function test_gagal_mencatat_membatalkan_persetujuan(): void
