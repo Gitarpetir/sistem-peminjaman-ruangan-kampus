@@ -27,7 +27,7 @@ class AuthenticationTest extends AuthDatabaseTestCase
     {
         return [
             'admin' => ['admin', 'admin', 'admin.dashboard'],
-            'mahasiswa' => ['mahasiswa', '00000001', 'mahasiswa.jadwal.index'],
+            'mahasiswa' => ['mahasiswa', '00000001', 'mahasiswa.dashboard'],
             'dosen' => ['dosen', '00000002', 'dosen.jadwal.index'],
         ];
     }
@@ -98,7 +98,7 @@ class AuthenticationTest extends AuthDatabaseTestCase
                     ->assertSee('action="'.route('logout').'"', false)
                     ->assertSee('name="_token"', false);
                 if ($role !== 'admin') {
-                    $response->assertViewHas('events')->assertDontSee('Data jadwal belum tersedia');
+                    $response->assertViewHas($role === 'dosen' ? 'events' : 'jadwalHariIni')->assertDontSee('Data jadwal belum tersedia');
                 }
             } else {
                 $response->assertForbidden();

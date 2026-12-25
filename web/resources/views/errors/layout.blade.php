@@ -33,8 +33,8 @@
             } elseif ($role === 'dosen' && \Illuminate\Support\Facades\Route::has('dosen.jadwal.index')) {
                 $homeUrl = route('dosen.jadwal.index');
                 $homeLabel = 'Kembali ke Jadwal Dosen';
-            } elseif ($role === 'mahasiswa' && \Illuminate\Support\Facades\Route::has('mahasiswa.jadwal.index')) {
-                $homeUrl = route('mahasiswa.jadwal.index');
+            } elseif ($role === 'mahasiswa' && \Illuminate\Support\Facades\Route::has('mahasiswa.dashboard')) {
+                $homeUrl = route('mahasiswa.dashboard');
                 $homeLabel = 'Kembali ke Dashboard';
             } elseif (\Illuminate\Support\Facades\Route::has('login')) {
                 $homeUrl = route('login');
