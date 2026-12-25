@@ -55,13 +55,13 @@ class KalenderService
     {
         $kelasSaya = ($filter['mata_kuliah_saya'] ?? false) ? $this->aksesPj->kelasDipegang() : [];
 
-        return $this->pertemuan($mulai, $sampai, $filter, $kelasSaya)
+        return $this->pertemuan($mulai, $sampai, $pengguna, $filter, $kelasSaya)
             ->concat($this->peminjaman($mulai, $sampai, $pengguna, $filter, $kelasSaya))
             ->sortBy(['tanggal', 'jam_mulai', 'ruangan'])
             ->values();
     }
 
-    private function pertemuan(CarbonInterface $mulai, CarbonInterface $sampai, array $filter, array $kelasSaya): Collection
+    private function pertemuan(CarbonInterface $mulai, CarbonInterface $sampai, User $pengguna, array $filter, array $kelasSaya): Collection
     {
         $jenis = $filter['jenis'] ?? null;
         if ($jenis === 'peminjaman') {
@@ -78,7 +78,7 @@ class KalenderService
             ->get()
             ->toBase()
             ->filter($this->tetapBerlaku(...))
-            ->map($this->kegiatanPertemuan(...));
+            ->map(fn (Pertemuan $pertemuan) => $this->kegiatanPertemuan($pertemuan, $pengguna));
     }
 
     private function peminjaman(CarbonInterface $mulai, CarbonInterface $sampai, User $pengguna, array $filter, array $kelasSaya): Collection
@@ -112,9 +112,11 @@ class KalenderService
             || $pertemuan->tanggal->copy()->setTimeFromTimeString($pertemuan->jam_mulai)->lte($dihapusPada);
     }
 
-    private function kegiatanPertemuan(Pertemuan $pertemuan): array
+    private function kegiatanPertemuan(Pertemuan $pertemuan, User $pengguna): array
     {
         $jadwal = $pertemuan->jadwal;
+        $pj = $jadwal->kelas->penugasanAktif?->mahasiswa;
+        $bolehLihatAlasan = $pengguna->role === User::ROLE_ADMIN || $pj?->id === $pengguna->id;
 
         return [
             ...$this->waktuDanTempat($pertemuan),
@@ -122,8 +124,8 @@ class KalenderService
             'jenis_kegiatan' => $jadwal->jenis_kegiatan,
             'mata_kuliah' => $jadwal->mataKuliah->nama,
             'kelas' => $jadwal->kelas->nama,
-            'pj' => $jadwal->kelas->penugasanAktif?->mahasiswa->name,
-            'keterangan_perubahan' => $pertemuan->dipindahkan ? $this->keteranganPerubahan($pertemuan) : null,
+            'pj' => $pj?->name,
+            'keterangan_perubahan' => $pertemuan->dipindahkan ? $this->keteranganPerubahan($pertemuan, $bolehLihatAlasan) : null,
         ];
     }
 
@@ -155,7 +157,7 @@ class KalenderService
         ];
     }
 
-    private function keteranganPerubahan(Pertemuan $pertemuan): string
+    private function keteranganPerubahan(Pertemuan $pertemuan, bool $denganAlasan): string
     {
         $perpindahan = $pertemuan->perpindahan->where('status', 'berlaku')->sortBy('id');
         $pertama = $perpindahan->first();
@@ -165,7 +167,8 @@ class KalenderService
 
         return "Dipindahkan dari {$this->tanggalLengkap($pertama->tanggal_asal)}"
             ." pukul {$this->jam($pertama->jam_mulai_asal)}–{$this->jam($pertama->jam_selesai_asal)} WITA"
-            ." di {$pertama->ruanganAsal->nama}. Alasan: {$perpindahan->last()->alasan}";
+            ." di {$pertama->ruanganAsal->nama}."
+            .($denganAlasan ? " Alasan: {$perpindahan->last()->alasan}" : '');
     }
 
     private function tanggalLengkap(CarbonInterface $tanggal): string
