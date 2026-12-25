@@ -96,6 +96,7 @@
                 @if ($bentrok->isNotEmpty())
                     <x-jadwal.daftar-bentrok :bentrok="$bentrok" />
                 @else
+                    <span class="pintu mx-auto block w-1/2 max-md:hidden" data-terbuka="false" aria-hidden="true"><x-kampus.pintu /></span>
                     <p class="text-redup">Pilih kelas, waktu, dan ruangan. Hasil pengecekan bentrok muncul di sini.</p>
                 @endif
             </aside>

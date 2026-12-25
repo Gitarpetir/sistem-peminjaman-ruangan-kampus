@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\LogAktivitas;
 use App\Models\Peminjaman;
 use App\Models\PengajuanJadwalPermanen;
-use App\Models\PengajuanPj;
 use App\Models\PenugasanPj;
 use App\Models\Ruangan;
 use App\Models\User;
@@ -15,23 +14,24 @@ class DashboardAdminService
 {
     private const JUMLAH_TAMPIL = 5;
 
+    private const HARI_KE_DEPAN = 7;
+
     public function __construct(
         private readonly DaftarPjService $daftarPj,
         private readonly PersetujuanPeminjamanService $persetujuan,
         private readonly PersetujuanPermanenService $permanen,
         private readonly KalenderService $kalender,
         private readonly KontakAdminService $kontak,
+        private readonly RingkasanService $ringkasan,
     ) {}
 
     public function ringkasan(User $admin): array
     {
         return [
-            'totalMenunggu' => $this->persetujuan->jumlahMenunggu()
-                + $this->permanen->jumlahMenunggu()
-                + PengajuanPj::query()->where('status', 'menunggu')->whereRelation('kelas.semester', 'aktif', 1)->count(),
+            'totalMenunggu' => array_sum($this->ringkasan->pengajuan()),
             'pesanBaru' => $this->kontak->jumlahBaru(),
             'antrean' => $this->antrean(),
-            'kegiatan' => $this->kegiatanHariIni($admin),
+            'kegiatan' => $this->kegiatanTerdekat($admin),
             'aktivitas' => LogAktivitas::query()->latest()->orderByDesc('id')->limit(self::JUMLAH_TAMPIL)->get(['jenis_tindakan', 'created_at']),
             'angka' => $this->angka(),
         ];
@@ -50,15 +50,22 @@ class DashboardAdminService
         return $peminjaman->concat($pj)->concat($permanen)->sortBy('diajukan')->take(self::JUMLAH_TAMPIL)->values();
     }
 
-    private function kegiatanHariIni(User $admin): Collection
+    private function kegiatanTerdekat(User $admin): Collection
     {
         $sekarang = now('Asia/Makassar');
         $jam = $sekarang->format('H.i');
 
-        return $this->kalender->kegiatan($sekarang, $sekarang, $admin)
-            ->filter(fn (array $kegiatan) => $kegiatan['jam_selesai'] > $jam)
+        $hariIni = $sekarang->toDateString();
+        $kegiatan = $this->kalender->kegiatan($sekarang, $sekarang->copy()->addDays(self::HARI_KE_DEPAN), $admin)
+            ->filter(fn (array $kegiatan) => $kegiatan['tanggal'] > $hariIni || $kegiatan['jam_selesai'] > $jam);
+
+        return $kegiatan
+            ->where('tanggal', $kegiatan->first()['tanggal'] ?? null)
             ->take(self::JUMLAH_TAMPIL)
-            ->map(fn (array $kegiatan) => [...$kegiatan, 'berlangsung' => $kegiatan['jam_mulai'] <= $jam])
+            ->map(fn (array $kegiatan) => [
+                ...$kegiatan,
+                'berlangsung' => $kegiatan['tanggal'] === $hariIni && $kegiatan['jam_mulai'] <= $jam,
+            ])
             ->values();
     }
 

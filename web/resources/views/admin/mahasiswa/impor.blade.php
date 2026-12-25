@@ -21,11 +21,13 @@
             <x-kampus.tombol class="justify-self-start max-md:w-full">Impor mahasiswa</x-kampus.tombol>
         </form>
 
-        <aside class="grid gap-3.25 rounded-34 bg-kabut p-8.5 max-md:-order-1 max-md:p-5.25">
-            <h2 class="text-sub">Pakai template ini</h2>
-            <p class="text-redup">Isi NIM, nama, email, dan angkatan. Satu baris untuk satu mahasiswa, paling banyak 1.000 baris.</p>
-            <p class="text-redup">Jika satu baris salah, tidak ada akun yang disimpan.</p>
-            <x-kampus.tombol jenis="polos" class="mt-2 bg-white" :href="route('admin.mahasiswa.template')">Unduh template</x-kampus.tombol>
-        </aside>
+        <x-kampus.panel class="max-md:static!" judul="Pakai template ini" pintu>
+            <x-kampus.langkah judul="Caranya" :daftar="[
+                'Unduh templatenya.',
+                'Isi NIM, nama, email, dan angkatan, paling banyak 1.000 baris.',
+                'Unggah berkasnya. Kalau satu baris salah, tidak ada akun yang disimpan.',
+            ]" />
+            <x-kampus.tombol jenis="kuning" class="justify-self-start" :href="route('admin.mahasiswa.template')">Unduh template</x-kampus.tombol>
+        </x-kampus.panel>
     </div>
 @endsection

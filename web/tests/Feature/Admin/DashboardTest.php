@@ -39,7 +39,7 @@ class DashboardTest extends AuthDatabaseTestCase
         $this->actingAs(User::factory()->admin()->create());
 
         $this->get(route('admin.dashboard'))->assertOk()->assertViewIs('admin.dashboard')
-            ->assertSee(['Semua pengajuan sudah diproses', 'Tidak ada kegiatan lagi hari ini.', 'Belum ada aktivitas.'])
+            ->assertSee(['Semua pengajuan sudah diproses', 'Belum ada kegiatan', 'Belum ada aktivitas.'])
             ->assertViewHas('angka', ['mahasiswa' => 0, 'dosen' => 0, 'kelas_ber_pj' => 0, 'ruangan' => 0]);
     }
 

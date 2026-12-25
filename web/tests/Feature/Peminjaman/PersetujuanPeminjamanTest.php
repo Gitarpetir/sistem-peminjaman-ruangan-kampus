@@ -281,13 +281,13 @@ class PersetujuanPeminjamanTest extends JadwalTestCase
         $peminjaman = $this->pinjam('disetujui', '2026-08-24', '13:00:00', '15:00:00');
         $terbuka = "id=\"pinjam-{$peminjaman->id}\"";
 
-        $this->get(self::HALAMAN."?status=ditolak&buka={$peminjaman->id}")->assertOk()->assertSee($terbuka, false)->assertSee('data-terbuka', false);
-        $this->get(self::HALAMAN)->assertDontSee('data-terbuka', false);
-        $this->get(self::HALAMAN.'?buka=9999')->assertOk()->assertDontSee('data-terbuka', false);
+        $this->get(self::HALAMAN."?status=ditolak&buka={$peminjaman->id}")->assertOk()->assertSee($terbuka, false)->assertSee('data-terbuka="data-terbuka"', false);
+        $this->get(self::HALAMAN)->assertDontSee('data-terbuka="data-terbuka"', false);
+        $this->get(self::HALAMAN.'?buka=9999')->assertOk()->assertDontSee('data-terbuka="data-terbuka"', false);
 
-        $this->actingAs($peminjaman->pemohon)->get("/mahasiswa/peminjaman?tab=riwayat&buka={$peminjaman->id}")->assertSee($terbuka, false)->assertSee('data-terbuka', false);
+        $this->actingAs($peminjaman->pemohon)->get("/mahasiswa/peminjaman?tab=riwayat&buka={$peminjaman->id}")->assertSee($terbuka, false)->assertSee('data-terbuka="data-terbuka"', false);
         $this->masukSebagai(User::ROLE_MAHASISWA);
-        $this->get("/mahasiswa/peminjaman?buka={$peminjaman->id}")->assertOk()->assertDontSee('Rapat himpunan')->assertDontSee('data-terbuka', false);
+        $this->get("/mahasiswa/peminjaman?buka={$peminjaman->id}")->assertOk()->assertDontSee('Rapat himpunan')->assertDontSee('data-terbuka="data-terbuka"', false);
     }
 
     public function test_beranda_dan_menu_menghitung_peminjaman_yang_menunggu(): void

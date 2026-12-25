@@ -34,24 +34,29 @@
     @if ($hasil)
         <x-saringan :alamat="route('admin.pj.'.$tab)" :filter="$filter" :petunjuk="$tab === 'riwayat' ? 'Cari nama atau NIM' : 'Cari nama, NIM, atau mata kuliah'" :pemilih="$pemilih" />
 
-        <div data-segar="hasil">
-            <p class="sr-only" role="status">{{ $hasil->total() }} hasil</p>
-            @forelse ($hasil as $item)
-                @if ($tab === 'riwayat')
-                    @include('admin.pj.catatan')
-                @else
-                    <x-kampus.baris :judul="$item->nama" :keterangan="$item->mata_kuliah.', '.$item->kelas" :data-buka="($tab === 'aktif' ? 'tugas-' : 'pengajuan-').$item->id" aria-haspopup="dialog">
-                        <x-slot:kotak>
-                            <x-kampus.kotak-inisial :nama="$item->nama" />
-                        </x-slot:kotak>
-                        <x-kampus.status class="max-md:col-start-2" :nama="$item->status ?? 'aktif'" />
-                    </x-kampus.baris>
-                    <x-pj.lembar :item="$item" :aktif="$tab === 'aktif'" :terkunci="(bool) $peringatan" />
-                @endif
-            @empty
-                <x-kampus.kosong judul="Tidak ada yang cocok">{{ $filter ? 'Coba kata lain atau kurangi saringannya.' : 'Data baru akan muncul di sini.' }}</x-kampus.kosong>
-            @endforelse
-            <x-kampus.halaman :daftar="$hasil" />
-        </div>
+        <x-kampus.belah rapat>
+            <div data-segar="hasil">
+                <p class="sr-only" role="status">{{ $hasil->total() }} hasil</p>
+                @forelse ($hasil as $item)
+                    @if ($tab === 'riwayat')
+                        @include('admin.pj.catatan')
+                    @else
+                        <x-kampus.baris :judul="$item->nama" :keterangan="$item->mata_kuliah.', '.$item->kelas" :data-buka="($tab === 'aktif' ? 'tugas-' : 'pengajuan-').$item->id" aria-haspopup="dialog">
+                            <x-slot:kotak>
+                                <x-kampus.kotak-inisial :nama="$item->nama" />
+                            </x-slot:kotak>
+                            <x-kampus.status class="max-md:col-start-2" :nama="$item->status ?? 'aktif'" />
+                        </x-kampus.baris>
+                        <x-pj.lembar :item="$item" :aktif="$tab === 'aktif'" :terkunci="(bool) $peringatan" />
+                    @endif
+                @empty
+                    <x-kampus.kosong judul="Tidak ada yang cocok">{{ $filter ? 'Coba kata lain atau kurangi saringannya.' : 'Data baru akan muncul di sini.' }}</x-kampus.kosong>
+                @endforelse
+                <x-kampus.halaman :daftar="$hasil" />
+            </div>
+            <x-slot:samping>
+                <x-ringkasan.pengajuan />
+            </x-slot:samping>
+        </x-kampus.belah>
     @endif
 @endsection

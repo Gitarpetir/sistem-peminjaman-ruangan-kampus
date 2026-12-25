@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Kelas;
+use App\Models\PengajuanPj;
 use App\Models\Semester;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -18,6 +19,11 @@ class DaftarPjService
         return $this->daftarPengajuan([])
             ->where('p.status', 'menunggu')->where('s.aktif', 1)
             ->orderBy('p.created_at')->orderBy('p.id')->limit($jumlah)->get();
+    }
+
+    public function jumlahMenunggu(): int
+    {
+        return PengajuanPj::query()->where('status', 'menunggu')->whereRelation('kelas.semester', 'aktif', 1)->count();
     }
 
     public function pengajuan(array $filter): LengthAwarePaginator
