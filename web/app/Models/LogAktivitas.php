@@ -85,6 +85,8 @@ class LogAktivitas extends Model
             'akun.mahasiswa.dinonaktifkan' => 'Akun mahasiswa dinonaktifkan',
             'akun.mahasiswa.tautan_dibuat' => 'Tautan ganti kata sandi dibuat',
             'akun.kata_sandi_diganti' => 'Kata sandi diganti pemiliknya',
+            'akun.admin.dibuat' => 'Akun admin ditambahkan',
+            'akun.admin.kata_sandi_diubah' => 'Kata sandi admin diganti',
             'akun.dosen.dibuat' => 'Akun dosen ditambahkan',
             'akun.dosen.diubah' => 'Data dosen diubah',
             'akun.dosen.kata_sandi_diubah' => 'Kata sandi dosen diganti',

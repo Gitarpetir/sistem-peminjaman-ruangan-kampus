@@ -20,7 +20,7 @@ Semua pengguna harus login untuk melihat jadwal dan menggunakan fitur aplikasi. 
 
 - **Mahasiswa** menggunakan NIM sebagai username. Admin mengelola data per angkatan yang memuat NIM unik, nama, email, dan profil mahasiswa. Admin dapat menambahkan akun satu per satu atau mengimpor data mahasiswa melalui Excel.
 - **Dosen** menggunakan NIP sebagai username. Admin membuat akun dengan NIP unik dan memberikan kata sandi langsung kepada masing-masing dosen. Dosen bisa langsung login tanpa perlu mengatur ulang kata sandi.
-- **Admin Prodi** masuk dengan akun admin yang sudah disiapkan.
+- **Admin Prodi** masuk dengan akun admin yang sudah disiapkan. Pengelola server membuat akun pertama atau mengganti kata sandi admin yang lupa lewat perintah `php artisan admin:akun`.
 
 #### Bagaimana admin mengimpor akun mahasiswa?
 

@@ -9,7 +9,7 @@ Dokumen ini menunjukkan apa saja yang sudah diuji, hasilnya, dan yang masih perl
 | Hal | Keterangan |
 | --- | --- |
 | Tanggal pengujian | 25 Desember 2026 |
-| Tes otomatis | 554 tes, semuanya lulus |
+| Tes otomatis | 562 tes, semuanya lulus |
 | Skenario PRD | 20 dari 20 sesuai harapan |
 | Cara menguji | Tes otomatis Laravel dengan database SQLite dalam memori dan data fiktif |
 | Uji bersamaan | MariaDB 10.4 pada database terpisah |
@@ -23,7 +23,7 @@ Nomor skenario mengacu pada bagian 4. Nama tes adalah nama berkas di `web/tests/
 
 | FR | Kebutuhan | Halaman | Berkas tes | Skenario |
 | --- | --- | --- | --- | --- |
-| FR-01 | Login, hak akses, akun, dan PJ | `/login`, `/profil`, `/admin/mahasiswa`, `/admin/dosen`, `/admin/semester`, `/admin/kelas`, `/admin/pj/pengajuan`, `/mahasiswa/pengajuan-pj`, `/mahasiswa/mata-kuliah`, `/mahasiswa/kontak-admin` | AuthenticationTest, PasswordSetupTest, AkunMahasiswaTest, ExcelMahasiswaTest, AkunDosenTest, SemesterAdminTest, KelasAdminTest, PenugasanPjTest, PjAdminTest, HalamanPjMahasiswaTest, KontakAdminTest, ProfilTest | S08, S12, S15, S20 |
+| FR-01 | Login, hak akses, akun, dan PJ | `/login`, `/profil`, `/admin/mahasiswa`, `/admin/dosen`, `/admin/semester`, `/admin/kelas`, `/admin/pj/pengajuan`, `/mahasiswa/pengajuan-pj`, `/mahasiswa/mata-kuliah`, `/mahasiswa/kontak-admin` | AuthenticationTest, PasswordSetupTest, AkunMahasiswaTest, ExcelMahasiswaTest, AkunDosenTest, AkunAdminTest, SemesterAdminTest, KelasAdminTest, PenugasanPjTest, PjAdminTest, HalamanPjMahasiswaTest, KontakAdminTest, ProfilTest | S08, S12, S15, S20 |
 | FR-02 | Informasi ruangan | `/mahasiswa/ruangan`, `/admin/ruangan` | DaftarRuanganTest, DataMasterSeederTest | S09 |
 | FR-03 | Jadwal penggunaan ruangan | `/mahasiswa/jadwal`, `/dosen/jadwal`, `/admin/jadwal/kalender` | KalenderTest, PesanDariPapanTest | S07, S20 |
 | FR-04 | Ketersediaan ruangan | `/mahasiswa/ketersediaan`, `/admin/ketersediaan` | KetersediaanTest | S09, S14 |
@@ -124,8 +124,8 @@ Waktu muat diukur dengan data uji yang sedikit dan tanpa jaringan internet. Angk
 | No. | Temuan | Perilaku sekarang | Yang perlu diputuskan |
 | --- | --- | --- | --- |
 | K1 | Mahasiswa yang lupa kata sandi | Admin menerbitkan tautan baru. Kata sandi lama berlaku sampai yang baru disimpan | Sudah diputuskan dan tertulis di FR-01 |
-| K2 | Admin pertama di server online | Akun admin hanya bisa dibuat lewat seeder lokal | Cara membuat akun admin pertama di server |
-| K3 | Identitas login admin | Akun uji memakai username bebas | Username resmi Admin Prodi |
+| K2 | Admin pertama di server online | Pengelola server membuatnya dengan perintah `php artisan admin:akun` | Sudah diputuskan dan tertulis di FR-01 |
+| K3 | Identitas login admin | Nama pengguna bebas, maksimal 30 karakter tanpa spasi | Nama pengguna resmi Admin Prodi |
 | K4 | Pengajuan PJ yang masih menunggu saat semester berganti | Otomatis dibatalkan dengan alasan "Semester berganti." | Setujui perilaku ini atau ubah |
 | K5 | Jam selesai kuliah | Selalu dihitung 50 menit per SKS | Bolehkah admin mengubahnya dalam kondisi khusus? |
 

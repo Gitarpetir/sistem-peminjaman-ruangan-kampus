@@ -94,7 +94,7 @@ File rute yang masih kosong belum menghasilkan URL. Awalan URL mengatur alamat h
 
 ## Persyaratan instalasi
 
-Siapkan Git, PHP 8.3 atau lebih baru yang sesuai dengan dependensi proyek, Composer, Node.js beserta npm, dan MariaDB. Tim menggunakan XAMPP di Windows. Pastikan ekstensi PHP `pdo_mysql`, `intl`, `gd`, dan `zip` aktif. PhpSpreadsheet memerlukan GD dan ZIP untuk fitur Excel.
+Siapkan Git, PHP 8.4.1 atau lebih baru, Composer, Node.js beserta npm, dan MariaDB. Tim menggunakan XAMPP di Windows. Pastikan ekstensi PHP `pdo_mysql`, `intl`, `gd`, dan `zip` aktif. PhpSpreadsheet memerlukan GD dan ZIP untuk fitur Excel.
 
 Versi yang dipakai saat inisialisasi adalah PHP 8.5.7, Laravel 13.48.0, Composer 2.10.1, Node.js 24.13.0, npm 11.6.2, dan MariaDB 10.4.32.
 
@@ -112,14 +112,14 @@ npm -v
 
 Perintah `php -m` menampilkan ekstensi yang aktif di terminal. Hasil penyaringan di atas seharusnya memuat keempat nama ekstensi.
 
-### Catatan PHP ≥ 8.3 untuk Laravel 13 (pengguna XAMPP)
+### Catatan versi PHP (pengguna XAMPP)
 
-Laravel 13 mewajibkan **PHP ≥ 8.3**. PHP 8.2 bawaan XAMPP belum mencukupi untuk menjalankan proyek ini, sedangkan MariaDB dan Apache dari XAMPP tetap dapat digunakan.
+Laravel 13 mewajibkan PHP ≥ 8.3, tetapi versi pustaka di `composer.lock` memerlukan **PHP ≥ 8.4.1**. PHP 8.2 bawaan XAMPP belum mencukupi untuk menjalankan proyek ini, sedangkan MariaDB dan Apache dari XAMPP tetap dapat digunakan.
 
 Jika menggunakan XAMPP dengan PHP 8.2:
-1. Pasang PHP 8.3 atau lebih baru (misalnya PHP 8.5) secara terpisah, lalu pastikan ekstensi `pdo_mysql`, `intl`, `gd`, dan `zip` aktif pada `php.ini` milik instalasi PHP tersebut.
-2. Tambahkan folder PHP 8.3+ ke variabel lingkungan `PATH` Windows dan tempatkan posisinya **di atas** `C:\xampp\php`.
-3. Buka terminal PowerShell baru, lalu verifikasi dengan `php -v` dan `where.exe php` untuk memastikan versi yang aktif sudah PHP ≥ 8.3.
+1. Pasang PHP 8.4.1 atau lebih baru (misalnya PHP 8.5) secara terpisah, lalu pastikan ekstensi `pdo_mysql`, `intl`, `gd`, dan `zip` aktif pada `php.ini` milik instalasi PHP tersebut.
+2. Tambahkan folder PHP tersebut ke variabel lingkungan `PATH` Windows dan tempatkan posisinya **di atas** `C:\xampp\php`.
+3. Buka terminal PowerShell baru, lalu verifikasi dengan `php -v` dan `where.exe php` untuk memastikan versi yang aktif sudah PHP ≥ 8.4.1.
 
 ### Mengaktifkan GD dan ZIP di XAMPP
 
@@ -211,6 +211,16 @@ php artisan db:seed
 ```
 
 Perintah ini aman diulang. Ruangan dan semester aktif yang sudah diubah admin tidak ditimpa. Akun untuk mencoba login dibuat terpisah melalui [seeder akun lokal](docs/Rancangan-Seeder-Autentikasi-Lokal.md).
+
+### 6. Buat akun Admin Prodi
+
+Perintah ini bisa dipakai di laptop maupun di server. Isi nama pengguna, nama lengkap, email, dan kata sandi di terminal. Kata sandi tidak ditampilkan saat diketik.
+
+```powershell
+php artisan admin:akun
+```
+
+Jika lupa kata sandi admin, jalankan perintah yang sama dan masukkan nama pengguna yang sudah ada. Sistem akan menawarkan untuk mengganti kata sandinya. Hanya orang yang memiliki akses ke terminal server yang bisa menjalankannya.
 
 ## Menjalankan aplikasi
 
