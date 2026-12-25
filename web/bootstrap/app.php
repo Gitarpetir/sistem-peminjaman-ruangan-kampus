@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\SelesaikanPeminjamanBerakhir;
 use App\Http\Middleware\StartPrivateSession;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,7 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(replace: [StartSession::class => StartPrivateSession::class]);
+        $middleware->web(
+            append: [SelesaikanPeminjamanBerakhir::class],
+            replace: [StartSession::class => StartPrivateSession::class],
+        );
         $middleware->alias([
             'active' => EnsureAccountIsActive::class,
             'role' => EnsureUserHasRole::class,

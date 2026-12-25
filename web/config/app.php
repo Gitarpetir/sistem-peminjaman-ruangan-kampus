@@ -67,6 +67,8 @@ return [
 
     'timezone' => 'Asia/Makassar',
 
+    'selesaikan_saat_dikunjungi' => (bool) env('SELESAIKAN_SAAT_DIKUNJUNGI', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
