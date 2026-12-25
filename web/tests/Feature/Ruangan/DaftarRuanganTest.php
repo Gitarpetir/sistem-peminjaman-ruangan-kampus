@@ -95,6 +95,28 @@ class DaftarRuanganTest extends RuanganTestCase
             ->assertViewHas('ruangans', fn ($r) => $r->pluck('nama')->all() === ['A13', 'A14', 'A15', 'A16']);
     }
 
+    public function test_pilihan_saringan_mengikuti_data_dan_saringan_aktif(): void
+    {
+        $tv = Fasilitas::firstWhere('nama', 'TV');
+        $this->masukSebagai(User::ROLE_MAHASISWA);
+
+        $this->get(self::URL.'?'.http_build_query(['q' => '0', 'kapasitas_min' => 45, 'fasilitas' => [$tv->id], 'komputer' => 1]))
+            ->assertOk()
+            ->assertSee(['Minimal 45 orang', 'Minimal 50 orang', 'Minimal 75 orang', '2 fasilitas', 'Saring (3)'])
+            ->assertSee('value="0"', false)
+            ->assertSee('Tidak ada ruangan yang cocok');
+        $this->get(self::URL)->assertDontSee('Minimal 45 orang')->assertDontSee('Saring (');
+    }
+
+    public function test_tautan_kembali_mempertahankan_pencarian(): void
+    {
+        $detail = self::URL.'/'.Ruangan::firstWhere('nama', 'A14')->id;
+        $this->masukSebagai(User::ROLE_MAHASISWA);
+
+        $this->from(self::URL.'?q=A14')->get($detail)->assertViewHas('kembali', url(self::URL.'?q=A14'));
+        $this->from('/mahasiswa')->get($detail)->assertViewHas('kembali', route('mahasiswa.ruangan.index'));
+    }
+
     public function test_filter_tidak_valid_kembali_ke_daftar(): void
     {
         $this->masukSebagai(User::ROLE_MAHASISWA);
@@ -113,7 +135,7 @@ class DaftarRuanganTest extends RuanganTestCase
         $this->get(self::URL."/$a14->id")->assertOk()
             ->assertSeeInOrder(['A14', '75 orang'])
             ->assertSee(['TV', 'AC', 'Kursi Lipat', 'Meja Dosen', 'Papan Tulis', 'Ruangan sedang nonaktif'])
-            ->assertDontSee('+ Ajukan Peminjaman');
+            ->assertDontSee('Cek ketersediaan');
         $this->get(self::URL.'/'.Ruangan::firstWhere('nama', 'Laboratorium Big Data')->id)
             ->assertOk()->assertSee('50 unit')->assertDontSee('Kursi Lipat');
         $this->get(self::URL.'/999')->assertNotFound();

@@ -25,7 +25,7 @@ class KetersediaanController extends Controller
 
         return view('mahasiswa.ketersediaan.index', [
             'ruangans' => $ruangans,
-            'daftarFasilitas' => $this->ruangan->daftarFasilitas(),
+            'daftarKapasitas' => $this->ruangan->daftarKapasitas(),
             'availableRooms' => $tersedia,
             'focusedRoom' => $ruangan,
             'timelineSlots' => $ruangan ? $this->ketersediaan->linimasa($ruangan, $tanggal, $request->user()) : collect(),

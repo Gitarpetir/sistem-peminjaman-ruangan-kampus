@@ -1,0 +1,11 @@
+@props(['ruangan'])
+
+<a {{ $attributes->class('flex flex-col overflow-hidden rounded-21 bg-kabut transition-transform duration-300 ease-lentur hover:-translate-y-1.5') }}>
+    <x-kampus.gambar-ruang class="aspect-[1.618]" :lab="$ruangan->jenis === 'laboratorium'" :padam="! $ruangan->is_aktif" />
+    <span class="grid flex-1 content-start gap-1.25 p-5.25 max-md:p-3.25 max-md:pb-5.25">
+        <h2 class="text-sub max-md:text-[16px]">{{ $ruangan->nama }}</h2>
+        <span>{{ $ruangan->nama_jenis }}, {{ $ruangan->kapasitas }} orang</span>
+        <span class="text-redup">{{ $ruangan->ringkasan_fasilitas ?: 'Fasilitas belum dicatat' }}</span>
+        <x-kampus.status class="mt-2" :nama="$ruangan->is_aktif ? 'Aktif' : 'Nonaktif'" />
+    </span>
+</a>

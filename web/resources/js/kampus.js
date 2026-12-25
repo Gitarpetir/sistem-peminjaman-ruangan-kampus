@@ -1,6 +1,8 @@
 import { pasangAktivasi } from './kampus/aktivasi';
 import { pasangGulir } from './kampus/gulir';
 import { pasangJadwal } from './kampus/jadwal';
+import { pasangCari } from './kampus/cari';
+import { pasangIsianWaktu } from './kampus/isian-waktu';
 import { tampilkanKabarAwal } from './kampus/kabar';
 import { pasangLembar } from './kampus/lembar';
 import { pasangLorong } from './kampus/lorong';
@@ -16,4 +18,6 @@ pasangLorong();
 pasangGulir();
 pasangPemilih();
 pasangJadwal();
+pasangCari();
+pasangIsianWaktu();
 tampilkanKabarAwal();

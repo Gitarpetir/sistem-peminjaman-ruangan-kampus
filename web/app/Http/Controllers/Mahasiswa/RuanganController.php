@@ -16,11 +16,18 @@ class RuanganController extends Controller
         return view('mahasiswa.ruangan.index', [
             'ruangans' => $this->ruangan->daftar($request->validated()),
             'daftarFasilitas' => $this->ruangan->daftarFasilitas(),
+            'daftarKapasitas' => $this->ruangan->daftarKapasitas(),
         ]);
     }
 
     public function show(int $ruangan): View
     {
-        return view('mahasiswa.ruangan.show', ['ruangan' => $this->ruangan->detail($ruangan)]);
+        $daftar = route('mahasiswa.ruangan.index');
+        $sebelumnya = url()->previous();
+
+        return view('mahasiswa.ruangan.show', [
+            'ruangan' => $this->ruangan->detail($ruangan),
+            'kembali' => strtok($sebelumnya, '?') === $daftar ? $sebelumnya : $daftar,
+        ]);
     }
 }

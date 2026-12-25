@@ -11,7 +11,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initPasswordConfirmationHint();
     initDismissibleAlerts();
     initModals();
-    initAvailabilityFormValidation();
     initBookingFormValidation();
     initCancelBookingModal();
     initResignPjModal();
@@ -273,74 +272,6 @@ function initModals() {
             closeModal(modal);
         });
     });
-}
-
-function initAvailabilityFormValidation() {
-    const form = document.querySelector('[data-availability-form]');
-    if (!form) return;
-
-    const dateInput = form.querySelector('[data-availability-date]');
-    const startInput = form.querySelector('[data-availability-start]');
-    const endInput = form.querySelector('[data-availability-end]');
-    const warningBox = form.querySelector('[data-availability-warning]');
-    const saturdayNote = form.querySelector('[data-availability-saturday-note]');
-    const submitBtn = form.querySelector('[data-availability-submit]');
-
-    const validate = () => {
-        let errorMessage = '';
-        let isSaturday = false;
-
-        if (dateInput?.value) {
-            const [year, month, day] = dateInput.value.split('-').map(Number);
-            const selectedDate = new Date(year, month - 1, day);
-            const dayOfWeek = selectedDate.getDay();
-
-            if (dayOfWeek === 0) {
-                errorMessage = 'Hari Minggu tutup dan tidak dapat dipilih untuk peminjaman (FR-02 & FR-04).';
-            } else if (dayOfWeek === 6) {
-                isSaturday = true;
-            }
-        }
-
-        const startVal = startInput?.value || '';
-        const endVal = endInput?.value || '';
-
-        if (!errorMessage && startVal && endVal) {
-            if (startVal < '06:00' || endVal > '18:00') {
-                errorMessage = 'Jam penggunaan harus berada dalam jam operasional 06.00–18.00 WITA.';
-            } else if (endVal <= startVal) {
-                errorMessage = 'Jam selesai harus lebih akhir dari jam mulai.';
-            }
-        }
-
-        if (saturdayNote) {
-            saturdayNote.classList.toggle('hidden', !isSaturday);
-        }
-
-        if (warningBox) {
-            warningBox.textContent = errorMessage;
-            warningBox.classList.toggle('hidden', !errorMessage);
-        }
-
-        if (submitBtn) {
-            submitBtn.disabled = Boolean(errorMessage);
-        }
-
-        return !errorMessage;
-    };
-
-    [dateInput, startInput, endInput].forEach((el) => {
-        el?.addEventListener('change', validate);
-        el?.addEventListener('input', validate);
-    });
-
-    form.addEventListener('submit', (event) => {
-        if (!validate()) {
-            event.preventDefault();
-        }
-    });
-
-    validate();
 }
 
 function initBookingFormValidation() {

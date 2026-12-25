@@ -48,7 +48,7 @@ class KetersediaanService
                 'nama_singkat' => $ruangan->nama_singkat,
                 'jenis' => $ruangan->jenis,
                 'kapasitas' => $ruangan->kapasitas,
-                'fasilitas' => $this->ringkasanFasilitas($ruangan),
+                'fasilitas' => $ruangan->ringkasan_fasilitas,
                 'url' => route('mahasiswa.ruangan.show', $ruangan->id),
                 'tutup' => $this->aturan->pelanggaran(
                     $ruangan,
@@ -153,14 +153,6 @@ class KetersediaanService
                 'mulai' => $this->jam($peminjaman->jam_mulai),
                 'selesai' => $this->jam($peminjaman->jam_selesai),
             ]);
-    }
-
-    private function ringkasanFasilitas(Ruangan $ruangan): string
-    {
-        return $ruangan->fasilitas
-            ->pluck('nama')
-            ->when($ruangan->jumlah_komputer > 0, fn (Collection $nama) => $nama->prepend("{$ruangan->jumlah_komputer} komputer"))
-            ->implode(', ');
     }
 
     private function menit(string $jam): int
