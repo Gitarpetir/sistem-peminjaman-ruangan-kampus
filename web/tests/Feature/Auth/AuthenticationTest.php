@@ -94,7 +94,7 @@ class AuthenticationTest extends AuthDatabaseTestCase
                 $response->assertOk()->assertViewIs($target)
                     ->assertSee(Auth::user()->name)->assertSee($username)
                     ->assertSee($role === 'admin' ? 'Admin Prodi' : ucfirst($role))
-                    ->assertSee('data-sidebar', false)
+                    ->assertSee('aria-label="Menu utama"', false)
                     ->assertSee('action="'.route('logout').'"', false)
                     ->assertSee('name="_token"', false);
                 if ($role !== 'admin') {
@@ -104,6 +104,17 @@ class AuthenticationTest extends AuthDatabaseTestCase
                 $response->assertForbidden();
             }
         }
+    }
+
+    public function test_greeting_is_shown_once_after_login(): void
+    {
+        $account = $this->provideAccount();
+        $greeting = 'Selamat datang, '.Str::before($account->name, ' ');
+        $this->post('/login', ['username' => 'admin', 'password' => $this->password]);
+
+        $this->withCookie(config('session.cookie'), session()->getId());
+        $this->get(route('admin.dashboard'))->assertOk()->assertSee($greeting);
+        $this->get(route('admin.dashboard'))->assertOk()->assertDontSee($greeting);
     }
 
     public function test_deactivated_account_loses_its_existing_session(): void

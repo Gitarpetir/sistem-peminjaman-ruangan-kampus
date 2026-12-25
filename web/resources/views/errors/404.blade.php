@@ -2,11 +2,8 @@
 
 @section('code', '404')
 @section('badge', 'Halaman Tidak Ditemukan')
-@section('tone', 'sky')
-@section('heading', 'Halaman yang Anda cari tidak ditemukan')
+@section('heading', 'Halaman tidak ditemukan')
 
 @section('message')
-    <p>
-        Alamat tautan mungkin salah ketik, halaman telah dipindahkan, atau data ruangan dan jadwal yang diminta sudah tidak tersedia.
-    </p>
+    <p>Alamatnya mungkin salah ketik, atau datanya sudah tidak ada.</p>
 @endsection

@@ -1,7 +1,8 @@
 @import 'tailwindcss' source(none);
 
 @source '../views/auth';
-@source '../views/layouts/guest.blade.php';
+@source '../views/layouts';
+@source '../views/errors';
 @source '../views/components/kampus';
 
 @import './kampus/token.css' layer(base);
@@ -12,3 +13,8 @@
 @import './kampus/pintu.css' layer(components);
 @import './kampus/masuk.css' layer(components);
 @import './kampus/cahaya.css' layer(components);
+@import './kampus/kerangka.css' layer(components);
+@import './kampus/umum.css' layer(components);
+@import './kampus/lembar.css' layer(components);
+@import './kampus/sambutan.css' layer(components);
+@import './kampus/perpindahan.css';

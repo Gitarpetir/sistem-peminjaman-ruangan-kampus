@@ -139,6 +139,24 @@
     opacity: 1;
 }
 
+.gerbang.tertutup .daun {
+    transform: none;
+}
+
+.gerbang.tertutup .teduh,
+.gerbang.tertutup .sinar {
+    opacity: 0;
+}
+
+.aksi-tumpuk {
+    display: grid;
+    gap: 8px;
+}
+
+.keterangan-galat {
+    margin-top: 13px;
+}
+
 @media (max-width: 1280px) {
     .masuk .sisi {
         padding-inline: 55px;

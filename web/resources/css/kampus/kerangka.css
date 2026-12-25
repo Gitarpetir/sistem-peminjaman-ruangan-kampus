@@ -1,0 +1,419 @@
+.lembaran {
+    flex: 1;
+}
+
+.kembali svg {
+    flex: none;
+    width: 21px;
+    height: 21px;
+}
+
+.hanya-hp,
+.harian,
+.menu-lainnya {
+    display: none !important;
+}
+
+.atas {
+    position: relative;
+    padding-bottom: 89px;
+    overflow: hidden;
+    background: radial-gradient(60% 90% at 88% 0, #5b3bf5 0, #5b3bf500 100%), radial-gradient(50% 80% at 4% 30%, #3f22d8 0, #3f22d800 100%), linear-gradient(#24118f, var(--malam));
+    color: #fff;
+}
+
+.atas::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--motif-terang);
+    opacity: .2;
+    -webkit-mask-image: linear-gradient(105deg, #0000 38%, #000 100%);
+    mask-image: linear-gradient(105deg, #0000 38%, #000 100%);
+}
+
+.kepala-situs {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 21px;
+    padding-block: 21px;
+}
+
+.merek {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    font-family: var(--judul);
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.15;
+    white-space: nowrap;
+}
+
+.merek img {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+}
+
+.menu {
+    display: flex;
+    gap: 2px;
+    padding: 5px;
+    border-radius: 999px;
+    background: #ffffff17;
+}
+
+.menu :is(a, button) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 21px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: #d8d1ff;
+    font-weight: 500;
+    transition: color .2s;
+}
+
+@media (hover: hover) {
+    .menu :is(a, button):hover {
+        color: #fff;
+    }
+}
+
+.menu :is(a, button) > * {
+    position: relative;
+}
+
+.menu :is(a, button)[aria-current=page] {
+    color: var(--tinta);
+    font-weight: 600;
+}
+
+.menu :is(a, button)[aria-current=page]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: #fff;
+    view-transition-name: penanda;
+}
+
+.menu svg {
+    display: none;
+    width: 22px;
+    height: 22px;
+}
+
+.menu i {
+    min-width: 22px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--kuning);
+    color: var(--tinta);
+    font: 600 14px/22px inherit;
+    font-style: normal;
+    text-align: center;
+}
+
+.kanan-kepala {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.lonceng {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #ffffff17;
+    transition: background .2s;
+}
+
+@media (hover: hover) {
+    .lonceng:hover {
+        background: #ffffff33;
+    }
+}
+
+.lonceng svg {
+    width: 24px;
+    height: 24px;
+}
+
+.akun {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 5px 5px 5px 13px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    text-align: right;
+    transition: background .2s;
+}
+
+@media (hover: hover) {
+    .akun:hover {
+        background: #ffffff17;
+    }
+}
+
+.akun span:first-child {
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.inisial {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--kuning);
+    color: var(--tinta);
+    font-weight: 600;
+    font-size: 16px;
+}
+
+.lonceng.baru::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 15px;
+    height: 15px;
+    border: 2px solid #3f22d8;
+    border-radius: 50%;
+    background: #ff6a55;
+}
+
+.judul-halaman {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 21px;
+    padding: var(--atas) 0 13px;
+}
+
+.judul-halaman p {
+    margin-top: 13px;
+    color: #cfc7fb;
+}
+
+.kembali svg {
+    margin-left: -5px;
+}
+
+.kembali {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 8px 0 -21px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #cfc7fb;
+}
+
+@media (hover: hover) {
+    .kembali:hover {
+        color: #fff;
+    }
+}
+
+.lembaran {
+    position: relative;
+    margin-top: -34px;
+    padding: var(--isi) 0 var(--lapang);
+    border-radius: 34px 34px 0 0;
+    background: radial-gradient(720px 420px at 100% 0, #ebe5ff 0, #ebe5ff00 100%), #fff;
+}
+
+.kaki {
+    position: relative;
+    padding: 34px 0;
+    background: linear-gradient(#fff, #f0ecff 45%, #e6dfff);
+}
+
+.kaki::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--motif-biru) center bottom;
+    opacity: .1;
+    -webkit-mask-image: linear-gradient(#0000 10%, #000);
+    mask-image: linear-gradient(#0000 10%, #000);
+}
+
+.kaki .wadah {
+    position: relative;
+}
+
+.aksi-judul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+@media (max-width: 1280px) {
+    .akun span:first-child {
+        display: none;
+    }
+
+    .menu :is(a, button) {
+        padding: 0 13px;
+    }
+}
+
+@media (max-width: 1100px) {
+    .ekor {
+        display: none;
+    }
+
+    .kepala-situs {
+        grid-template-columns: auto 1fr auto;
+    }
+
+    .menu {
+        justify-self: center;
+    }
+
+    .menu :is(a, button) {
+        padding: 0 13px;
+    }
+
+    .merek span {
+        display: none;
+    }
+}
+
+@media (max-width: 1000px) {
+    .menu-sisa {
+        display: none !important;
+    }
+
+    .menu-lainnya {
+        display: flex !important;
+    }
+}
+
+@media (max-width: 760px) {
+    .hanya-hp {
+        display: revert !important;
+    }
+
+    .hanya-lebar {
+        display: none !important;
+    }
+
+    .kepala-situs {
+        grid-template-columns: 1fr auto;
+        padding-block: 13px;
+    }
+
+    .merek span {
+        display: block;
+    }
+
+    .menu {
+        position: fixed;
+        z-index: 6;
+        left: 12px;
+        right: 12px;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(max-content, 1fr);
+        padding: 5px;
+        border-radius: 999px;
+        background: var(--tinta);
+        box-shadow: 0 10px 34px #0f064059;
+    }
+
+    .menu :is(a, button) {
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        min-height: 55px;
+        padding: 0 8px;
+        font-size: 13px;
+        line-height: 1.2;
+    }
+
+    .menu svg {
+        display: block;
+    }
+
+    .menu :is(a, button)[aria-current=page]::before {
+        background: var(--kuning);
+    }
+
+    .menu i {
+        position: absolute;
+        top: 4px;
+        left: calc(50% + 6px);
+        min-width: 20px;
+        padding: 0 5px;
+        line-height: 20px;
+    }
+
+    .menu :is(a, button)[aria-current=page] i {
+        background: var(--tinta);
+        color: #fff;
+    }
+
+    .kaki {
+        padding-bottom: 144px;
+    }
+
+    .lembaran {
+        border-radius: 34px 34px 0 0;
+    }
+
+    .atas {
+        padding-bottom: 55px;
+    }
+
+    .aksi-judul .tombol {
+        flex: 1 1 auto;
+    }
+
+    .judul-halaman > div:last-child:not(:first-child) {
+        width: 100%;
+    }
+}
+
+@media (max-width: 380px) {
+    .menu {
+        left: 6px;
+        right: 6px;
+        padding: 5px;
+    }
+
+    .menu :is(a, button) {
+        padding: 0 2px;
+    }
+}
+
+.halaman {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100svh;
+}
