@@ -43,5 +43,6 @@ export function pasangPemeriksa(form, alamat, { siap = () => true, terima, tolak
 
     form.addEventListener('input', jadwalkan(JEDA));
     form.addEventListener('change', jadwalkan(0));
+    document.addEventListener('data-berubah', periksa);
     periksa();
 }

@@ -31,7 +31,7 @@
             <x-kampus.tombol class="justify-self-start max-md:w-full">Kirim pesan</x-kampus.tombol>
         </form>
 
-        <section>
+        <section data-segar="hasil">
             <h2 class="mb-3.25">Pesanmu</h2>
             @forelse ($daftar as $pesan)
                 <x-kontak.baris :pesan="$pesan" />

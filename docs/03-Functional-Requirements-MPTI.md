@@ -302,6 +302,8 @@ Untuk perubahan jadwal permanen, PJ dapat melihat status **Menunggu**, **Disetuj
 
 **Notifikasi** — Ikon lonceng di aplikasi menampilkan perubahan status kepada pemohon, termasuk keputusan admin, pembatalan, dan pengalihan. Cantumkan ruangan, tanggal, jam, status baru, serta alasan yang relevan. Versi ini tidak mengirim notifikasi melalui WhatsApp atau email.
 
+**Pembaruan otomatis** — Halaman yang sedang dilihat mengikuti perubahan data dalam beberapa detik tanpa dimuat ulang, termasuk lonceng, status pengajuan, jadwal, dan ketersediaan ruangan. Isian formulir yang belum dikirim dan popup yang sedang terbuka tidak diubah. Pemeriksaan bentrok saat menyimpan tetap menjadi penentu.
+
 **Contoh notifikasi pengalihan**
 
 > Peminjaman A14 pada 21 Desember pukul 13.00–15.00 WITA dialihkan untuk perkuliahan. Silakan pilih ruangan atau waktu lain jika masih diperlukan.

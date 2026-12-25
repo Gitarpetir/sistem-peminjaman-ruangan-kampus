@@ -1,4 +1,5 @@
 import { bukaDaftar } from './daftar';
+import { pindah } from './gulir';
 import { bukaKalender } from './kalender';
 import { BUKA, MENIT_SKS, TUTUP, hariMinggu, jam, jamIsian, menitDari, namaHari, rentangJam, sebutHari, tambahHari, tanggalSingkat } from './waktu';
 
@@ -106,6 +107,22 @@ export function pasangLorong() {
         }
     }
 
+    async function perbarui() {
+        const daftarRuang = () => denah.get(cari.tanggal).map(({ id }) => id).join();
+        const semula = daftarRuang();
+        const lama = new Map(denah);
+
+        denah.clear();
+        try {
+            await ambilDenah(cari.tanggal);
+        } catch {
+            lama.forEach((ruangan, hari) => denah.set(hari, ruangan));
+            return;
+        }
+        if (daftarRuang() !== semula) return pindah(location.href);
+        gambar();
+    }
+
     function selaKosong(ruang) {
         if (ruang.tutup) return [];
         const sela = [];
@@ -173,6 +190,7 @@ export function pasangLorong() {
             });
         }
     });
+    document.addEventListener('data-berubah', perbarui);
     geser.addEventListener('input', () => {
         cari.mulai = Number(geser.value);
         gambar();

@@ -1,5 +1,6 @@
 @inject('menuUtama', 'App\Services\MenuService')
 @inject('layananNotifikasi', 'App\Services\NotifikasiService')
+@inject('penanda', 'App\Services\PenandaPerubahanService')
 @php
     $pengguna = auth()->user();
     $menu = $menuUtama->untuk($pengguna);
@@ -24,7 +25,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
-<body class="flex min-h-svh flex-col">
+<body class="flex min-h-svh flex-col" data-pembaruan="{{ $penanda->alamat($pengguna) }}" data-versi="{{ rescue(fn () => $penanda->versi($pengguna->id), '', false) }}">
     <header class="relative overflow-hidden bg-langit pb-22.25 text-white max-md:pb-13.75">
         <span class="absolute inset-0 bg-motif-terang opacity-20 mask-[linear-gradient(105deg,#0000_38%,#000)]" aria-hidden="true"></span>
         @yield('latar')
