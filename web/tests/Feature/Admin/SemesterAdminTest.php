@@ -59,11 +59,11 @@ class SemesterAdminTest extends AuthDatabaseTestCase
         }
 
         $this->actingAs($mahasiswa)->get(route('mahasiswa.jadwal.index'))->assertOk()
-            ->assertDontSee('Semester &amp; Kelas', false);
+            ->assertDontSee(self::URL);
         $this->actingAs($dosen)->get(route('dosen.jadwal.index'))->assertOk()
-            ->assertDontSee('Semester &amp; Kelas', false);
+            ->assertDontSee(self::URL);
         $this->actingAs($admin)->get(self::URL)->assertOk()
-            ->assertSee('Semester &amp; Kelas', false);
+            ->assertSee(route('admin.kelas.index'));
     }
 
     public function test_admin_dapat_melihat_daftar_menambah_dan_mengubah_semester_beserta_log(): void
@@ -72,10 +72,9 @@ class SemesterAdminTest extends AuthDatabaseTestCase
         $this->actingAs($admin);
 
         $this->get(self::URL)->assertOk()
-            ->assertSee('Belum ada data semester')
-            ->assertSee('Belum ada semester aktif');
+            ->assertSee(['Belum ada semester', 'Belum ada semester yang aktif']);
 
-        $this->get(self::URL.'/tambah')->assertOk()->assertSee('Formulir Semester Baru');
+        $this->get(self::URL.'/tambah')->assertOk()->assertSee('Simpan semester');
 
         $this->post(self::URL, [
             'tahun_akademik' => '2026/2027',
@@ -95,7 +94,7 @@ class SemesterAdminTest extends AuthDatabaseTestCase
         $this->get(self::URL)->assertOk()
             ->assertSee('Ganjil 2026/2027')
             ->assertSee('1 kelas')
-            ->assertSee("aktifkan-semester-$semester->id");
+            ->assertSee(route('admin.semester.aktifkan', $semester));
 
         $this->get(self::URL."/$semester->id/edit")->assertOk()->assertSee('2026/2027');
 
@@ -212,10 +211,9 @@ class SemesterAdminTest extends AuthDatabaseTestCase
         $pjService->setujui($pengajuanAktifId);
 
         $this->get(self::URL)->assertOk()
-            ->assertSee('Semester Aktif Saat Ini')
-            ->assertSee('1 PJ aktif')
-            ->assertSee('1 pengajuan PJ menunggu')
-            ->assertSee('Seluruh penugasan PJ aktif semester sebelumnya (1 penugasan) akan langsung berakhir.');
+            ->assertSee('Sekarang Ganjil 2026/2027')
+            ->assertSee('1 PJ berhenti bertugas dan 1 pengajuan PJ dibatalkan')
+            ->assertDontSee(route('admin.semester.aktifkan', $s1));
 
         // Permintaan basi (mengira belum ada semester aktif padahal s1 sudah aktif) ditolak 409.
         $this->patchJson(self::URL."/$s2->id/aktifkan", ['semester_aktif_id' => null])->assertConflict();

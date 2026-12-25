@@ -74,8 +74,7 @@ class KelasAdminTest extends AuthDatabaseTestCase
         }
 
         $this->actingAs($admin)->get(self::URL)->assertOk()
-            ->assertSee('Semester &amp; Kelas', false)
-            ->assertSee('Basis Data');
+            ->assertSee(['Tambah kelas', 'Basis Data']);
         $this->assertModelExists($kelas);
     }
 
@@ -109,12 +108,8 @@ class KelasAdminTest extends AuthDatabaseTestCase
 
         // Tampilan web memuat informasi teori-praktikum dan PJ aktif.
         $this->get(self::URL."?semester_id=$s1->id&mata_kuliah_id=$teori->id")->assertOk()
-            ->assertSee('Daftar Kelas (1)')
-            ->assertSee('TI101 · Basis Data')
-            ->assertSee('Praktikum: TI101P Praktikum Basis Data')
-            ->assertSee('Paralel 1')
-            ->assertSee('Rina PJ')
-            ->assertSee('NIM 241081710099')
+            ->assertSee(['Basis Data, Paralel 1', 'Praktikum Basis Data', 'PJ Rina PJ', '241081710099', 'Belum ada jadwal'])
+            ->assertDontSee('Belum ada PJ</span>', false)
             ->assertViewHas('kelasList', fn ($kelas) => $kelas->pluck('nama')->all() === ['Paralel 1']);
 
         // Pencarian kode MK, nama MK, nama kelas, dan escape wildcard %.
@@ -124,8 +119,10 @@ class KelasAdminTest extends AuthDatabaseTestCase
         }
         $this->getJson(self::URL.'?q=%25')->assertOk()->assertJsonPath('total', 0);
         $this->get(self::URL."?semester_id=$s2->id")->assertOk()
-            ->assertSee('Jaringan Komputer')->assertSee('Belum ada PJ aktif');
-        $this->get(self::URL.'?q=tidak-ada')->assertOk()->assertSee('Tidak ada kelas yang sesuai');
+            ->assertSee(['Jaringan Komputer', 'Belum ada PJ'])->assertDontSee('Rina PJ');
+        $this->getJson(self::URL.'?tanpa_pj=1')->assertJsonPath('total', 16);
+        $this->get(self::URL."?mata_kuliah_id=$teori->id&tanpa_pj=1")->assertSee('Semua kelas sudah punya PJ');
+        $this->get(self::URL.'?q=tidak-ada')->assertOk()->assertSee('Tidak ada yang cocok');
     }
 
     public function test_tambah_ubah_dan_validasi_duplikasi_kelas(): void
@@ -137,7 +134,7 @@ class KelasAdminTest extends AuthDatabaseTestCase
         $mk2 = $this->buatMk('TI102', 'Pemrograman Web');
 
         $this->actingAs($admin);
-        $this->get(self::URL.'/tambah')->assertOk()->assertSee('Formulir Kelas Baru');
+        $this->get(self::URL.'/tambah')->assertOk()->assertSee('Simpan kelas');
 
         // Buat kelas paralel 1 dan paralel 2 pada MK & semester yang sama.
         $this->post(self::URL, [
@@ -197,7 +194,7 @@ class KelasAdminTest extends AuthDatabaseTestCase
         $kelasJson = Kelas::create(['semester_id' => $semester->id, 'mata_kuliah_id' => $mk->id, 'nama' => 'Paralel 1']);
 
         $this->actingAs($admin);
-        $this->get(self::URL)->assertOk()->assertSee("hapus-kelas-$kelasWeb->id");
+        $this->get(self::URL."/$kelasWeb->id/edit")->assertOk()->assertSee('Hapus kelas');
 
         $this->from(self::URL)->delete(self::URL."/$kelasWeb->id")
             ->assertRedirect(self::URL)->assertSessionHas('success');
@@ -250,10 +247,8 @@ class KelasAdminTest extends AuthDatabaseTestCase
         $jadwalHapus->delete();
 
         $this->actingAs($admin);
-        $halaman = $this->get(self::URL)->assertOk()->assertSee('Memiliki riwayat');
-
         foreach ([$kelasPengajuan, $kelasPenugasan, $kelasJadwal, $kelasJadwalSoftDelete] as $kelas) {
-            $halaman->assertDontSee("hapus-kelas-$kelas->id");
+            $this->get(self::URL."/$kelas->id/edit")->assertOk()->assertSee('sudah punya riwayat')->assertDontSee('Hapus kelas');
             $this->deleteJson(self::URL."/$kelas->id")->assertConflict();
             $this->from(self::URL)->delete(self::URL."/$kelas->id")
                 ->assertRedirect(self::URL)->assertSessionHas('error');

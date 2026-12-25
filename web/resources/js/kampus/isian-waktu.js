@@ -1,6 +1,6 @@
 import { bukaDaftar } from './daftar';
 import { bukaKalender } from './kalender';
-import { BUKA, jam, menitDari, namaHari, tanggalSingkat, TUTUP } from './waktu';
+import { BUKA, jam, menitDari, namaHari, tanggalLengkap, tanggalSingkat, TUTUP } from './waktu';
 
 const LANGKAH = 10;
 const POLA_JAM = /^\d{1,2}([.:]\d{2})?$/;
@@ -9,16 +9,20 @@ const bacaJam = (teks) => POLA_JAM.test(teks.trim()) ? menitDari(teks.includes('
 
 function pilihTanggal(tombol) {
     const masukan = tombol.parentElement.querySelector('input[type=hidden]');
-    const { hariIni, maks } = tombol.dataset;
+    const { hariIni, min, maks } = tombol.dataset;
+    const semuaHari = 'semuaHari' in tombol.dataset;
 
     bukaKalender(tombol, {
         kini: masukan.value,
         hariIni,
-        min: hariIni,
+        min,
+        semuaHari,
         maks,
         pakai(tanggal) {
             masukan.value = tanggal;
-            tombol.querySelector('[data-teks]').textContent = `${namaHari(tanggal)}, ${tanggalSingkat(tanggal)}`;
+            tombol.querySelector('[data-teks]').textContent = semuaHari
+                ? tanggalLengkap(tanggal)
+                : `${namaHari(tanggal)}, ${tanggalSingkat(tanggal)}`;
             masukan.dispatchEvent(new Event('change', { bubbles: true }));
         },
     });

@@ -45,16 +45,7 @@
         </div>
 
         @if ($bisaSaringMilik)
-            <a
-                class="ml-auto inline-flex min-h-11 items-center gap-2 font-medium max-md:hidden"
-                href="{{ $url(['mata_kuliah_saya' => $hanyaMilikSaya() ? null : 1]) }}"
-                role="switch"
-                aria-checked="{{ $hanyaMilikSaya() ? 'true' : 'false' }}"
-                data-tetap
-            >
-                Mata kuliah saya
-                <x-kampus.sakelar :nyala="$hanyaMilikSaya()" />
-            </a>
+            <x-kampus.taut-sakelar class="ml-auto max-md:hidden" :nyala="$hanyaMilikSaya()" :href="$url(['mata_kuliah_saya' => $hanyaMilikSaya() ? null : 1])">Mata kuliah saya</x-kampus.taut-sakelar>
         @endif
 
         <button type="button" class="min-h-11 font-semibold text-biru md:hidden" data-buka="lembar-saring">Saring{{ $jumlahSaringan() ? " ({$jumlahSaringan()})" : '' }}</button>

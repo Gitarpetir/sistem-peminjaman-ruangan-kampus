@@ -27,6 +27,11 @@ class Kelas extends Model
         return $this->belongsTo(MataKuliah::class, 'mata_kuliah_id');
     }
 
+    public function jadwalTerbaru(): HasMany
+    {
+        return $this->hasMany(JadwalUtama::class, 'kelas_id')->terbaru()->orderBy('hari')->orderBy('jam_mulai');
+    }
+
     public function pengajuanPj(): HasMany
     {
         return $this->hasMany(PengajuanPj::class, 'kelas_id');

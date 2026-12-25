@@ -17,17 +17,19 @@ class KelasController extends Controller
 
     public function index(KelasRequest $request): JsonResponse|View
     {
-        $filter = $request->validated();
-        $kelas = $this->kelas->daftar($filter);
+        $filter = $request->safe()->except('page');
 
         if ($request->expectsJson()) {
-            return response()->json($kelas);
+            return response()->json($this->kelas->daftar($filter));
         }
 
+        $semesters = $this->kelas->pilihan()['semesters'];
+        $filter['semester_id'] ??= $semesters->first()?->id;
+
         return view('admin.kelas.index', [
-            'kelasList' => $kelas,
+            'kelasList' => $this->kelas->daftar($filter),
             'filter' => $filter,
-            ...$this->kelas->pilihan(),
+            'semesters' => $semesters,
         ]);
     }
 
@@ -51,7 +53,7 @@ class KelasController extends Controller
         return $request->expectsJson()
             ? response()->json($kelas, 201)
             : to_route('admin.kelas.index', ['semester_id' => $kelas->semester_id])
-                ->with('success', 'Kelas berhasil ditambahkan.');
+                ->with('success', 'Kelas berhasil ditambahkan. Sekarang susun jadwalnya.');
     }
 
     public function edit(int $kelas): View
@@ -95,6 +97,6 @@ class KelasController extends Controller
 
         return $request->expectsJson()
             ? response()->json(['status' => 'dihapus'])
-            : back()->with('success', 'Kelas berhasil dihapus.');
+            : to_route('admin.kelas.index')->with('success', 'Kelas berhasil dihapus.');
     }
 }
