@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\PjController;
 use App\Http\Controllers\Admin\RuanganController;
 use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\KalenderController;
+use App\Http\Controllers\KetersediaanController;
 use App\Http\Controllers\RiwayatController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +23,7 @@ Route::get('kontak-admin', [KontakAdminController::class, 'index'])->name('konta
 Route::patch('kontak-admin/{pesan}/balas', [KontakAdminController::class, 'balas'])->whereNumber('pesan')->name('kontak-admin.balas');
 
 Route::get('riwayat', RiwayatController::class)->name('riwayat.index');
+Route::get('ketersediaan', [KetersediaanController::class, 'index'])->name('ketersediaan.index');
 
 Route::prefix('peminjaman')->name('peminjaman.')->group(function () {
     Route::get('/', [PeminjamanController::class, 'index'])->name('index');

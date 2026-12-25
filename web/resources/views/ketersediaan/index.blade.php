@@ -12,15 +12,17 @@
     $kini = fn (string $kolom, string $awal = '') => old($kolom, request($kolom)) ?? $awal;
     $terpilih = request()->integer('ruangan_id');
     $bisaDipakai = $focusedRoom && $availableRooms->contains('id', $focusedRoom->id);
-    $adaPinjam = Route::has('mahasiswa.peminjaman.create');
+    $peran = $admin ? 'admin' : 'mahasiswa';
+    $jadwalSeminggu = $admin ? 'admin.jadwal.kalender' : 'mahasiswa.jadwal.index';
+    $rincianRuangan = $admin ? 'admin.ruangan.edit' : 'mahasiswa.ruangan.show';
 
     $isian = ['tanggal' => $selectedDate, 'jam_mulai' => $selectedStartTime, 'jam_selesai' => $selectedEndTime];
-    $urlRuang = fn (int $id) => route('mahasiswa.ketersediaan.index', [...request()->only(['jenis', 'kapasitas_min']), ...$isian, 'ruangan_id' => $id]);
+    $urlRuang = fn (int $id) => route("{$peran}.ketersediaan.index", [...request()->only(['jenis', 'kapasitas_min']), ...$isian, 'ruangan_id' => $id]);
     $urlPinjam = fn (array $waktu = []) => route('mahasiswa.peminjaman.create', ['ruangan_id' => $focusedRoom->id, ...$isian, ...$waktu]);
 @endphp
 
 @section('content')
-    <form class="mb-antar grid gap-5.25" action="{{ route('mahasiswa.ketersediaan.index') }}" data-isian-waktu novalidate>
+    <form class="mb-antar grid gap-5.25" action="{{ route("{$peran}.ketersediaan.index") }}" data-isian-waktu novalidate>
         @if ($terpilih)
             <input type="hidden" name="ruangan_id" value="{{ $terpilih }}">
         @endif
@@ -72,7 +74,7 @@
                 @endforelse
 
                 @if ($tanggal->isSaturday())
-                    <p class="mt-3.25 text-redup">Sabtu hanya laboratorium yang bisa dipinjam.</p>
+                    <p class="mt-3.25 text-redup">Sabtu hanya laboratorium yang bisa dipakai.</p>
                 @endif
             </section>
 
@@ -83,7 +85,7 @@
                             <h2>{{ $focusedRoom->nama }}</h2>
                             <p class="text-redup">Pemakaian {{ $tanggal->translatedFormat('l, j F') }}</p>
                         </div>
-                        @if ($adaPinjam && $bisaDipakai)
+                        @if (! $admin && $bisaDipakai)
                             <x-kampus.tombol class="tabular-nums max-md:w-full" :href="$urlPinjam()">Pinjam {{ $rentang }}</x-kampus.tombol>
                         @endif
                     </div>
@@ -91,7 +93,7 @@
                     <ol class="grid gap-2">
                         @foreach ($timelineSlots as $slot)
                             <x-jadwal.slot :slot-waktu="$slot">
-                                @if ($adaPinjam && $slot['status'] === 'kosong')
+                                @if (! $admin && $slot['status'] === 'kosong')
                                     <x-kampus.taut :href="$urlPinjam(['jam_mulai' => str_replace('.', ':', $slot['jam_mulai']), 'jam_selesai' => str_replace('.', ':', $slot['jam_selesai'])])">Pinjam</x-kampus.taut>
                                 @endif
                             </x-jadwal.slot>
@@ -99,8 +101,8 @@
                     </ol>
 
                     <div class="mt-3.25 flex flex-wrap gap-x-5.25">
-                        <x-kampus.taut :href="route('mahasiswa.jadwal.index', ['view' => 'mingguan', 'tanggal' => $selectedDate, 'ruangan_id' => $focusedRoom->id])">Lihat jadwal seminggu</x-kampus.taut>
-                        <x-kampus.taut :href="route('mahasiswa.ruangan.show', $focusedRoom)">Rincian ruangan</x-kampus.taut>
+                        <x-kampus.taut :href="route($jadwalSeminggu, ['view' => 'mingguan', 'tanggal' => $selectedDate, 'ruangan_id' => $focusedRoom->id])">Lihat jadwal seminggu</x-kampus.taut>
+                        <x-kampus.taut :href="route($rincianRuangan, $focusedRoom)">{{ $admin ? 'Data ruangan' : 'Rincian ruangan' }}</x-kampus.taut>
                     </div>
                 </section>
             @endif

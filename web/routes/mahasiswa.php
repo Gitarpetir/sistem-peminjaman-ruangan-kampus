@@ -1,8 +1,8 @@
 <?php
 
 use App\Http\Controllers\KalenderController;
+use App\Http\Controllers\KetersediaanController;
 use App\Http\Controllers\Mahasiswa\DashboardController;
-use App\Http\Controllers\Mahasiswa\KetersediaanController;
 use App\Http\Controllers\Mahasiswa\KontakAdminController;
 use App\Http\Controllers\Mahasiswa\NotifikasiController;
 use App\Http\Controllers\Mahasiswa\PeminjamanController;

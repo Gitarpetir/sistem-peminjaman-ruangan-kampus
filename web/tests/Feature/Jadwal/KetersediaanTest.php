@@ -15,6 +15,8 @@ class KetersediaanTest extends JadwalTestCase
 {
     private const HALAMAN = '/mahasiswa/ketersediaan';
 
+    private const HALAMAN_ADMIN = '/admin/ketersediaan';
+
     private const LAB = ['Laboratorium Big Data', 'Laboratorium Komputer Dasar', 'Laboratorium Manajemen Teknologi Informasi'];
 
     private function halaman(string $tanggal, string $mulai, string $selesai, array $filter = [])
@@ -253,7 +255,7 @@ class KetersediaanTest extends JadwalTestCase
         }
     }
 
-    public function test_pencarian_hemat_query_dan_hanya_untuk_mahasiswa(): void
+    public function test_pencarian_hemat_query_dan_mengikuti_peran(): void
     {
         $this->buatJadwal();
         $this->masukSebagai(User::ROLE_MAHASISWA);
@@ -265,8 +267,35 @@ class KetersediaanTest extends JadwalTestCase
             $this->masukSebagai($role);
             $this->get(self::HALAMAN)->assertForbidden();
         }
+        foreach ([User::ROLE_DOSEN, User::ROLE_MAHASISWA] as $role) {
+            $this->masukSebagai($role);
+            $this->get(self::HALAMAN_ADMIN)->assertForbidden();
+        }
         Auth::logout();
         $this->get(self::HALAMAN)->assertRedirect('/login');
+        $this->get(self::HALAMAN_ADMIN)->assertRedirect('/login');
+    }
+
+    public function test_admin_mencari_ruangan_kosong_tanpa_tombol_pinjam(): void
+    {
+        $this->buatJadwal();
+        $this->masukSebagai(User::ROLE_ADMIN);
+        $a13 = $this->ruangan('A13');
+        $waktu = ['tanggal' => '2026-08-24', 'jam_mulai' => '09:30', 'jam_selesai' => '10:30'];
+
+        $respons = $this->get(self::HALAMAN_ADMIN.'?'.http_build_query([...$waktu, 'ruangan_id' => $a13->id]))
+            ->assertOk()
+            ->assertSee(route('admin.ketersediaan.index', [...$waktu, 'ruangan_id' => $a13->id]))
+            ->assertSee(route('admin.ruangan.edit', $a13))
+            ->assertDontSee('/mahasiswa/')
+            ->assertDontSee('>Pinjam', false);
+
+        $tersedia = $respons->viewData('availableRooms')->pluck('nama');
+        $this->assertContains('A13', $tersedia);
+        $this->assertNotContains('A12', $tersedia);
+
+        $this->get(route('admin.ruangan.index'))->assertSee(route('admin.ketersediaan.index'));
+        $this->get(route('admin.ruangan.edit', $a13))->assertSee(route('admin.ketersediaan.index', ['ruangan_id' => $a13->id]));
     }
 
     public function test_denah_berisi_waktu_terpakai_tanpa_data_peminjam(): void
