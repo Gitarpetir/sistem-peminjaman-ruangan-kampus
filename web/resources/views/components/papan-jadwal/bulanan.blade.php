@@ -18,9 +18,9 @@
             data-tetap
             aria-label="{{ $tulis($hari, 'l, j F') }}, {{ $acaraHari->count() }} kegiatan"
             @class([
-                'flex min-h-26 flex-col justify-between rounded-21 p-3.25 transition duration-250 ease-lentur hover:-translate-y-0.75',
+                'flex min-h-26 flex-col justify-between rounded-21 p-3.25 transition-colors duration-200',
                 'max-md:min-h-15 max-md:items-center max-md:rounded-13 max-md:px-0.5 max-md:py-2',
-                'bg-tinta text-white' => $iniHari,
+                'bg-tinta text-white hover:bg-biru-tua' => $iniHari,
                 'text-[#6f6a86] hover:bg-kabut' => $luarBulan && ! $iniHari,
                 'bg-kabut hover:bg-kabut-pekat' => ! $luarBulan && ! $iniHari,
             ])

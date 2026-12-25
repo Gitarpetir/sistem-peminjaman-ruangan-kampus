@@ -11,7 +11,7 @@ const PILIHAN_ORANG = [
 ];
 
 const GAYA_SELA = {
-    tautan: 'inline-grid min-h-11 items-center rounded-full bg-kuning px-3.25 font-semibold hover:bg-kuning-cerah',
+    tautan: 'inline-grid min-h-11 items-center rounded-full bg-kuning px-3.25 font-semibold transition-colors duration-200 hover:bg-kuning-cerah',
     teks: 'rounded-full bg-kabut px-3.25 py-2 font-semibold',
 };
 

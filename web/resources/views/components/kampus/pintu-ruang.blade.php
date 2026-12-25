@@ -4,7 +4,11 @@
 
 <button
     type="button"
-    {{ $attributes->class(['pintu group relative block text-center text-white data-kecil:opacity-32', 'lab' => $lab]) }}
+    {{ $attributes->class([
+        'pintu group relative block text-center text-white data-kecil:opacity-32',
+        'max-md:nth-[-n+4]:[&_.kusen]:after:absolute max-md:nth-[-n+4]:[&_.kusen]:after:-inset-x-4.75 max-md:nth-[-n+4]:[&_.kusen]:after:top-full max-md:nth-[-n+4]:[&_.kusen]:after:h-1 max-md:nth-[-n+4]:[&_.kusen]:after:bg-[#4a32dc]',
+        'lab' => $lab,
+    ]) }}
     style="--i:{{ $urutan }}"
     data-pintu="{{ $ruang['id'] }}"
     data-terbuka="false"

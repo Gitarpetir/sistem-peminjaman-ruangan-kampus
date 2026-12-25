@@ -22,6 +22,7 @@
     content: '';
     position: absolute;
     inset: -34px -40px 0;
+    pointer-events: none;
     background: radial-gradient(closest-side, #ffc93166, #ffc93100);
     opacity: 0;
     transition: opacity .5s var(--gerak);
@@ -116,6 +117,10 @@
 }
 
 @media (hover: hover) {
+    button.pintu:hover {
+        --gerak: 0ms;
+    }
+
     button.pintu[data-terbuka=true]:hover .daun {
         transform: rotateY(80deg);
     }
@@ -129,6 +134,7 @@
     display: block;
     height: var(--spacing-isi);
     margin-inline: -14%;
+    pointer-events: none;
     background: linear-gradient(#ffc931b8, #ffc93100);
     clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
     opacity: 0;

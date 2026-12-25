@@ -5,21 +5,17 @@
 }
 
 ::view-transition-old(root) {
-    animation: pudar .16s ease-in both;
+    animation: none;
+    mix-blend-mode: normal;
 }
 
 ::view-transition-new(root) {
-    animation: muncul .38s var(--ease-lentur) both;
+    animation: muncul .24s ease-out both;
+    mix-blend-mode: normal;
 }
 
 ::view-transition-group(penanda) {
     animation-duration: .38s;
-}
-
-@keyframes pudar {
-    to {
-        opacity: 0;
-    }
 }
 
 @keyframes muncul {
