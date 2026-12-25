@@ -9,7 +9,7 @@ Dokumen ini menunjukkan apa saja yang sudah diuji, hasilnya, dan yang masih perl
 | Hal | Keterangan |
 | --- | --- |
 | Tanggal pengujian | 25 Desember 2026 |
-| Tes otomatis | 565 tes, semuanya lulus |
+| Tes otomatis | 570 tes, semuanya lulus |
 | Skenario PRD | 20 dari 20 sesuai harapan |
 | Cara menguji | Tes otomatis Laravel dengan database SQLite dalam memori dan data fiktif |
 | Uji bersamaan | MariaDB 10.4 pada database terpisah |
@@ -115,7 +115,7 @@ Kondisi awal: kelas 2 SKS berlangsung setiap Senin di A12 pukul 08.00–09.40. A
 | Privasi peminjam | KalenderTest dan RiwayatTest | Terpenuhi |
 | Tampilan ponsel | Lebar 320 sampai 430 piksel di browser bawaan alat pengembang, yang memakai mesin yang sama dengan Chrome | Ulangi di ponsel sungguhan |
 | Chrome, Firefox, dan Edge | Belum diuji satu per satu | Belum |
-| HTTPS | Menunggu hosting | Belum |
+| HTTPS | Di Railway, alamat HTTP dialihkan ke HTTPS dan cookie sesi hanya dikirim lewat HTTPS | Terpenuhi |
 | Minimal 80% peserta bisa meminjam tanpa bantuan | Menunggu UAT | Belum |
 
 Waktu muat diukur dengan data uji yang sedikit dan tanpa jaringan internet. Angka laptop tidak sama dengan angka di server online. Setelah web tertidur, kunjungan pertama bisa lebih lama.

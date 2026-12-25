@@ -11,7 +11,7 @@ Jangan mengirim kata sandi, `APP_KEY`, atau isi tab **Variables** lewat chat, Is
 | Biaya | $0 dan tanpa kartu. Setiap bulan mendapat jatah pemakaian $5 yang tidak terbawa ke bulan berikutnya |
 | Jika jatah habis | Semua layanan berhenti sampai bulan berikutnya. Data tetap disimpan |
 | Batas | 1 proyek, 3 layanan, memori 0,5 GB per layanan, penyimpanan database 0,5 GB |
-| Saat sepi | Web dan database tertidur setelah 5–10 menit. Kunjungan pertama sesudahnya bisa lambat atau gagal sebentar, lalu normal setelah dimuat ulang |
+| Saat sepi | Web dan database tertidur setelah 5–10 menit. Kunjungan pertama sesudahnya lebih lambat karena keduanya dinyalakan lagi, lalu normal |
 | Alamat | Berakhiran `up.railway.app`, belum bisa memakai domain sendiri |
 
 Jangan menambahkan kartu atau memilih **Upgrade** jika ingin tetap gratis. Buka web beberapa menit sebelum presentasi supaya sudah menyala.
@@ -24,6 +24,8 @@ Jangan menambahkan kartu atau memilih **Upgrade** jika ingin tetap gratis. Buka 
 | `mariadb` | Image `mariadb:11.8` dengan penyimpanan di `/var/lib/mysql` |
 
 Di laptop, tugas yang menandai peminjaman selesai berjalan setiap menit. Di Railway tugas itu akan membuat layanan tidak pernah tertidur dan menghabiskan jatah. Karena itu `SELESAIKAN_SAAT_DIKUNJUNGI=true` membuatnya berjalan saat web dibuka, paling sering sekali per menit. Status di layar tetap benar karena dihitung dari waktu sekarang.
+
+Database bangun beberapa detik lebih lama daripada web. `DB_TUNGGU_DETIK=15` membuat aplikasi menunggu database paling lama 15 detik sebelum menampilkan kesalahan.
 
 ## Memperbarui aplikasi
 
@@ -104,6 +106,7 @@ Bagian ini hanya diperlukan jika proyek dipindahkan ke akun lain.
    DB_DATABASE=${{mariadb.MARIADB_DATABASE}}
    DB_USERNAME=${{mariadb.MARIADB_USER}}
    DB_PASSWORD=${{mariadb.MARIADB_PASSWORD}}
+   DB_TUNGGU_DETIK=15
    SESSION_DRIVER=database
    SESSION_SECURE_COOKIE=true
    CACHE_STORE=database
