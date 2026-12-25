@@ -28,6 +28,8 @@ class PapanJadwal extends Component
 
     private const MENIT_SEHARI = 720;
 
+    private const PEMBULATAN_KINI = 10;
+
     public CarbonInterface $tanggal;
 
     public CarbonInterface $hariIni;
@@ -41,6 +43,8 @@ class PapanJadwal extends Component
     public array $filter;
 
     public bool $bisaSaringMilik;
+
+    public bool $untukMeminjam;
 
     public function __construct(
         private readonly AturanOperasionalService $aturan,
@@ -59,7 +63,8 @@ class PapanJadwal extends Component
         $this->ruang = $ruangans->find($this->filter['ruangan_id'] ?? null)
             ?? ($viewMode === 'mingguan' ? $this->ruangAktif->first() : null);
         $this->kegiatan = $this->ruang ? $events->where('ruangan_id', $this->ruang->id)->values() : $events;
-        $this->bisaSaringMilik = auth()->user()->role === User::ROLE_MAHASISWA && $aksesPj->punyaPenugasanAktif();
+        $this->untukMeminjam = auth()->user()->role === User::ROLE_MAHASISWA;
+        $this->bisaSaringMilik = $this->untukMeminjam && $aksesPj->punyaPenugasanAktif();
     }
 
     public function render(): View
@@ -215,11 +220,41 @@ class PapanJadwal extends Component
         return reset($pelanggaran) ?: null;
     }
 
+    public function petunjukPesan(): ?string
+    {
+        $hariDitampilkan = $this->viewMode === 'mingguan' ? $this->hariSeminggu() : collect([$this->tanggal]);
+        $adaCelah = fn (CarbonInterface $hari) => $this->lajur()->contains(fn (Ruangan $ruangan) => $this->celah($ruangan, $hari) !== null);
+
+        return match (true) {
+            ! $this->untukMeminjam || $hariDitampilkan->last()->lt($this->hariIni) => null,
+            $this->jumlahSaringan() > 0 => 'disaring',
+            $hariDitampilkan->contains($adaCelah) => 'tersedia',
+            default => null,
+        };
+    }
+
+    public function celah(Ruangan $ruangan, CarbonInterface $hari): ?array
+    {
+        $mulai = $hari->isSameDay($this->hariIni) ? $this->menitKini() : self::MENIT_BUKA;
+
+        if (! $this->untukMeminjam || $this->jumlahSaringan() || $hari->lt($this->hariIni)
+            || $mulai >= self::MENIT_BUKA + self::MENIT_SEHARI || $this->tutup($ruangan, $hari)) {
+            return null;
+        }
+
+        return [
+            'alamat' => route('mahasiswa.peminjaman.create', ['ruangan_id' => $ruangan->id, 'tanggal' => $hari->toDateString()]),
+            'mulai' => $mulai,
+            'terisi' => $this->kegiatanPada($hari)
+                ->where('ruangan_id', $ruangan->id)
+                ->map(fn (array $kegiatan) => [$this->menit($kegiatan['jam_mulai']), $this->menit($kegiatan['jam_selesai'])])
+                ->values(),
+        ];
+    }
+
     public function letak(string $jam): float
     {
-        [$jamnya, $menit] = array_map('intval', explode('.', $jam));
-
-        return round(($jamnya * 60 + $menit - self::MENIT_BUKA) / self::MENIT_SEHARI * 100, 3);
+        return round(($this->menit($jam) - self::MENIT_BUKA) / self::MENIT_SEHARI * 100, 3);
     }
 
     public function panjang(array $kegiatan): float
@@ -241,6 +276,20 @@ class PapanJadwal extends Component
             $tanggal->isSameDay($this->hariIni->copy()->addDay()) => 'Besok',
             default => $this->tulis($tanggal, 'l, j F'),
         };
+    }
+
+    private function menit(string $jam): int
+    {
+        [$jamnya, $menit] = array_map('intval', explode('.', $jam));
+
+        return $jamnya * 60 + $menit;
+    }
+
+    private function menitKini(): int
+    {
+        $berikutnya = $this->menit(now('Asia/Makassar')->format('H.i')) + 1;
+
+        return max(self::MENIT_BUKA, (int) ceil($berikutnya / self::PEMBULATAN_KINI) * self::PEMBULATAN_KINI);
     }
 
     private function bulanBerikut(int $arah): CarbonInterface
