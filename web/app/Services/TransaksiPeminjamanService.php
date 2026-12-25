@@ -114,7 +114,7 @@ class TransaksiPeminjamanService
         }
     }
 
-    private function pesanBentrok(Ruangan $ruangan, array $bentrok): string
+    public function pesanBentrok(Ruangan $ruangan, array $bentrok): string
     {
         $jam = str_replace(':', '.', "{$bentrok['jam_mulai']}–{$bentrok['jam_selesai']}");
 

@@ -1,4 +1,4 @@
-@props(['nama', 'label', 'kini', 'maks' => null, 'lampau' => false])
+@props(['nama', 'label', 'kini', 'min' => null, 'maks' => null, 'lampau' => false])
 
 @php
     $hariIni = today('Asia/Makassar')->toDateString();
@@ -15,7 +15,7 @@
             class="group flex min-h-13.75 w-full items-center justify-between gap-2 rounded-13 border-2 border-transparent bg-kabut pr-3.25 pl-5.25 text-left transition-colors duration-200 hover:bg-kabut-tua aria-expanded:border-biru aria-expanded:bg-white"
             data-pilih-tanggal
             data-hari-ini="{{ $hariIni }}"
-            data-min="{{ $lampau ? '' : $hariIni }}"
+            data-min="{{ $lampau ? '' : max($hariIni, $min) }}"
             @if ($lampau) data-semua-hari @endif
             data-maks="{{ $maks }}"
             aria-haspopup="dialog"

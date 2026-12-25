@@ -17,15 +17,19 @@
         'Keperluan' => $kegiatan['keperluan'] ?? null,
     ]);
     $tautan = match (true) {
+        isset($kegiatan['pertemuan_id']) => ['teks' => 'Pindahkan pertemuan', 'url' => route('mahasiswa.pj.pertemuan.pindah', $kegiatan['pertemuan_id'])],
         isset($kegiatan['jadwal_id']) => ['teks' => 'Ubah jadwal tetap', 'url' => route('admin.jadwal.edit', $kegiatan['jadwal_id'])],
         isset($kegiatan['peminjaman_id']) => ['teks' => 'Buka peminjaman', 'url' => route(auth()->user()->role.'.peminjaman.index', ['buka' => $kegiatan['peminjaman_id']])],
         default => null,
     };
+    $kembalikan = isset($kegiatan['pertemuan_id']) && $kegiatan['jenis'] === 'perubahan_sementara'
+        ? route('mahasiswa.pj.pertemuan.kembalikan', $kegiatan['pertemuan_id'])
+        : null;
 @endphp
 
 <button
     type="button"
-    data-kegiatan="{{ json_encode(['judul' => $judul, 'jenis' => $label, 'rincian' => $rincian, 'tautan' => $tautan], JSON_UNESCAPED_UNICODE) }}"
+    data-kegiatan="{{ json_encode(['judul' => $judul, 'jenis' => $label, 'rincian' => $rincian, 'tautan' => $tautan, 'kembalikan' => $kembalikan], JSON_UNESCAPED_UNICODE) }}"
     aria-label="{{ $judul }}, {{ $label }}, {{ $kegiatan['tanggal_label'] }}, {{ $jam }}, {{ $kegiatan['ruangan'] }}"
     aria-haspopup="dialog"
     {{ $attributes }}
