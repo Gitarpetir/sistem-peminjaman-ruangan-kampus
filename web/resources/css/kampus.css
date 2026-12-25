@@ -1,0 +1,14 @@
+@import 'tailwindcss' source(none);
+
+@source '../views/auth';
+@source '../views/layouts/guest.blade.php';
+@source '../views/components/kampus';
+
+@import './kampus/token.css' layer(base);
+@import './kampus/dasar.css' layer(base);
+@import './kampus/tombol.css' layer(components);
+@import './kampus/isian.css' layer(components);
+@import './kampus/identitas.css' layer(components);
+@import './kampus/pintu.css' layer(components);
+@import './kampus/masuk.css' layer(components);
+@import './kampus/cahaya.css' layer(components);

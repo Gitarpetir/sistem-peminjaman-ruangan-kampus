@@ -130,6 +130,7 @@ class PasswordSetupTest extends AuthDatabaseTestCase
             ->assertSee('action="'.route('password.setup.store').'"', false)
             ->assertSee('name="_token"', false)->assertSee('name="password"', false)
             ->assertSee('name="password_confirmation"', false)->assertSee('minlength="8"', false)
+            ->assertSee($this->student->username)->assertSee('Halo, '.Str::before($this->student->name, ' '))
             ->assertHeader('Referrer-Policy', 'no-referrer');
         $this->assertTrue(str_contains($response->getContent(), 'name="token" value="'.$token.'"'));
         $this->assertTrue($response->headers->hasCacheControlDirective('no-store'));

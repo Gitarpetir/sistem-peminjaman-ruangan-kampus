@@ -101,11 +101,13 @@ class TautanKataSandiService
             ->where('kedaluwarsa_pada', '>', now());
     }
 
-    public function periksa(#[SensitiveParameter] string $token): void
+    public function periksa(#[SensitiveParameter] string $token): object
     {
-        $valid = $this->tautanValid(hash('sha256', $token))
-            ->whereIn('user_id', $this->calonAktivasi()->select('id'))->exists();
-        abort_unless($valid, 410, 'Tautan aktivasi tidak berlaku.');
+        $pemilik = $this->tautanValid(hash('sha256', $token))->select('user_id');
+        $mahasiswa = $this->calonAktivasi()->whereIn('id', $pemilik)->first();
+        abort_unless($mahasiswa, 410, 'Tautan aktivasi tidak berlaku.');
+
+        return $mahasiswa;
     }
 
     public function aktifkan(#[SensitiveParameter] string $token, #[SensitiveParameter] string $password): void

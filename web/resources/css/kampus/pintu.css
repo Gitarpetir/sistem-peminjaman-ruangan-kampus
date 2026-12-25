@@ -1,0 +1,171 @@
+.pintu {
+    --gerak: calc(var(--i, 0) * 35ms);
+    position: relative;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    text-align: center;
+}
+
+.pintu .papan-nama {
+    display: block;
+    margin-bottom: 13px;
+    line-height: 1.25;
+}
+
+.pintu .papan-nama b {
+    display: block;
+    overflow: hidden;
+    font: 600 20px/1.2 var(--judul);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pintu .papan-nama small {
+    color: #bdb3f3;
+    font-size: 14px;
+    transition: color .3s;
+}
+
+.pintu[data-terbuka=true] .papan-nama small {
+    color: var(--kuning);
+}
+
+.kusen {
+    position: relative;
+    display: block;
+    aspect-ratio: 1 / 1.618;
+    border: solid #120750;
+    border-width: 6px 6px 0;
+    border-radius: 8px 8px 0 0;
+    background: #0f0640;
+    perspective: 620px;
+    transition: border-color .4s var(--gerak);
+}
+
+.pintu[data-terbuka=true] .kusen {
+    border-color: #a87700;
+}
+
+.kusen::before {
+    content: '';
+    position: absolute;
+    inset: -34px -40px 0;
+    background: radial-gradient(closest-side, #ffc93166, #ffc93100);
+    opacity: 0;
+    transition: opacity .5s var(--gerak);
+}
+
+.pintu[data-terbuka=true] .kusen::before {
+    opacity: 1;
+}
+
+.ruang-dalam {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: linear-gradient(#fff3c9, var(--kuning));
+    opacity: .12;
+    transition: opacity .45s var(--gerak);
+}
+
+.pintu[data-terbuka=true] .ruang-dalam {
+    opacity: 1;
+}
+
+.ruang-dalam svg {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+}
+
+.daun {
+    position: absolute;
+    inset: 0;
+    border-radius: 3px 3px 0 0;
+    background: linear-gradient(160deg, #7059ff, #4227e2 45%, #331ac4);
+    box-shadow: inset 2px 0 0 #8f7dff, inset 0 2px 0 #8f7dff;
+    transform-origin: left;
+    transform: rotateY(0);
+    transition: transform .7s var(--lentur) var(--gerak);
+}
+
+.teduh {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #0f064000, #0f0640b0);
+    opacity: 0;
+    transition: opacity .5s var(--gerak);
+}
+
+.pintu[data-terbuka=true] .teduh {
+    opacity: 1;
+}
+
+.daun::before {
+    content: '';
+    position: absolute;
+    inset: 12% 16% 54%;
+    border-radius: 5px;
+    background: linear-gradient(170deg, #2a13b4, #3a20d2);
+    box-shadow: inset 0 3px 0 #1f0b8e, 0 2px 0 #7560ff;
+}
+
+.daun::after {
+    content: '';
+    position: absolute;
+    inset: 56% 16% 9%;
+    border-radius: 5px;
+    background: linear-gradient(170deg, #2a13b4, #3a20d2);
+    box-shadow: inset 0 3px 0 #1f0b8e, 0 2px 0 #7560ff;
+}
+
+.lab .daun::before {
+    inset: 9% 13% 42%;
+    background: linear-gradient(135deg, #8d7dff 0 34%, #7665f2 34% 52%, #8d7dff 52%);
+    box-shadow: none;
+}
+
+.lab .daun::after {
+    inset: 66% 13% 9%;
+}
+
+.gagang {
+    position: absolute;
+    right: 8%;
+    top: 50%;
+    width: 7px;
+    height: 9%;
+    border-radius: 5px;
+    background: var(--kuning);
+}
+
+.pintu[data-terbuka=true] .daun {
+    transform: rotateY(64deg);
+}
+
+@media (hover: hover) {
+    button.pintu[data-terbuka=true]:hover .daun {
+        transform: rotateY(80deg);
+    }
+
+    button.pintu[data-terbuka=false]:hover .daun {
+        transform: rotateY(12deg);
+    }
+}
+
+.sinar {
+    display: block;
+    height: var(--isi);
+    margin-inline: -14%;
+    background: linear-gradient(#ffc931b8, #ffc93100);
+    clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
+    opacity: 0;
+    transition: opacity .5s var(--gerak);
+}
+
+.pintu[data-terbuka=true] .sinar {
+    opacity: 1;
+}
