@@ -36,7 +36,7 @@ class PenugasanPjTest extends PjDatabaseTestCase
         $this->pj->setujui($id);
         $this->masuk(2);
         $this->get(route('mahasiswa.jadwal.index'))->assertOk()
-            ->assertSee('PJ Aktif')->assertSee('Mata Kuliah Saya')->assertSee('Data jadwal belum tersedia');
+            ->assertSee('PJ Aktif')->assertSee('Mata Kuliah Saya')->assertSee('mata_kuliah_saya');
         $this->masuk(1);
         $this->pj->gantiSemester(1, 2);
         $this->masuk(2);

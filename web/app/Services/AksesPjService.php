@@ -29,6 +29,11 @@ class AksesPjService
             ->exists();
     }
 
+    public function kelasDipegang(): array
+    {
+        return $this->penugasanAktif()->pluck('kelas_id')->all();
+    }
+
     private function penugasanAktif(): Builder
     {
         $user = Auth::user();
