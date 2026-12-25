@@ -1,0 +1,125 @@
+.bulat svg {
+    flex: none;
+    width: 21px;
+    height: 21px;
+}
+
+.bulat {
+    flex: none;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: #e9e4fc;
+    transition: background .2s;
+}
+
+.bulat:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+@media (hover: hover) {
+    .bulat:hover {
+        background: #e2dcfb;
+    }
+}
+
+.lembar form .tombol {
+    width: 100%;
+}
+
+dialog {
+    border: 0;
+    padding: 0;
+    color: inherit;
+}
+
+.lembar {
+    position: fixed;
+    inset: 16px 16px 16px auto;
+    width: min(460px, 100% - 32px);
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border-radius: 34px;
+    background: #fff;
+    overflow-y: auto;
+}
+
+.lembar[open] {
+    animation: lembar-masuk .4s var(--lentur);
+}
+
+@keyframes lembar-masuk {
+    from {
+        transform: translateX(60px);
+        opacity: 0;
+    }
+}
+
+.lembar .dalam {
+    display: grid;
+    align-content: start;
+    gap: 34px;
+    padding: 34px;
+}
+
+.lembar header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 13px;
+}
+
+.lembar header h2 {
+    margin-top: 8px;
+    font-size: 26px;
+}
+
+.lembar section h3 {
+    margin-bottom: 13px;
+}
+
+.lembar header .cap {
+    margin-bottom: 5px;
+}
+
+.lembar .aksi {
+    display: grid;
+    gap: 8px;
+}
+
+@media (max-width: 760px) {
+    .lembar {
+        inset: auto 8px 8px;
+        width: auto;
+        max-height: 88%;
+    }
+
+    .lembar .dalam {
+        padding: 21px 21px;
+        gap: 21px;
+    }
+
+    .lembar header h2 {
+        font-size: 26px;
+    }
+}
+
+@media (max-width: 760px) {
+    .lembar[open] {
+        animation-name: lembar-naik;
+    }
+}
+
+@keyframes lembar-naik {
+    from {
+        transform: translateY(80px);
+        opacity: 0;
+    }
+}

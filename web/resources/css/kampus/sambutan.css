@@ -1,0 +1,58 @@
+.sambutan {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 21px;
+    padding: 34px;
+    background: radial-gradient(circle, #fff3c9, var(--kuning) 70%);
+    color: var(--tinta);
+    text-align: center;
+    pointer-events: none;
+    animation: lewat .55s 1.05s cubic-bezier(.6, 0, .2, 1) both;
+}
+
+.sambutan p {
+    font: 600 var(--huruf-1)/1.05 var(--judul);
+    letter-spacing: -.015em;
+    text-wrap: balance;
+    animation: naik .5s .1s var(--lentur) both;
+}
+
+.sambutan .tanda {
+    display: grid;
+    place-items: center;
+    width: 89px;
+    height: 89px;
+    border-radius: 50%;
+    background: var(--biru);
+    color: #fff;
+}
+
+.sambutan svg {
+    width: 55px;
+    height: 55px;
+}
+
+@keyframes lewat {
+    to {
+        visibility: hidden;
+        transform: translateY(-100%);
+        border-radius: 0 0 50% 50%;
+    }
+}
+
+@keyframes naik {
+    from {
+        transform: translateY(21px) scale(.9);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sambutan {
+        display: none;
+    }
+}

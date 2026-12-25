@@ -4,7 +4,6 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-    initMobileSidebar();
     initDropdowns();
     initPasswordToggles();
     initPasswordConfirmationHint();
@@ -17,41 +16,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initResignPjModal();
     initPjScheduleFormValidation();
 });
-
-function initMobileSidebar() {
-    const sidebar = document.querySelector('[data-sidebar]');
-    const backdrop = document.querySelector('[data-sidebar-backdrop]');
-    const openButtons = document.querySelectorAll('[data-sidebar-open]');
-    const closeButtons = document.querySelectorAll('[data-sidebar-close]');
-
-    if (!sidebar) return;
-
-    const openSidebar = () => {
-        sidebar.classList.remove('-translate-x-full');
-        sidebar.setAttribute('aria-hidden', 'false');
-        backdrop?.classList.remove('hidden');
-        document.body.classList.add('overflow-hidden', 'lg:overflow-auto');
-        openButtons.forEach((btn) => btn.setAttribute('aria-expanded', 'true'));
-    };
-
-    const closeSidebar = () => {
-        sidebar.classList.add('-translate-x-full');
-        sidebar.setAttribute('aria-hidden', 'true');
-        backdrop?.classList.add('hidden');
-        document.body.classList.remove('overflow-hidden', 'lg:overflow-auto');
-        openButtons.forEach((btn) => btn.setAttribute('aria-expanded', 'false'));
-    };
-
-    openButtons.forEach((btn) => btn.addEventListener('click', openSidebar));
-    closeButtons.forEach((btn) => btn.addEventListener('click', closeSidebar));
-    backdrop?.addEventListener('click', closeSidebar);
-
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && !sidebar.classList.contains('-translate-x-full')) {
-            closeSidebar();
-        }
-    });
-}
 
 function initDropdowns() {
     const triggers = document.querySelectorAll('[data-dropdown-toggle]');

@@ -8,6 +8,7 @@ use App\Services\AuthService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
@@ -28,6 +29,7 @@ class AuthenticatedSessionController extends Controller
             $request->validated('password'),
             (string) $request->ip(),
         );
+        $request->session()->put('sambut', Str::before($request->user()->name, ' '));
 
         return $this->home($request);
     }

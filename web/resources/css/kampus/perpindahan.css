@@ -1,0 +1,29 @@
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+::view-transition-old(root) {
+    animation: pudar .16s ease-in both;
+}
+
+::view-transition-new(root) {
+    animation: muncul .38s var(--lentur) both;
+}
+
+::view-transition-group(penanda) {
+    animation-duration: .38s;
+}
+
+@keyframes pudar {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes muncul {
+    from {
+        opacity: 0;
+    }
+}

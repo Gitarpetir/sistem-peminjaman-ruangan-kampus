@@ -164,3 +164,8 @@
     color: #0c5f38;
     font-weight: 500;
 }
+
+.pesan.salah {
+    background: var(--merah-muda);
+    color: #8f1f18;
+}

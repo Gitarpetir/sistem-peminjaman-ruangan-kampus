@@ -1,0 +1,234 @@
+.taut {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--biru);
+    font-weight: 600;
+}
+
+@media (hover: hover) {
+    .taut:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+}
+
+.baris {
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr) auto;
+    gap: 21px;
+    align-items: center;
+    padding: 13px;
+    margin-inline: -13px;
+    width: calc(100% + 26px);
+    border: 0;
+    border-radius: 21px;
+    background: none;
+    text-align: left;
+    transition: background .2s;
+}
+
+@media (hover: hover) {
+    button.baris:hover {
+        background: var(--kabut);
+    }
+}
+
+.baris b {
+    display: block;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.35;
+}
+
+.baris .redup {
+    font-size: 16px;
+}
+
+.tgl-kotak {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    width: 62px;
+    height: 66px;
+    border-radius: 13px;
+    background: var(--kabut);
+    line-height: 1.1;
+    transition: background .2s;
+}
+
+.tgl-kotak b {
+    font: 600 26px/1 var(--judul);
+}
+
+.tgl-kotak small {
+    font-size: 14px;
+    color: var(--redup);
+}
+
+.tgl-kotak svg {
+    width: 26px;
+    height: 26px;
+    color: var(--biru);
+}
+
+.baris.rata {
+    grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr) minmax(0, .618fr);
+}
+
+.baris.rata > :last-child {
+    justify-self: end;
+    text-align: right;
+}
+
+.baris.polos {
+    grid-template-columns: minmax(0, 1fr) auto;
+    background: var(--kabut);
+    margin: 8px 0 0;
+    padding: 13px 21px;
+    width: 100%;
+    line-height: 1.45;
+}
+
+.baris.polos .redup {
+    display: block;
+}
+
+.baris .taut {
+    display: grid;
+    align-items: center;
+}
+
+.cap {
+    display: inline-block;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: var(--kabut);
+    color: var(--biru-tua);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+@media (hover: hover) {
+    .baris:hover .tgl-kotak {
+        background: #fff;
+    }
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #9f99b5;
+}
+
+.status.Menunggu::before {
+    background: var(--kuning);
+    box-shadow: 0 0 0 4px var(--kuning-muda);
+}
+
+.status.Disetujui::before,
+.status.Aktif::before {
+    background: var(--hijau);
+}
+
+.status.Ditolak::before,
+.status.Dialihkan::before {
+    background: var(--merah);
+}
+
+.kabar {
+    position: fixed;
+    left: 50%;
+    bottom: 32px;
+    z-index: 9;
+    max-width: calc(100% - 40px);
+    padding: 13px 21px;
+    border-radius: 999px;
+    background: var(--tinta);
+    color: #fff;
+    font-weight: 500;
+    transform: translate(-50%, 90px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform .45s var(--lentur), opacity .3s;
+}
+
+.kabar.tampil {
+    transform: translate(-50%, 0);
+    opacity: 1;
+}
+
+.kosong {
+    padding: 55px 21px;
+    border-radius: 34px;
+    background: var(--kabut);
+    text-align: center;
+    color: var(--redup);
+}
+
+.kosong h2 {
+    margin-bottom: 8px;
+    color: var(--tinta);
+}
+
+@media (max-width: 760px) {
+    .baris {
+        grid-template-columns: 56px minmax(0, 1fr);
+        gap: 5px 13px;
+        padding: 13px;
+    }
+
+    .baris > .status {
+        grid-column: 2;
+    }
+
+    .baris > .cap {
+        grid-column: 2;
+        justify-self: start;
+    }
+
+    .baris > .tgl-kotak {
+        grid-row: span 2;
+        width: 56px;
+    }
+
+    .baris.rata {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 5px;
+        border-bottom: 1px solid var(--garis);
+        border-radius: 0;
+    }
+
+    .baris.rata > :last-child {
+        grid-column: 1;
+        justify-self: start;
+        text-align: left;
+    }
+
+    .baris.polos {
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding: 13px;
+    }
+
+    .baris.polos > .status {
+        grid-column: auto;
+    }
+
+    .kabar {
+        bottom: 104px;
+        width: max-content;
+    }
+}
