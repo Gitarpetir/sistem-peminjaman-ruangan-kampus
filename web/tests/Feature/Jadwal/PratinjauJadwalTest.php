@@ -37,10 +37,12 @@ class PratinjauJadwalTest extends JadwalTestCase
         $beririsan = $this->periksa(['kelas_id' => $kelasLain, 'jam_mulai' => '09:30']);
         $this->assertSame(['Terisi', 'Kosong'], [$this->keadaan($beririsan, 'A12'), $this->keadaan($beririsan, 'A13')]);
         $this->assertStringContainsString('Bentrok pada 17 tanggal', $beririsan->json('isi'));
+        $beririsan->assertJsonPath('bisa_disimpan', false);
         $this->simpan(['kelas_id' => $kelasLain, 'jam_mulai' => '09:30'])->assertConflict();
 
         $sesudahnya = $this->periksa(['kelas_id' => $kelasLain, 'jam_mulai' => '09:40']);
         $this->assertSame('Kosong', $this->keadaan($sesudahnya, 'A12'));
+        $sesudahnya->assertJsonPath('bisa_disimpan', true);
         $this->simpan(['kelas_id' => $kelasLain, 'jam_mulai' => '09:40'])->assertCreated();
     }
 
@@ -50,6 +52,7 @@ class PratinjauJadwalTest extends JadwalTestCase
 
         $respons = $this->periksa(['ruangan_id' => $this->ruangan('A13')->id]);
         $this->assertSame('Kosong', $this->keadaan($respons, 'A13'));
+        $respons->assertJsonPath('bisa_disimpan', false);
         $this->assertStringContainsString('Kelas ini sudah punya jadwal di A12', $respons->json('isi'));
     }
 
@@ -80,12 +83,14 @@ class PratinjauJadwalTest extends JadwalTestCase
 
     public function test_aturan_operasional_ikut_ditampilkan(): void
     {
-        $sabtu = $this->periksa(['hari' => 6]);
+        $sabtu = $this->periksa(['hari' => 6])->assertJsonPath('bisa_disimpan', false);
         $this->assertSame(['Tutup', 'Kosong'], [$this->keadaan($sabtu, 'A12'), $this->keadaan($sabtu, 'Laboratorium Big Data')]);
         $this->assertStringContainsString('perkuliahan mahasiswa magister', $sabtu->json('isi'));
 
         $malam = $this->periksa(['jam_mulai' => '17:00', 'ruangan_id' => null]);
         $this->assertSame('', $this->keadaan($malam, 'A12'));
+        $malam->assertJsonPath('bisa_disimpan', false);
+        $this->periksa(['ruangan_id' => null])->assertJsonPath('bisa_disimpan', false);
         $this->assertStringContainsString('pukul 06.00–18.00', $malam->json('isi'));
     }
 

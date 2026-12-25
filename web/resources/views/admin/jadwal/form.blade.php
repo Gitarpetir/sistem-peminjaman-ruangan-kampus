@@ -93,13 +93,13 @@
             </form>
 
             <x-slot:samping>
-                <aside class="sticky top-5.25 overflow-hidden rounded-34 bg-kabut max-lg:static max-lg:-order-1 max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.618fr)]">
+                <aside class="sticky top-5.25 overflow-hidden rounded-34 bg-kabut max-lg:static max-lg:-order-1">
                     <x-kampus.pentas-pintu />
-                    <div class="grid content-center gap-5.25 p-8.5 max-lg:p-5.25" data-pratinjau aria-live="polite">
+                    <div class="grid content-center gap-5.25 p-8.5 max-md:px-5.25" data-pratinjau aria-live="polite">
                         @if ($bentrok->isNotEmpty())
                             <x-jadwal.daftar-bentrok :bentrok="$bentrok" />
                         @else
-                            <p class="text-redup">Pilih kelas, waktu, dan ruangan. Pintunya terbuka kalau ruangannya kosong di semua pertemuan.</p>
+                            <p class="text-redup">Pilih kelas, waktu, dan ruangan. Pintunya terbuka kalau jadwalnya bisa disimpan.</p>
                         @endif
                     </div>
                 </aside>

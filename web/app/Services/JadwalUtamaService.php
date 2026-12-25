@@ -126,9 +126,15 @@ class JadwalUtamaService
             $ruangan->id => $this->aturan->pelanggaran($ruangan, $jadwal->hari, $jamMulai, $jamSelesai),
         ]);
 
+        $ruangan = $ruangans->find($jadwal->ruangan_id);
+
         return [
             'jadwal' => $jadwal->setRelation('mataKuliah', $mataKuliah)->setRelation('kelas', $kelas),
-            'ruangan' => $ruangans->find($jadwal->ruangan_id),
+            'ruangan' => $ruangan,
+            'bisa_disimpan' => $ruangan !== null
+                && $pelanggaran->get($ruangan->id) === []
+                && $hasil['tanggal'] !== []
+                && $hasil['bentrok']->isEmpty(),
             'tanggal' => $hasil['tanggal'],
             'bentrok' => $hasil['bentrok'],
             'masalah' => Arr::first($pelanggaran->get($jadwal->ruangan_id) ?? Arr::only($pelanggaran->first() ?? [], 'jam_mulai')),
