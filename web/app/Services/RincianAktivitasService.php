@@ -46,6 +46,7 @@ class RincianAktivitasService
         'kelas' => 'Kelas',
         'semester' => 'Semester',
         'akun' => 'Akun',
+        'pesan' => 'Topik',
     ];
 
     private const KOLOM_AKUN = [
@@ -122,6 +123,7 @@ class RincianAktivitasService
             $log->jenis === 'kelas' => "{$data['nama_mata_kuliah']}, {$data['nama']}",
             $log->jenis === 'semester' => Str::ucfirst($data['jenis'])." {$data['tahun_akademik']}",
             $log->jenis === 'akun' => $this->identitas($log->penggunaTerkait),
+            $log->jenis === 'pesan' => $data['topik'],
             default => $data['nama'] ?? '',
         };
     }
@@ -196,6 +198,10 @@ class RincianAktivitasService
 
     private function status(LogAktivitas $log): ?string
     {
+        if ($log->jenis === 'pesan') {
+            return null;
+        }
+
         [$sebelum, $sesudah] = array_map(fn (?string $status) => $status ? Str::ucfirst(str_replace('_', ' ', $status)) : null, [$log->status_sebelum, $log->status_sesudah]);
 
         return $sebelum && $sesudah && $sebelum !== $sesudah ? "{$sebelum} menjadi ".Str::lower($sesudah) : null;

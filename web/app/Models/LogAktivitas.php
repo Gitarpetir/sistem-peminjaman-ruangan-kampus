@@ -25,9 +25,10 @@ class LogAktivitas extends Model
         'kelas' => 'Kelas',
         'semester' => 'Semester',
         'akun' => 'Akun',
+        'pesan' => 'Pesan',
     ];
 
-    public const JENIS_MAHASISWA = ['peminjaman', 'jadwal', 'pj'];
+    public const JENIS_MAHASISWA = ['peminjaman', 'jadwal', 'pj', 'pesan'];
 
     public const TINDAKAN = [
         'peminjaman' => [
@@ -87,6 +88,10 @@ class LogAktivitas extends Model
             'akun.dosen.kata_sandi_diubah' => 'Kata sandi dosen diganti',
             'akun.dosen.diaktifkan' => 'Akun dosen diaktifkan',
             'akun.dosen.dinonaktifkan' => 'Akun dosen dinonaktifkan',
+        ],
+        'pesan' => [
+            'pesan.dikirim' => 'Pesan ke admin dikirim',
+            'pesan.dibalas' => 'Pesan ke admin dibalas',
         ],
     ];
 

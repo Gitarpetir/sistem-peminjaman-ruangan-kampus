@@ -93,8 +93,6 @@
             @if ($pengguna->role === 'mahasiswa')
                 <x-kampus.tombol jenis="polos" :href="route('mahasiswa.riwayat.index')">Semua aktivitasku</x-kampus.tombol>
                 <x-kampus.tombol jenis="polos" :href="route('mahasiswa.kontak-admin.index')">Kontak admin</x-kampus.tombol>
-            @elseif ($pengguna->role === 'admin')
-                <x-kampus.tombol jenis="polos" :href="route('admin.kontak-admin.index')">Kontak admin</x-kampus.tombol>
             @endif
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
