@@ -13,7 +13,7 @@ class AuthService
 {
     private const HOME_ROUTES = [
         'admin' => 'admin.dashboard',
-        'mahasiswa' => 'mahasiswa.jadwal.index',
+        'mahasiswa' => 'mahasiswa.dashboard',
         'dosen' => 'dosen.jadwal.index',
     ];
 

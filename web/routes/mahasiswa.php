@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\KalenderController;
+use App\Http\Controllers\Mahasiswa\DashboardController;
 use App\Http\Controllers\Mahasiswa\KetersediaanController;
 use App\Http\Controllers\Mahasiswa\PjController;
 use App\Http\Controllers\Mahasiswa\RuanganController;
 use App\Services\AksesPjService;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/', DashboardController::class)->name('dashboard');
 Route::get('jadwal', [KalenderController::class, 'mahasiswa'])->name('jadwal.index');
 Route::get('ketersediaan', KetersediaanController::class)->name('ketersediaan.index');
 Route::get('ruangan', [RuanganController::class, 'index'])->name('ruangan.index');

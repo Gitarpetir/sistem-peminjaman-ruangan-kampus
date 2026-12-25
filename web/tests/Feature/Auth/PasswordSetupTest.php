@@ -152,7 +152,7 @@ class PasswordSetupTest extends AuthDatabaseTestCase
         $this->assertTrue(Hash::check($password, $this->student->refresh()->password));
 
         $this->post('/login', ['username' => $this->student->username, 'password' => $password])
-            ->assertRedirectToRoute('mahasiswa.jadwal.index');
+            ->assertRedirectToRoute('mahasiswa.dashboard');
         $this->assertAuthenticatedAs($this->student);
     }
 
