@@ -13,6 +13,8 @@ class PenugasanPjService
 {
     public const LOG_BELUM_TERSEDIA = 'Pencatatan aktivitas belum tersedia. Perubahan penugasan dan riwayat PJ belum dapat digunakan.';
 
+    public function __construct(private readonly TransaksiPermanenService $permanen) {}
+
     public function logTersedia(): bool
     {
         return Schema::hasColumns('log_aktivitas', [
@@ -151,6 +153,7 @@ class PenugasanPjService
             'diakhiri_oleh' => $pelaku, 'updated_at' => $now,
         ]);
         abort_unless($jumlah === 1, 409);
+        $this->permanen->batalkanMilikPj($pj->mahasiswa_id, $kelas->id, $pelaku, 'Tugas PJ kelas ini sudah berakhir.');
         event(new AktivitasPj('pj.'.$jenis, $pelaku, $pj->mahasiswa_id, $kelas->id, $kelas->semester_id,
             $pj->pengajuan_id, $pj->id, 'aktif', $jenis, $alasan, $now->toDateTimeString()));
     }

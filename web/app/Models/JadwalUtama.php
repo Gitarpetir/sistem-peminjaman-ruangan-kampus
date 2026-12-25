@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Services\TemplateExcelJadwal;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class JadwalUtama extends Model
@@ -44,6 +46,11 @@ class JadwalUtama extends Model
         return Attribute::get(fn () => str_replace(':', '.', substr($this->jam_mulai, 0, 5).'–'.substr($this->jam_selesai, 0, 5)));
     }
 
+    protected function waktuRutin(): Attribute
+    {
+        return Attribute::get(fn () => TemplateExcelJadwal::HARI[$this->hari].", {$this->rentang_jam} di {$this->ruangan->nama}");
+    }
+
     #[Scope]
     protected function terbaru(Builder $query): void
     {
@@ -74,6 +81,16 @@ class JadwalUtama extends Model
     public function menggantikan(): BelongsTo
     {
         return $this->belongsTo(self::class, 'menggantikan_id');
+    }
+
+    public function pengganti(): HasOne
+    {
+        return $this->hasOne(self::class, 'menggantikan_id');
+    }
+
+    public function versiTerbaru(): self
+    {
+        return $this->pengganti?->versiTerbaru() ?? $this;
     }
 
     /** Pertemuan yang saat ini mengikuti versi jadwal ini. */

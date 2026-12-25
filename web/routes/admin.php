@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\JadwalController;
 use App\Http\Controllers\Admin\KelasController;
 use App\Http\Controllers\Admin\MahasiswaController;
 use App\Http\Controllers\Admin\PeminjamanController;
+use App\Http\Controllers\Admin\PerubahanPermanenController;
 use App\Http\Controllers\Admin\PjController;
 use App\Http\Controllers\Admin\RuanganController;
 use App\Http\Controllers\Admin\SemesterController;
@@ -23,6 +24,12 @@ Route::prefix('peminjaman')->name('peminjaman.')->group(function () {
     Route::patch('/{peminjaman}/tolak', [PeminjamanController::class, 'tolak'])->whereNumber('peminjaman')->name('tolak');
     Route::patch('/{peminjaman}/batalkan', [PeminjamanController::class, 'batalkan'])->whereNumber('peminjaman')->name('batalkan');
     Route::patch('/{peminjaman}/surat', [PeminjamanController::class, 'surat'])->whereNumber('peminjaman')->name('surat');
+});
+
+Route::prefix('perubahan-jadwal')->name('permanen.')->group(function () {
+    Route::get('/', [PerubahanPermanenController::class, 'index'])->name('index');
+    Route::patch('/{pengajuan}/setujui', [PerubahanPermanenController::class, 'setujui'])->whereNumber('pengajuan')->name('setujui');
+    Route::patch('/{pengajuan}/tolak', [PerubahanPermanenController::class, 'tolak'])->whereNumber('pengajuan')->name('tolak');
 });
 
 Route::prefix('pj')->name('pj.')->group(function () {

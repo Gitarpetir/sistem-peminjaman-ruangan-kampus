@@ -21,6 +21,8 @@
         <form id="form-pindah" class="grid gap-8.5" method="POST" action="{{ route('mahasiswa.pj.pertemuan.simpan', $pertemuan) }}" data-isian-waktu data-pinjam="{{ route('mahasiswa.pj.pertemuan.pratinjau', $pertemuan) }}">
             @csrf
             @method('PATCH')
+            <x-pj.lingkup :pertemuan="$pertemuan" kini="sekali" />
+
             <div class="flex items-center gap-3.25">
                 <x-kampus.kotak-tanggal :tanggal="$pertemuan->tanggal" />
                 <span class="leading-[1.45]">
