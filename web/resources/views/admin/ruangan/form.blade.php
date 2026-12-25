@@ -77,7 +77,10 @@
                             <p class="mt-2 text-redup">{{ $ruangan->is_aktif ? 'Bisa dipakai untuk jadwal dan peminjaman.' : 'Belum menerima jadwal atau peminjaman baru.' }}</p>
                         </div>
                         @if ($ruangan->is_aktif)
-                            <x-kampus.tombol jenis="polos" class="bg-white" :href="route('admin.ruangan.konfirmasi-nonaktif', $ruangan)">Nonaktifkan ruangan</x-kampus.tombol>
+                            <div class="grid gap-2">
+                                <x-kampus.tombol jenis="polos" class="bg-white" :href="route('admin.ketersediaan.index', ['ruangan_id' => $ruangan->id])">Cek ketersediaan</x-kampus.tombol>
+                                <x-kampus.tombol jenis="polos" class="bg-white" :href="route('admin.ruangan.konfirmasi-nonaktif', $ruangan)">Nonaktifkan ruangan</x-kampus.tombol>
+                            </div>
                         @else
                             <form method="POST" action="{{ route('admin.ruangan.status', $ruangan) }}">
                                 @csrf

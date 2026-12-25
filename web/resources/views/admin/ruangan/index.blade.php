@@ -5,6 +5,7 @@
 @section('subheader', 'Pilih ruangan untuk mengubah data atau statusnya.')
 
 @section('header-actions')
+    <x-kampus.tombol jenis="terang" :href="route('admin.ketersediaan.index')">Cek ketersediaan</x-kampus.tombol>
     <x-kampus.tombol jenis="kuning" :href="route('admin.ruangan.create')">Tambah ruangan</x-kampus.tombol>
 @endsection
 

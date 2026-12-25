@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Http\Controllers\Mahasiswa;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Http\Requests\KetersediaanRequest;
+use App\Models\User;
 use App\Services\KetersediaanService;
 use App\Services\RuanganService;
 use Illuminate\Http\JsonResponse;
@@ -23,7 +23,8 @@ class KetersediaanController extends Controller
         $ruangans = $this->ruangan->daftar();
         $ruangan = $ruangans->find($request->integer('ruangan_id')) ?? $tersedia->first() ?? $ruangans->first();
 
-        return view('mahasiswa.ketersediaan.index', [
+        return view('ketersediaan.index', [
+            'admin' => $request->user()->role === User::ROLE_ADMIN,
             'ruangans' => $ruangans,
             'daftarKapasitas' => $this->ruangan->daftarKapasitas(),
             'availableRooms' => $tersedia,
