@@ -135,7 +135,8 @@ export function pasangLorong() {
             chip.className = lembar.dataset.ajukan ? GAYA_SELA.tautan : GAYA_SELA.teks;
             chip.textContent = `${jam(mulai)}–${jam(akhir)}`;
             if (lembar.dataset.ajukan) {
-                const isian = { ruangan_id: ruang.id, tanggal: cari.tanggal, jam_mulai: jamIsian(mulai), jam_selesai: jamIsian(Math.min(akhir, mulai + cari.durasi)) };
+                const awal = cari.mulai >= mulai && selesai() <= akhir ? cari.mulai : mulai;
+                const isian = { ruangan_id: ruang.id, tanggal: cari.tanggal, jam_mulai: jamIsian(awal), jam_selesai: jamIsian(Math.min(akhir, awal + cari.durasi)) };
                 chip.href = `${lembar.dataset.ajukan}?${new URLSearchParams(isian)}`;
             }
             return chip;
