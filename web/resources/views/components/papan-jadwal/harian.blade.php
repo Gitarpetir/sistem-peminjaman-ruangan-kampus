@@ -17,6 +17,7 @@
 
     @foreach ($lajur() as $ruangLajur)
         @php($alasanTutup = $tutup($ruangLajur, $tanggal))
+        @php($celahLajur = $celah($ruangLajur, $tanggal))
         <div class="grid grid-cols-[150px_minmax(0,1fr)] items-center py-1.25 max-desktop:grid-cols-[89px_minmax(0,1fr)]">
             <a class="group flex min-h-11 flex-col justify-center" href="{{ $url(['view' => 'mingguan', 'ruangan_id' => $ruangLajur->id]) }}" data-tetap title="Lihat {{ $ruangLajur->nama }} seminggu">
                 <b class="font-judul leading-[1.3] font-semibold transition-colors duration-200 group-hover:text-biru">{{ $ruangLajur->nama_singkat }}</b>
@@ -25,7 +26,10 @@
             @if ($alasanTutup)
                 <div class="flex h-22.25 items-center rounded-21 bg-[#f7f6fa] px-5.25 text-redup">{{ $alasanTutup }}</div>
             @else
-                <div class="relative h-22.25 overflow-hidden rounded-21 bg-kabut bg-[linear-gradient(90deg,#fff_0_2px,transparent_2px)] bg-size-[calc(100%/6)_100%]">
+                <div
+                    @class(['relative h-22.25 overflow-hidden rounded-21 bg-kabut bg-[linear-gradient(90deg,#fff_0_2px,transparent_2px)] bg-size-[calc(100%/6)_100%]', 'cursor-pointer touch-pan-y select-none' => $celahLajur])
+                    @if ($celahLajur) data-celah="{{ json_encode($celahLajur) }}" @endif
+                >
                     @if ($kini !== null)
                         <span class="pointer-events-none absolute inset-y-0 w-0.5 bg-tinta" style="left:{{ $kini }}%"></span>
                     @endif
@@ -36,6 +40,7 @@
             @endif
         </div>
     @endforeach
+    <x-jadwal.petunjuk-pesan :status="$petunjukPesan()">Tarik di jam yang kosong untuk meminjam ruangan.</x-jadwal.petunjuk-pesan>
 </div>
 
 <div class="lg:hidden">
@@ -44,6 +49,7 @@
             <x-jadwal.sumbu />
             @include('components.papan-jadwal.kolom', ['ruangKolom' => $ruang, 'hari' => $tanggal])
         </div>
+        <x-jadwal.petunjuk-pesan :status="$petunjukPesan()">Ketuk jam yang kosong untuk meminjam ruangan.</x-jadwal.petunjuk-pesan>
     @elseif ($kegiatan->isNotEmpty())
         <div class="grid grid-cols-2 gap-3.25 max-md:grid-cols-1 max-md:gap-2">
             @foreach ($kegiatan as $acara)

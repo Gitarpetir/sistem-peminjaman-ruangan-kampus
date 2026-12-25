@@ -22,6 +22,7 @@
         @include('components.papan-jadwal.kolom', ['ruangKolom' => $ruang])
     @endforeach
 </div>
+<x-jadwal.petunjuk-pesan class="max-lg:hidden" :status="$petunjukPesan()">Tarik di jam yang kosong untuk meminjam {{ $ruang->nama_singkat }}.</x-jadwal.petunjuk-pesan>
 
 <div class="grid gap-5.25 lg:hidden">
     @foreach ($seminggu as $hari)
