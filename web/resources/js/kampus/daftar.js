@@ -37,7 +37,7 @@ function buatPencarian(daftar) {
     masukan.addEventListener('input', () => {
         const kata = masukan.value.trim().toLowerCase();
         [...daftar.children].forEach((tombol) => {
-            tombol.hidden = !tombol.textContent.toLowerCase().includes(kata);
+            tombol.hidden = ![...tombol.children].some((bagian) => bagian.textContent.toLowerCase().includes(kata));
         });
     });
     masukan.addEventListener('keydown', (kejadian) => {

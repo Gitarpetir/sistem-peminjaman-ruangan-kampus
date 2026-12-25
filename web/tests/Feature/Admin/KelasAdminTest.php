@@ -185,6 +185,27 @@ class KelasAdminTest extends AuthDatabaseTestCase
         ]);
     }
 
+    public function test_praktikum_memakai_kelas_teorinya(): void
+    {
+        $semester = $this->buatSemester();
+        $teori = $this->buatMk();
+        $praktikum = $this->buatMk('TI101P', 'Praktikum Basis Data', 'praktikum', $teori->id);
+        $lama = Kelas::create(['semester_id' => $semester->id, 'mata_kuliah_id' => $praktikum->id, 'nama' => 'Reguler']);
+        $this->actingAs(User::factory()->admin()->create());
+        $data = ['semester_id' => $semester->id, 'mata_kuliah_id' => $praktikum->id, 'nama' => 'Paralel 1'];
+
+        $this->get(self::URL.'/tambah')->assertOk()->assertSee('TI101')->assertDontSee('TI101P');
+        $this->post(self::URL, $data)->assertSessionHasErrors([
+            'mata_kuliah_id' => 'Pilih mata kuliah yang tersedia. Praktikum ikut di kelas mata kuliah teorinya.',
+        ]);
+        $this->postJson(self::URL, [...$data, 'mata_kuliah_id' => 999])->assertJsonValidationErrors('mata_kuliah_id');
+        $this->postJson(self::URL, [...$data, 'mata_kuliah_id' => $teori->id])->assertCreated();
+
+        $this->putJson(self::URL."/$lama->id", $data)->assertOk();
+        $this->putJson(self::URL."/$lama->id", [...$data, 'mata_kuliah_id' => $teori->id, 'nama' => 'Paralel 2'])->assertOk();
+        $this->putJson(self::URL."/$lama->id", $data)->assertJsonValidationErrors('mata_kuliah_id');
+    }
+
     public function test_hapus_kelas_tanpa_riwayat_berhasil_dan_mencatat_log(): void
     {
         $admin = User::factory()->admin()->create();

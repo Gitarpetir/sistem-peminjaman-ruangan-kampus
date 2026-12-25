@@ -113,6 +113,7 @@ class KelasService
                 ->orderByDesc('id')
                 ->get(['id', 'tahun_akademik', 'jenis', 'aktif']),
             'mataKuliahs' => MataKuliah::query()
+                ->whereNull('teori_id')
                 ->with(['teori:id,kode,nama', 'praktikum:id,kode,nama,teori_id'])
                 ->orderBy('kode')
                 ->get(['id', 'kode', 'nama', 'sks', 'jenis', 'kategori', 'teori_id']),
