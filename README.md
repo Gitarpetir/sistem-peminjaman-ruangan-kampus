@@ -200,7 +200,15 @@ php artisan route:list
 npm run build
 ```
 
-Instalasi awal siap jika migration sudah berstatus `Ran`, daftar rute dapat dibaca, dan build selesai tanpa kesalahan. Tabel fitur dan data awal akan tersedia sesuai perkembangan proyek.
+Instalasi awal siap jika migration sudah berstatus `Ran`, daftar rute dapat dibaca, dan build selesai tanpa kesalahan.
+
+Isi data awal prodi berupa semester aktif, 8 ruangan beserta fasilitasnya, dan 68 mata kuliah.
+
+```powershell
+php artisan db:seed
+```
+
+Perintah ini aman diulang. Ruangan dan semester aktif yang sudah diubah admin tidak ditimpa. Akun untuk mencoba login dibuat terpisah melalui [seeder akun lokal](docs/Rancangan-Seeder-Autentikasi-Lokal.md).
 
 ## Menjalankan aplikasi
 
