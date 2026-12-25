@@ -16,13 +16,23 @@ class SaringanRuangan extends Component
         public string $alamat,
         public Collection $daftarFasilitas,
         public array $daftarKapasitas,
+        public bool $denganStatus = false,
     ) {
-        $this->filter = array_filter(request()->only(['q', 'jenis', 'kapasitas_min', 'fasilitas', 'komputer']), filled(...));
+        $this->filter = array_filter(request()->only(['q', 'jenis', 'kapasitas_min', 'fasilitas', 'komputer', ...($denganStatus ? ['status'] : [])]), filled(...));
     }
 
     public function render(): View
     {
         return view('components.saringan-ruangan');
+    }
+
+    public static function pilihanStatus(): array
+    {
+        return [
+            ['nilai' => '', 'teks' => 'Semua status'],
+            ['nilai' => 'aktif', 'teks' => 'Aktif'],
+            ['nilai' => 'nonaktif', 'teks' => 'Nonaktif'],
+        ];
     }
 
     public static function pilihanJenis(string $semua = 'Semua jenis'): array
@@ -75,7 +85,7 @@ class SaringanRuangan extends Component
 
     public function jumlahSaringan(): int
     {
-        return $this->jumlahFasilitas() + count(array_intersect_key($this->filter, array_flip(['jenis', 'kapasitas_min'])));
+        return $this->jumlahFasilitas() + count(array_intersect_key($this->filter, array_flip(['jenis', 'kapasitas_min', 'status'])));
     }
 
     public function memilihFasilitas(int $id): bool
