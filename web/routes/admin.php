@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\MahasiswaController;
 use App\Http\Controllers\Admin\PjController;
 use App\Http\Controllers\Admin\RuanganController;
 use App\Http\Controllers\Admin\SemesterController;
+use App\Http\Controllers\KalenderController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', DashboardController::class)->name('dashboard');
@@ -54,7 +55,9 @@ Route::prefix('ruangan')->name('ruangan.')->group(function () {
 
 Route::prefix('jadwal')->name('jadwal.')->group(function () {
     Route::get('/', [JadwalController::class, 'index'])->name('index');
+    Route::get('/kalender', [KalenderController::class, 'admin'])->name('kalender');
     Route::get('/tambah', [JadwalController::class, 'create'])->name('create');
+    Route::get('/pratinjau', [JadwalController::class, 'pratinjau'])->name('pratinjau');
     Route::get('/impor', [ExcelJadwalController::class, 'create'])->name('impor');
     Route::post('/impor', [ExcelJadwalController::class, 'store'])->name('impor.store');
     Route::get('/template', [ExcelJadwalController::class, 'template'])->name('template');

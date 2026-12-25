@@ -44,11 +44,21 @@ class BentrokService
             ->values();
     }
 
-    public function ruanganTerisi(string $tanggal, string $jamMulai, string $jamSelesai): array
+    public function ruanganTerisi(array $tanggal, string $jamMulai, string $jamSelesai, array $abaikanPertemuan = []): array
     {
-        return $this->pertemuanBeririsan([$tanggal], $jamMulai, $jamSelesai)
+        if ($tanggal === []) {
+            return [];
+        }
+
+        $kolom = ['id', 'ruangan_id', 'tanggal'];
+
+        return $this->pertemuanBeririsan($tanggal, $jamMulai, $jamSelesai)
+            ->whereKeyNot($abaikanPertemuan)
+            ->get($kolom)
+            ->toBase()
+            ->concat($this->peminjamanBeririsan($tanggal, $jamMulai, $jamSelesai)->get($kolom))
+            ->filter(fn (Pertemuan|Peminjaman $kegiatan) => in_array($kegiatan->tanggal->toDateString(), $tanggal, true))
             ->pluck('ruangan_id')
-            ->concat($this->peminjamanBeririsan([$tanggal], $jamMulai, $jamSelesai)->pluck('ruangan_id'))
             ->unique()
             ->values()
             ->all();

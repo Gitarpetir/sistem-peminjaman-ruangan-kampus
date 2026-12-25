@@ -50,7 +50,7 @@ class MenuService
         return [
             $this->butir('Beranda', 'beranda', 'admin.dashboard'),
             $this->butir('Pengajuan', 'pengajuan', 'admin.pj.pengajuan', ['admin.pj.*']) + ['jumlah' => $this->pengajuanMenunggu()],
-            $this->butir('Jadwal', 'jadwal', 'admin.jadwal.index', ['admin.jadwal.*']),
+            $this->butir('Jadwal', 'jadwal', 'admin.jadwal.kalender', ['admin.jadwal.*']),
             $this->butir('Kelas', 'kelas', 'admin.kelas.index', ['admin.kelas.*', 'admin.semester.*']),
             $this->butir('Ruangan', 'ruangan', 'admin.ruangan.index', ['admin.ruangan.*']),
             $this->butir('Pengguna', 'pengguna', 'admin.mahasiswa.index', ['admin.mahasiswa.*', 'admin.dosen.*']),

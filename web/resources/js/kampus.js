@@ -10,7 +10,9 @@ import { pasangLorong } from './kampus/lorong';
 import { pasangMasuk } from './kampus/masuk';
 import { pasangPemilih } from './kampus/pemilih';
 import { pasangIntipSandi } from './kampus/sandi';
+import { pasangSusunJadwal } from './kampus/susun-jadwal';
 import { pasangTumpukan } from './kampus/tumpukan';
+import { pasangUnggah } from './kampus/unggah';
 
 pasangIntipSandi();
 pasangMasuk();
@@ -24,4 +26,6 @@ pasangCari();
 pasangTumpukan();
 pasangFasilitasBaru();
 pasangIsianWaktu();
+pasangUnggah();
+pasangSusunJadwal();
 tampilkanKabarAwal();

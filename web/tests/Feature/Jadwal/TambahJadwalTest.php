@@ -105,7 +105,7 @@ class TambahJadwalTest extends JadwalTestCase
             'sebelum jam buka' => [['jam_mulai' => '05:59'], 'jam_mulai'],
             'melewati jam tutup' => [['jam_mulai' => '16:21'], 'jam_mulai'],
             'melewati tengah malam' => [['jam_mulai' => '23:30'], 'jam_mulai'],
-            'format jam salah' => [['jam_mulai' => '8.00'], 'jam_mulai'],
+            'format jam salah' => [['jam_mulai' => 'pukul 8'], 'jam_mulai'],
             'selesai sebelum mulai' => [['jenis_kegiatan' => 'praktikum', 'jam_mulai' => '10:00', 'jam_selesai' => '09:00'], 'jam_mulai'],
             'selesai sama dengan mulai' => [['jenis_kegiatan' => 'praktikum', 'jam_mulai' => '10:00', 'jam_selesai' => '10:00'], 'jam_mulai'],
         ];

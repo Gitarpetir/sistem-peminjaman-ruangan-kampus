@@ -26,7 +26,7 @@
         <section>
             <div class="mb-3.25 flex items-center justify-between gap-3.25">
                 <h2>Berlangsung dan berikutnya</h2>
-                <x-kampus.taut :href="route('admin.jadwal.index')">Buka jadwal</x-kampus.taut>
+                <x-kampus.taut :href="route('admin.jadwal.kalender')">Buka jadwal</x-kampus.taut>
             </div>
             @forelse ($kegiatan as $butir)
                 <x-kampus.baris :judul="$butir['mata_kuliah'] ?? $butir['keperluan']" :keterangan="$butir['ruangan'].', selesai '.$butir['jam_selesai']">

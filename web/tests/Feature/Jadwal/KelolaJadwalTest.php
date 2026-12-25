@@ -56,14 +56,53 @@ class KelolaJadwalTest extends JadwalTestCase
         }
     }
 
-    public function test_halaman_menampilkan_404_sampai_view_tersedia(): void
+    public function test_halaman_daftar_memakai_semester_aktif_dan_menutup_jadwal_lama(): void
     {
         $jadwal = $this->buatJadwal();
+        $this->buatJadwal(['hari' => 2]);
 
-        foreach (['', '/tambah', "/{$jadwal->id}/edit"] as $alamat) {
-            $view = $alamat === '' ? 'admin.jadwal.index' : 'admin.jadwal.form';
-            $this->get(self::URL.$alamat)->assertStatus(view()->exists($view) ? 200 : 404);
-        }
+        $this->get(self::URL.'?hari=1')->assertOk()
+            ->assertSee(['Basis Data, Paralel 1', 'A12, 08.00–09.40'])
+            ->assertSee(route('admin.jadwal.edit', $jadwal))
+            ->assertViewHas('filter', fn (array $filter) => $filter['semester_id'] === $this->semester->id)
+            ->assertViewHas('jadwals', fn ($jadwals) => $jadwals->total() === 1);
+        $this->get(self::URL.'?q=zzz')->assertSee('Tidak ada yang cocok');
+
+        $this->pindahWaktu('2026-12-19 08:00');
+        $this->get(self::URL)->assertSee('Basis Data, Paralel 1')->assertDontSee(route('admin.jadwal.edit', $jadwal));
+    }
+
+    public function test_daftar_hanya_memuat_versi_jadwal_terbaru(): void
+    {
+        $lama = $this->buatJadwal();
+        $baru = $lama->replicate()->fill(['menggantikan_id' => $lama->id, 'hari' => 3]);
+        $baru->save();
+
+        $this->assertSame([$baru->id], array_column($this->getJson(self::URL)->json('data'), 'id'));
+    }
+
+    public function test_formulir_mengunci_kelas_setelah_ada_pertemuan_yang_berlangsung(): void
+    {
+        $jadwal = $this->buatJadwal();
+        $halaman = self::URL."/{$jadwal->id}/edit";
+
+        $this->get(self::URL.'/tambah')->assertOk()->assertSee('Simpan jadwal')->assertDontSee('Hapus jadwal');
+        $this->get($halaman)->assertOk()->assertSee('data-pilihan-kelas', false)->assertSee('Hapus jadwal');
+
+        $this->pindahWaktu('2026-09-01 09:00');
+        $this->get($halaman)->assertOk()->assertDontSee('data-pilihan-kelas', false)
+            ->assertSee('name="kelas_id" value="'.$this->kelas->id.'"', false);
+    }
+
+    public function test_kalender_admin_membuka_jadwal_tetap_dari_pertemuan_mendatang(): void
+    {
+        $ubah = fn (int $id) => trim(json_encode(route('admin.jadwal.edit', $id)), '"');
+        $jadwal = $this->buatJadwal();
+        $halaman = self::URL.'/kalender?tanggal=2026-08-24';
+
+        $this->get($halaman)->assertOk()->assertSee($ubah($jadwal->id));
+        $this->pindahWaktu('2026-08-25 09:00');
+        $this->get($halaman)->assertOk()->assertSee('Basis Data')->assertDontSee($ubah($jadwal->id));
     }
 
     public function test_sebelum_semester_mulai_seluruh_pertemuan_disusun_ulang(): void
@@ -286,5 +325,6 @@ class KelolaJadwalTest extends JadwalTestCase
             ->assertSessionHas('error')
             ->assertSessionHas('bentrok', fn (array $bentrok) => count($bentrok) === 17)
             ->assertSessionHasInput('jam_mulai', '08:00');
+        $this->get(self::URL.'/tambah')->assertSee(['Bentrok pada 17 tanggal', 'dan 14 lagi']);
     }
 }

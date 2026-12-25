@@ -21,16 +21,18 @@ class JadwalController extends Controller
     public function index(JadwalRequest $request): JsonResponse|View
     {
         $filter = $request->safe()->except('page');
-        $jadwals = $this->jadwal->daftar($filter);
 
         if ($request->expectsJson()) {
-            return response()->json($jadwals);
+            return response()->json($this->jadwal->daftar($filter));
         }
 
-        return $this->tampilkanJikaTersedia('admin.jadwal.index', [
-            'jadwals' => $jadwals,
+        $pilihan = $this->jadwal->pilihanFilter();
+        $filter['semester_id'] ??= $pilihan['semesters']->first()?->id;
+
+        return view('admin.jadwal.index', [
+            'jadwals' => $this->jadwal->daftar($filter),
             'filter' => $filter,
-            ...$this->jadwal->pilihanFilter(),
+            ...$pilihan,
         ]);
     }
 
@@ -42,6 +44,17 @@ class JadwalController extends Controller
     public function edit(int $jadwal): View
     {
         return $this->formulir($this->jadwal->detail($jadwal));
+    }
+
+    public function pratinjau(JadwalRequest $request): JsonResponse
+    {
+        $hasil = $this->jadwal->pratinjau($request->validated());
+
+        return response()->json([
+            'jam_selesai' => str_replace(':', '.', substr($hasil['jadwal']->jam_selesai, 0, 5)),
+            'status' => $hasil['status'],
+            'isi' => view('admin.jadwal.pratinjau', $hasil)->render(),
+        ]);
     }
 
     public function store(JadwalRequest $request): JsonResponse|RedirectResponse
@@ -96,8 +109,9 @@ class JadwalController extends Controller
 
     private function formulir(?JadwalUtama $jadwal = null): View
     {
-        return $this->tampilkanJikaTersedia('admin.jadwal.form', [
+        return view('admin.jadwal.form', [
             'jadwal' => $jadwal,
+            'bisaGantiKelas' => ! $jadwal || $this->jadwal->bisaGantiKelas($jadwal),
             ...$this->jadwal->pilihanFormulir(),
         ]);
     }
@@ -105,12 +119,5 @@ class JadwalController extends Controller
     private function kembaliKeDaftar(string $pesan): RedirectResponse
     {
         return to_route('admin.jadwal.index')->with('success', $pesan);
-    }
-
-    private function tampilkanJikaTersedia(string $view, array $data): View
-    {
-        abort_unless(view()->exists($view), 404);
-
-        return view($view, $data);
     }
 }

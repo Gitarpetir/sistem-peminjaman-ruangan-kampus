@@ -181,10 +181,13 @@ class ImporJadwalTest extends JadwalTestCase
     public function test_formulir_web_menampilkan_hasil_atau_kesalahan(): void
     {
         $halaman = self::URL.'/impor';
-        $this->get($halaman)->assertStatus(view()->exists('admin.jadwal.impor') ? 200 : 404);
+        $this->get($halaman)->assertOk()->assertSee(['Impor jadwal', 'Unduh template']);
 
         $kirim = fn (array $baris) => $this->from($halaman)->post($halaman, ['semester_id' => $this->semester->id, 'file' => $this->berkas($baris)]);
         $kirim([self::KULIAH, self::KULIAH])->assertRedirect($halaman)->assertSessionHasErrors('baris.3.jam_mulai');
+        $this->followingRedirects();
+        $kirim([self::KULIAH, self::KULIAH])->assertSee(['1 isian perlu diperbaiki', 'Baris 3, Jam Mulai: Bentrok dengan Basis Data']);
+        $this->followRedirects = false;
         $kirim([self::KULIAH])->assertRedirect(self::URL.'?semester_id='.$this->semester->id)->assertSessionHas('success', '1 jadwal berhasil diimpor.');
     }
 

@@ -27,7 +27,7 @@ class KetersediaanService
         }
 
         [$mulai, $selesai] = ["$jamMulai:00", "$jamSelesai:00"];
-        $terisi = $this->bentrok->ruanganTerisi($tanggal->toDateString(), $mulai, $selesai);
+        $terisi = $this->bentrok->ruanganTerisi([$tanggal->toDateString()], $mulai, $selesai);
 
         return $this->ruangan->daftar([...$filter, 'status' => 'aktif'])
             ->toBase()

@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -34,6 +37,17 @@ class JadwalUtama extends Model
             'berlaku_mulai' => 'date',
             'berlaku_sampai' => 'date',
         ];
+    }
+
+    protected function rentangJam(): Attribute
+    {
+        return Attribute::get(fn () => str_replace(':', '.', substr($this->jam_mulai, 0, 5).'–'.substr($this->jam_selesai, 0, 5)));
+    }
+
+    #[Scope]
+    protected function terbaru(Builder $query): void
+    {
+        $query->whereNotIn('id', self::withTrashed()->whereNotNull('menggantikan_id')->select('menggantikan_id'));
     }
 
     public function kelas(): BelongsTo

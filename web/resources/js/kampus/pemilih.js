@@ -1,6 +1,8 @@
 import { bukaDaftar } from './daftar';
 import { pindah } from './gulir';
 
+const BATAS_TANPA_CARI = 12;
+
 export function pasangPemilih() {
     document.addEventListener('click', ({ target }) => {
         const tombol = target.closest('[data-pemilih]');
@@ -14,6 +16,7 @@ export function pasangPemilih() {
             label,
             pilihan,
             kini,
+            bisaCari: pilihan.length > BATAS_TANPA_CARI,
             pakai: (nilai) => {
                 if (nilai === kini) return;
                 if (!masukan) return pindah(nilai);
