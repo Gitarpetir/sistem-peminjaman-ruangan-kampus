@@ -139,6 +139,7 @@ class KalenderService
             'kelas' => $jadwal->kelas->nama,
             'pj' => $pj?->name,
             ...($this->bolehUbahJadwal($pertemuan, $pengguna) ? ['jadwal_id' => $jadwal->id] : []),
+            ...($this->bolehPindahkan($pertemuan, $pj, $pengguna) ? ['pertemuan_id' => $pertemuan->id] : []),
             'keterangan_perubahan' => $pertemuan->dipindahkan ? $this->keteranganPerubahan($pertemuan, $bolehLihatAlasan) : null,
         ];
     }
@@ -148,6 +149,13 @@ class KalenderService
         return $pengguna->role === User::ROLE_ADMIN
             && $pertemuan->jadwal->deleted_at === null
             && $pertemuan->tanggal->toDateString() >= today('Asia/Makassar')->toDateString();
+    }
+
+    private function bolehPindahkan(Pertemuan $pertemuan, ?User $pj, User $pengguna): bool
+    {
+        return $pj?->id === $pengguna->id
+            && $pertemuan->jadwal->deleted_at === null
+            && $pertemuan->mulai_pada->isFuture();
     }
 
     private function kegiatanPeminjaman(Peminjaman $peminjaman, User $pengguna): array
@@ -181,8 +189,7 @@ class KalenderService
 
     private function keteranganPerubahan(Pertemuan $pertemuan, bool $denganAlasan): string
     {
-        $perpindahan = $pertemuan->perpindahan->where('status', 'berlaku')->sortBy('id');
-        $pertama = $perpindahan->first();
+        $pertama = $pertemuan->asal;
         if ($pertama === null) {
             return 'Dipindahkan sementara dari jadwal utama.';
         }
@@ -190,7 +197,7 @@ class KalenderService
         return "Dipindahkan dari {$this->tanggalLengkap($pertama->tanggal_asal)}"
             ." pukul {$this->jam($pertama->jam_mulai_asal)}–{$this->jam($pertama->jam_selesai_asal)} WITA"
             ." di {$pertama->ruanganAsal->nama}."
-            .($denganAlasan ? " Alasan: {$perpindahan->last()->alasan}" : '');
+            .($denganAlasan ? " Alasan: {$pertemuan->perpindahan->where('status', 'berlaku')->sortByDesc('id')->first()->alasan}" : '');
     }
 
     private function tanggalLengkap(CarbonInterface $tanggal): string

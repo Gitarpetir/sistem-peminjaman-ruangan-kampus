@@ -44,7 +44,7 @@ class BentrokService
             ->values();
     }
 
-    public function ruanganTerisi(array $tanggal, string $jamMulai, string $jamSelesai, array $abaikanPertemuan = []): array
+    public function ruanganTerisi(array $tanggal, string $jamMulai, string $jamSelesai, array $abaikanPertemuan = [], bool $denganPeminjaman = true): array
     {
         if ($tanggal === []) {
             return [];
@@ -56,12 +56,21 @@ class BentrokService
             ->whereKeyNot($abaikanPertemuan)
             ->get($kolom)
             ->toBase()
-            ->concat($this->peminjamanBeririsan($tanggal, $jamMulai, $jamSelesai)->get($kolom))
+            ->concat($denganPeminjaman ? $this->peminjamanBeririsan($tanggal, $jamMulai, $jamSelesai)->get($kolom) : [])
             ->filter(fn (Pertemuan|Peminjaman $kegiatan) => in_array($kegiatan->tanggal->toDateString(), $tanggal, true))
             ->pluck('ruangan_id')
             ->unique()
             ->values()
             ->all();
+    }
+
+    public function peminjaman(array $tanggal, string $jamMulai, string $jamSelesai): Collection
+    {
+        return $this->peminjamanBeririsan($tanggal, $jamMulai, $jamSelesai)
+            ->with(['verifikasiSurat', 'ruangan', 'pemohon'])
+            ->orderBy('id')
+            ->get()
+            ->toBase();
     }
 
     public function waktuTerisi(string $tanggal): Collection

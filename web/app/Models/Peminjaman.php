@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Carbon\CarbonInterface;
+use App\Models\Concerns\MemilikiWaktu;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Peminjaman extends Model
 {
+    use MemilikiWaktu;
+
     public const STATUS = ['menunggu', 'disetujui', 'ditolak', 'dibatalkan', 'dialihkan', 'selesai'];
 
     public const STATUS_BERJALAN = ['menunggu', 'disetujui'];
@@ -40,26 +42,6 @@ class Peminjaman extends Model
             'diputuskan_pada' => 'datetime',
             'dibatalkan_pada' => 'datetime',
         ];
-    }
-
-    protected function rentangJam(): Attribute
-    {
-        return Attribute::get(fn () => str_replace(':', '.', substr($this->jam_mulai, 0, 5).'–'.substr($this->jam_selesai, 0, 5)));
-    }
-
-    protected function waktuLengkap(): Attribute
-    {
-        return Attribute::get(fn () => $this->tanggal->copy()->locale('id')->translatedFormat('l, j F').', '.$this->rentang_jam);
-    }
-
-    protected function mulaiPada(): Attribute
-    {
-        return Attribute::get(fn (): CarbonInterface => $this->tanggal->copy()->setTimeFromTimeString($this->jam_mulai));
-    }
-
-    protected function selesaiPada(): Attribute
-    {
-        return Attribute::get(fn (): CarbonInterface => $this->tanggal->copy()->setTimeFromTimeString($this->jam_selesai));
     }
 
     protected function statusKini(): Attribute

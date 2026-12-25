@@ -8,7 +8,7 @@
                 <input class="sr-only" type="radio" name="ruangan_id" value="{{ $ruangan->id }}" required @checked($ruangan->id === (int) $kini)>
                 <b class="font-judul font-semibold">{{ $ruangan->nama_singkat }}</b>
                 <span class="text-kecil text-redup">{{ $ruangan->kapasitas }} orang</span>
-                <small class="min-h-5.25 text-kecil font-medium text-redup group-data-[status=Kosong]:text-hijau group-data-[status=Terisi]:text-merah" data-status-ruang></small>
+                <small class="min-h-5.25 text-kecil font-medium text-redup group-data-[status=Kosong]:text-hijau group-data-[status=Terisi]:text-merah group-data-[status=Dipinjam]:text-[#8a5a00]" data-status-ruang></small>
             </label>
         @endforeach
     </div>

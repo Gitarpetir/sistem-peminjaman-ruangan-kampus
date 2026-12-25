@@ -2,7 +2,7 @@
 
 @section('title', 'Mata kuliah saya')
 @section('header', 'Mata kuliah saya')
-@section('subheader', 'Pilih pertemuan untuk melihat rinciannya.')
+@section('subheader', 'Pilih pertemuan untuk melihat atau memindahkannya.')
 
 @section('header-actions')
     <x-kampus.tombol jenis="terang" :href="route('mahasiswa.pj.pengajuan')">Ajukan diri di kelas lain</x-kampus.tombol>

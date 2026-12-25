@@ -14,7 +14,7 @@
         </span>
     @endforeach
     <div class="grid gap-3.25 px-8.5 pt-2 pb-8.5 max-md:self-center max-md:py-5.25 max-md:pr-5.25 max-md:pl-0" aria-live="polite">
-        <p class="font-judul text-sub leading-[1.25] font-semibold group-data-[nilai=baik]/pratinjau:text-kuning group-data-[nilai=buruk]/pratinjau:text-[#ffb3a8]" data-pesan>{{ $petunjuk }}</p>
+        <p class="font-judul text-sub leading-[1.25] font-semibold group-data-[nilai=baik]/pratinjau:text-kuning group-data-[nilai=awas]/pratinjau:text-kuning-muda group-data-[nilai=buruk]/pratinjau:text-[#ffb3a8]" data-pesan>{{ $petunjuk }}</p>
         <p class="text-lavender tabular-nums empty:hidden" data-waktu></p>
         <p class="text-kecil text-kuning-muda empty:hidden" data-catatan></p>
     </div>
