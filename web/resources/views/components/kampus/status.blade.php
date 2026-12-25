@@ -3,7 +3,7 @@
 @php
     $warna = match (Str::lower($nama)) {
         'menunggu' => 'before:bg-kuning before:ring-4 before:ring-kuning-muda',
-        'disetujui', 'aktif' => 'before:bg-hijau',
+        'disetujui', 'aktif', 'berlangsung' => 'before:bg-hijau',
         'ditolak', 'dialihkan' => 'before:bg-merah',
         default => 'before:bg-[#9f99b5]',
     };

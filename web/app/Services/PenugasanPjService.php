@@ -190,7 +190,7 @@ class PenugasanPjService
         });
     }
 
-    public function riwayat(?int $semesterId = null, ?int $mahasiswaId = null): LengthAwarePaginator
+    public function riwayat(?int $semesterId = null, ?int $mahasiswaId = null, ?string $cari = null): LengthAwarePaginator
     {
         $role = Auth::user()?->role;
         abort_unless(in_array($role, ['admin', 'mahasiswa'], true), 403);
@@ -203,7 +203,14 @@ class PenugasanPjService
         return DB::table('log_aktivitas')->where('jenis_tindakan', 'like', 'pj.%')
             ->when($semesterId !== null, fn ($q) => $q->where('semester_id', $semesterId))
             ->when($mahasiswaId !== null, fn ($q) => $q->where('pengguna_terkait_id', $mahasiswaId))
+            ->when(filled($cari), fn ($q) => $q->whereIn('pengguna_terkait_id', DB::table('users')->select('id')
+                ->whereRaw("(name LIKE ? ESCAPE '!' OR username LIKE ? ESCAPE '!')", array_fill(0, 2, $this->polaCari($cari)))))
             ->orderByDesc('created_at')->orderByDesc('id')->paginate(25);
+    }
+
+    private function polaCari(string $cari): string
+    {
+        return '%'.strtr($cari, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
     }
 
     private function pelaku(string $role): int

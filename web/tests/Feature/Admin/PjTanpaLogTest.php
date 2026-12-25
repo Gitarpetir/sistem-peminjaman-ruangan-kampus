@@ -36,7 +36,7 @@ class PjTanpaLogTest extends AuthDatabaseTestCase
             $url = '/admin/pj/'.$tab;
             $this->actingAs($mhs)->get($url)->assertForbidden();
             $this->actingAs($admin)->get($url)->assertOk()->assertSee('Pencatatan aktivitas belum tersedia')
-                ->assertDontSee('data-modal-open=', false);
+                ->assertDontSee('name="alasan"', false);
         }
         $this->getJson('/admin/pj/pengajuan')->assertOk()->assertJsonPath('total', 1);
         $this->getJson('/admin/pj/aktif')->assertOk()->assertJsonPath('total', 1);

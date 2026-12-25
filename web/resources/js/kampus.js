@@ -9,6 +9,7 @@ import { pasangLorong } from './kampus/lorong';
 import { pasangMasuk } from './kampus/masuk';
 import { pasangPemilih } from './kampus/pemilih';
 import { pasangIntipSandi } from './kampus/sandi';
+import { pasangTumpukan } from './kampus/tumpukan';
 
 pasangIntipSandi();
 pasangMasuk();
@@ -19,5 +20,6 @@ pasangGulir();
 pasangPemilih();
 pasangJadwal();
 pasangCari();
+pasangTumpukan();
 pasangIsianWaktu();
 tampilkanKabarAwal();

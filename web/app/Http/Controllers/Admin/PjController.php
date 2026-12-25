@@ -33,7 +33,7 @@ class PjController extends Controller
     {
         $filter = $request->validated();
         $hasil = $this->pj->logTersedia()
-            ? $this->pj->riwayat($filter['semester_id'] ?? null, $filter['mahasiswa_id'] ?? null)->appends($filter)
+            ? $this->pj->riwayat($filter['semester_id'] ?? null, $filter['mahasiswa_id'] ?? null, $filter['q'] ?? null)->appends($filter)
             : null;
 
         return $this->halaman($request, 'riwayat', $hasil);
@@ -46,7 +46,7 @@ class PjController extends Controller
         }
 
         return view('admin.pj.index', [
-            'tab' => $tab, 'hasil' => $hasil, 'filter' => $request->validated(),
+            'tab' => $tab, 'hasil' => $hasil, 'filter' => $request->safe()->except('page'),
             'peringatan' => $this->pj->logTersedia() ? null : PenugasanPjService::LOG_BELUM_TERSEDIA,
         ] + $this->daftar->pilihan($tab, $hasil));
     }
