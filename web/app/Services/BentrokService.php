@@ -15,12 +15,11 @@ class BentrokService
             return collect();
         }
 
-        $pertemuan = $this->beririsan(Pertemuan::query(), $tanggal, $jamMulai, $jamSelesai)
+        $pertemuan = $this->pertemuanBeririsan($tanggal, $jamMulai, $jamSelesai)
             ->where(fn (Builder $query) => $query
                 ->where('ruangan_id', $ruanganId)
                 ->when($kelasId, fn (Builder $query) => $query->orWhereRelation('jadwal', 'kelas_id', $kelasId)))
             ->whereKeyNot($abaikanPertemuan)
-            ->whereHas('jadwal', fn (Builder $query) => $query->whereNull('deleted_at'))
             ->with(['jadwal.kelas:id,nama', 'jadwal.mataKuliah:id,nama', 'ruangan:id,nama'])
             ->get()
             ->toBase()
@@ -31,9 +30,8 @@ class BentrokService
                 $pertemuan->ruangan_id === $ruanganId ? 'ruangan' : 'kelas',
             ));
 
-        $peminjaman = $this->beririsan(Peminjaman::query(), $tanggal, $jamMulai, $jamSelesai)
+        $peminjaman = $this->peminjamanBeririsan($tanggal, $jamMulai, $jamSelesai)
             ->where('ruangan_id', $ruanganId)
-            ->where('status', 'disetujui')
             ->with('ruangan:id,nama')
             ->get()
             ->toBase()
@@ -44,6 +42,27 @@ class BentrokService
             ->whereIn('tanggal', $tanggal)
             ->sortBy(['tanggal', 'jam_mulai'])
             ->values();
+    }
+
+    public function ruanganTerisi(string $tanggal, string $jamMulai, string $jamSelesai): array
+    {
+        return $this->pertemuanBeririsan([$tanggal], $jamMulai, $jamSelesai)
+            ->pluck('ruangan_id')
+            ->concat($this->peminjamanBeririsan([$tanggal], $jamMulai, $jamSelesai)->pluck('ruangan_id'))
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    private function pertemuanBeririsan(array $tanggal, string $jamMulai, string $jamSelesai): Builder
+    {
+        return $this->beririsan(Pertemuan::query(), $tanggal, $jamMulai, $jamSelesai)
+            ->whereHas('jadwal', fn (Builder $query) => $query->whereNull('deleted_at'));
+    }
+
+    private function peminjamanBeririsan(array $tanggal, string $jamMulai, string $jamSelesai): Builder
+    {
+        return $this->beririsan(Peminjaman::query(), $tanggal, $jamMulai, $jamSelesai)->where('status', 'disetujui');
     }
 
     private function beririsan(Builder $query, array $tanggal, string $jamMulai, string $jamSelesai): Builder
