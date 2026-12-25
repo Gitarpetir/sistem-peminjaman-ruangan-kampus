@@ -17,6 +17,79 @@ class LogAktivitas extends Model
 {
     public const UPDATED_AT = null;
 
+    public const JENIS = [
+        'peminjaman' => 'Peminjaman',
+        'jadwal' => 'Jadwal',
+        'pj' => 'PJ',
+        'ruangan' => 'Ruangan',
+        'kelas' => 'Kelas',
+        'semester' => 'Semester',
+        'akun' => 'Akun',
+    ];
+
+    public const JENIS_MAHASISWA = ['peminjaman', 'jadwal', 'pj'];
+
+    public const TINDAKAN = [
+        'peminjaman' => [
+            'peminjaman.diajukan' => 'Peminjaman diajukan',
+            'peminjaman.disetujui' => 'Peminjaman disetujui',
+            'peminjaman.ditolak' => 'Peminjaman ditolak',
+            'peminjaman.dibatalkan' => 'Peminjaman dibatalkan',
+            'peminjaman.dialihkan' => 'Peminjaman dialihkan',
+            'peminjaman.selesai' => 'Peminjaman selesai',
+            'surat.diverifikasi' => 'Surat peminjaman diverifikasi',
+            'surat.dicabut' => 'Verifikasi surat dicabut',
+        ],
+        'jadwal' => [
+            'jadwal.dibuat' => 'Jadwal ditambahkan',
+            'jadwal.diubah' => 'Jadwal diubah',
+            'jadwal.dihapus' => 'Jadwal dihapus',
+            'jadwal.diimpor' => 'Jadwal diimpor dari Excel',
+            'pertemuan.dipindahkan' => 'Pertemuan dipindahkan',
+            'pertemuan.dikembalikan' => 'Pertemuan kembali ke jadwal asal',
+            'jadwal_permanen.diajukan' => 'Perubahan jadwal tetap diajukan',
+            'jadwal_permanen.disetujui' => 'Perubahan jadwal tetap disetujui',
+            'jadwal_permanen.ditolak' => 'Perubahan jadwal tetap ditolak',
+            'jadwal_permanen.dibatalkan' => 'Perubahan jadwal tetap dibatalkan',
+        ],
+        'pj' => [
+            'pj.diajukan' => 'Pengajuan PJ dikirim',
+            'pj.disetujui' => 'Pengajuan PJ disetujui',
+            'pj.ditolak' => 'Pengajuan PJ ditolak',
+            'pj.dibatalkan' => 'Pengajuan PJ dibatalkan',
+            'pj.mundur' => 'Berhenti sebagai PJ',
+            'pj.dicabut' => 'Tugas PJ dicabut',
+            'pj.semester_berganti' => 'Tugas PJ selesai',
+        ],
+        'ruangan' => [
+            'ruangan.dibuat' => 'Ruangan ditambahkan',
+            'ruangan.diubah' => 'Data ruangan diubah',
+            'ruangan.diaktifkan' => 'Ruangan diaktifkan',
+            'ruangan.dinonaktifkan' => 'Ruangan dinonaktifkan',
+        ],
+        'kelas' => [
+            'kelas.dibuat' => 'Kelas ditambahkan',
+            'kelas.diubah' => 'Data kelas diubah',
+            'kelas.dihapus' => 'Kelas dihapus',
+        ],
+        'semester' => [
+            'semester.dibuat' => 'Semester ditambahkan',
+            'semester.diubah' => 'Data semester diubah',
+            'semester.diaktifkan' => 'Semester diaktifkan',
+        ],
+        'akun' => [
+            'akun.mahasiswa.dibuat' => 'Akun mahasiswa ditambahkan',
+            'akun.mahasiswa.diubah' => 'Data mahasiswa diubah',
+            'akun.mahasiswa.diaktifkan' => 'Akun mahasiswa diaktifkan',
+            'akun.mahasiswa.dinonaktifkan' => 'Akun mahasiswa dinonaktifkan',
+            'akun.dosen.dibuat' => 'Akun dosen ditambahkan',
+            'akun.dosen.diubah' => 'Data dosen diubah',
+            'akun.dosen.kata_sandi_diubah' => 'Kata sandi dosen diganti',
+            'akun.dosen.diaktifkan' => 'Akun dosen diaktifkan',
+            'akun.dosen.dinonaktifkan' => 'Akun dosen dinonaktifkan',
+        ],
+    ];
+
     protected $table = 'log_aktivitas';
 
     protected $fillable = [
@@ -54,7 +127,13 @@ class LogAktivitas extends Model
 
     protected function namaTindakan(): Attribute
     {
-        return Attribute::get(fn () => Str::of($this->jenis_tindakan)->replace(['.', '_'], ' ')->ucfirst()->replaceMatches('/^Pj\b/', 'PJ')->toString());
+        return Attribute::get(fn () => self::TINDAKAN[$this->jenis][$this->jenis_tindakan]
+            ?? Str::of($this->jenis_tindakan)->replace(['.', '_'], ' ')->ucfirst()->replaceMatches('/^Pj\b/', 'PJ')->toString());
+    }
+
+    protected function jenis(): Attribute
+    {
+        return Attribute::get(fn () => collect(self::TINDAKAN)->search(fn (array $tindakan) => isset($tindakan[$this->jenis_tindakan])) ?: null);
     }
 
     /** Pengguna yang melakukan tindakan. NULL berarti sistem. */
@@ -66,6 +145,11 @@ class LogAktivitas extends Model
     public function penggunaTerkait(): BelongsTo
     {
         return $this->belongsTo(User::class, 'pengguna_terkait_id');
+    }
+
+    public function ruangan(): BelongsTo
+    {
+        return $this->belongsTo(Ruangan::class, 'ruangan_id');
     }
 
     public function semester(): BelongsTo

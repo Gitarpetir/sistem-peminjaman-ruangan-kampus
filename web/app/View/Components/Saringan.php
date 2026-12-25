@@ -11,9 +11,11 @@ class Saringan extends Component
 
     public function __construct(
         public string $alamat,
-        public string $petunjuk,
         array $filter,
+        public ?string $petunjuk = null,
         public array $pemilih = [],
+        public ?string $tanggal = null,
+        public bool $ringkas = false,
     ) {
         $this->filter = array_filter($filter, filled(...));
     }
@@ -30,10 +32,14 @@ class Saringan extends Component
         return $this->alamat.($isian ? "?{$isian}" : '');
     }
 
-    public function pilihan(string $kolom, array $pilihan): array
+    public function pilihan(string $kolom, array $pilihan, string $label): array
     {
         return collect($pilihan)
-            ->map(fn (string $teks, string|int $nilai) => ['nilai' => $this->url($kolom, $nilai), 'teks' => $teks])
+            ->map(fn (string $teks, string|int $nilai) => [
+                'nilai' => $this->url($kolom, $nilai),
+                'teks' => $teks,
+                ...($this->ringkas ? ['singkat' => $nilai === '' ? $label : preg_replace('/20(\d{2})\/20(\d{2})/', '$1/$2', $teks)] : []),
+            ])
             ->values()
             ->all();
     }

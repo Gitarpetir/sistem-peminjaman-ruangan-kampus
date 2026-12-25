@@ -53,7 +53,10 @@
         </section>
 
         <section>
-            <h2 class="mb-3.25 flex min-h-11 items-center">Aktivitas terakhir</h2>
+            <div class="mb-3.25 flex items-center justify-between gap-3.25">
+                <h2>Aktivitas terakhir</h2>
+                <x-kampus.taut :href="route('admin.riwayat.index')">Lihat semua</x-kampus.taut>
+            </div>
             <ul class="grid gap-3.25">
                 @forelse ($aktivitas as $catatan)
                     <li>

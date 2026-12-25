@@ -1,4 +1,4 @@
-@props(['nama', 'label', 'kini', 'min' => null, 'maks' => null, 'lampau' => false])
+@props(['nama', 'label', 'kini', 'min' => null, 'maks' => null, 'lampau' => false, 'kosong' => 'Pilih tanggal', 'tanpaLabel' => false])
 
 @php
     $hariIni = today('Asia/Makassar')->toDateString();
@@ -6,7 +6,7 @@
 @endphp
 
 <div {{ $attributes->class('grid gap-2') }}>
-    <span class="font-semibold" id="label-{{ $nama }}">{{ $label }}</span>
+    <span @class(['font-semibold', 'sr-only' => $tanpaLabel]) id="label-{{ $nama }}">{{ $label }}</span>
     <div>
         <input type="hidden" name="{{ $nama }}" value="{{ $tanggal?->toDateString() }}">
         <button
@@ -22,7 +22,7 @@
             aria-expanded="false"
             aria-labelledby="label-{{ $nama }} {{ $nama }}"
         >
-            <span class="truncate" data-teks>{{ $tanggal?->translatedFormat($lampau ? 'j M Y' : 'l, j M') ?? 'Pilih tanggal' }}</span>
+            <span class="truncate" data-teks>{{ $tanggal?->translatedFormat($lampau ? 'j M Y' : 'l, j M') ?? $kosong }}</span>
             <x-kampus.ikon nama="jadwal" class="size-6 flex-none text-redup" />
         </button>
     </div>
