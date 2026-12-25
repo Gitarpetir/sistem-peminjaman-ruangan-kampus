@@ -53,7 +53,7 @@ export function pasangSusunJadwal() {
         siap: () => form.elements.kelas_id.value !== '',
         terima(hasil) {
             pratinjau.innerHTML = hasil.isi;
-            bukaPintu(papan, hasil.status[form.elements.ruangan_id.value] === 'Kosong');
+            bukaPintu(papan, hasil.bisa_disimpan);
             if (jenis() === 'kuliah') selesai.value = hasil.jam_selesai;
         },
         tolak(teks) {

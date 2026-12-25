@@ -58,6 +58,7 @@ class JadwalController extends Controller
         return response()->json([
             'jam_selesai' => str_replace(':', '.', substr($hasil['jadwal']->jam_selesai, 0, 5)),
             'status' => $hasil['status'],
+            'bisa_disimpan' => $hasil['bisa_disimpan'],
             'isi' => view('admin.jadwal.pratinjau', $hasil)->render(),
         ]);
     }
