@@ -8,10 +8,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
 use SensitiveParameter;
-use Symfony\Component\Console\Question\Question;
 
 trait AkunUjiLokal
 {
+    use MintaKataSandi;
+
     private const DATABASE = 'peminjaman_ruangan';
 
     private const AKUN = [
@@ -59,13 +60,6 @@ trait AkunUjiLokal
         }
 
         return $host.':'.$db->getConfig('port').'/'.$aktual;
-    }
-
-    private function rahasia(Command $command, string $label): string
-    {
-        $pertanyaan = (new Question($label))->setHidden(true)->setHiddenFallback(false)->setTrimmable(false);
-
-        return (string) $command->getOutput()->askQuestion($pertanyaan);
     }
 
     private function hashTerkonfirmasi(#[SensitiveParameter] string $sandi, #[SensitiveParameter] string $konfirmasi): string
