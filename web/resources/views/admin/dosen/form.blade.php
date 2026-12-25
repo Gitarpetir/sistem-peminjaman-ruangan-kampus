@@ -49,7 +49,7 @@
             </div>
         </form>
         <x-slot:samping>
-            <x-pengguna.kartu class="max-lg:hidden" peran="dosen" label="NIP" :nama="old('nama', $dosen['nama'] ?? null)" :nomor="old('nip', $dosen['nip'] ?? null)" :kolom="$ubahSandi ? null : 'nip'" />
+            <x-pengguna.kartu class="max-md:hidden" peran="dosen" label="NIP" :nama="old('nama', $dosen['nama'] ?? null)" :nomor="old('nip', $dosen['nip'] ?? null)" :kolom="$ubahSandi ? null : 'nip'" />
         </x-slot:samping>
     </x-kampus.belah>
 @endsection

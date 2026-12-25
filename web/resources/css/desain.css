@@ -54,6 +54,7 @@
     --background-image-praktikum: linear-gradient(120deg, #5b40f4, #3015cc);
     --background-image-peminjaman: linear-gradient(120deg, #ffdf7d, #ffc221);
     --background-image-langit: radial-gradient(60% 90% at 88% 0, #5b3bf5 0, #5b3bf500 100%), radial-gradient(50% 80% at 4% 30%, #3f22d8 0, #3f22d800 100%), linear-gradient(#24118f, var(--color-malam));
+    --background-image-dinding: radial-gradient(90% 90% at 88% 0, #6a4cff 0, #6a4cff00 100%), linear-gradient(#2c15ac, #2810ad);
     --background-image-lembaran: radial-gradient(720px 420px at 100% 0, #ebe5ff 0, #ebe5ff00 100%);
     --background-image-kaki: linear-gradient(#efeaff, #e6dfff);
     --background-image-tamu: radial-gradient(640px 480px at 0 0, #ebe5ff 0, #ebe5ff00 100%), radial-gradient(520px 420px at 40% 100%, #fff1cb 0, #fff1cb00 100%);
@@ -90,7 +91,7 @@
 
     @keyframes lembar-masuk {
         from {
-            transform: translateX(60px);
+            transform: translateY(21px) scale(.97);
             opacity: 0;
         }
     }

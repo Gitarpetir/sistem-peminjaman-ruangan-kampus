@@ -13,7 +13,7 @@
 @section('content')
     <x-kampus.salah-impor class="mb-13.75" />
 
-    <div class="grid grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)] items-start gap-antar max-laptop:gap-8.5 max-md:grid-cols-1">
+    <x-kampus.belah>
         <form class="grid gap-5.25" method="POST" action="{{ route('admin.mahasiswa.impor.store') }}" enctype="multipart/form-data">
             @csrf
             <x-kampus.unggah judul="Pilih berkas mahasiswa" />
@@ -21,13 +21,15 @@
             <x-kampus.tombol class="justify-self-start max-md:w-full">Impor mahasiswa</x-kampus.tombol>
         </form>
 
-        <x-kampus.panel class="max-md:static!" judul="Pakai template ini" pintu>
-            <x-kampus.langkah judul="Caranya" :daftar="[
-                'Unduh templatenya.',
-                'Isi NIM, nama, email, dan angkatan, paling banyak 1.000 baris.',
-                'Unggah berkasnya. Kalau satu baris salah, tidak ada akun yang disimpan.',
-            ]" />
-            <x-kampus.tombol jenis="kuning" class="justify-self-start" :href="route('admin.mahasiswa.template')">Unduh template</x-kampus.tombol>
-        </x-kampus.panel>
-    </div>
+        <x-slot:samping>
+            <x-kampus.panel judul="Pakai template ini">
+                <x-kampus.langkah judul="Caranya" :daftar="[
+                    'Unduh templatenya.',
+                    'Isi NIM, nama, email, dan angkatan, paling banyak 1.000 baris.',
+                    'Unggah berkasnya. Kalau satu baris salah, tidak ada akun yang disimpan.',
+                ]" />
+                <x-kampus.tombol jenis="kuning" class="justify-self-start" :href="route('admin.mahasiswa.template')">Unduh template</x-kampus.tombol>
+            </x-kampus.panel>
+        </x-slot:samping>
+    </x-kampus.belah>
 @endsection

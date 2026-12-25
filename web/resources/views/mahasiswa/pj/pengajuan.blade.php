@@ -55,7 +55,7 @@
             </div>
         @endif
         <x-slot:samping>
-            <x-kampus.panel judul="Tugas PJ" satuan="Satu kelas dipegang satu mahasiswa." pintu>
+            <x-kampus.panel judul="Tugas PJ" satuan="Satu kelas dipegang satu mahasiswa.">
                 <x-kampus.langkah judul="Yang bisa kamu lakukan" :daftar="[
                     'Memindahkan satu pertemuan ke waktu atau ruangan lain.',
                     'Mengusulkan perubahan jadwal sampai akhir semester ke Admin Prodi.',

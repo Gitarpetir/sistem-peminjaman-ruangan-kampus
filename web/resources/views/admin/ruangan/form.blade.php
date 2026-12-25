@@ -17,7 +17,7 @@
 @endsection
 
 @section('content')
-    <div class="group/ruang grid grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)] items-start gap-antar max-laptop:gap-8.5 max-md:grid-cols-1">
+    <x-kampus.belah class="group/ruang">
         <form class="grid gap-8.5" method="POST" action="{{ $ruangan ? route('admin.ruangan.update', $ruangan) : route('admin.ruangan.store') }}">
             @csrf
             @if ($ruangan)
@@ -61,30 +61,34 @@
             <x-kampus.tombol class="justify-self-start max-md:w-full">{{ $ruangan ? 'Simpan perubahan' : 'Tambah ruangan' }}</x-kampus.tombol>
         </form>
 
-        <aside @class(['sticky top-5.25 grid gap-5.25 rounded-34 bg-kabut p-8.5 max-md:static max-md:p-5.25', 'max-md:hidden' => ! $ruangan])>
-            @foreach (['kelas' => 'group-has-[[value=laboratorium]:checked]/ruang:hidden', 'laboratorium' => 'hidden group-has-[[value=laboratorium]:checked]/ruang:block'] as $jenis => $tampil)
-                <x-kampus.gambar-ruang class="aspect-[1.618] rounded-21 {{ $tampil }}" :lab="$jenis === 'laboratorium'" :padam="$ruangan && ! $ruangan->is_aktif" />
-            @endforeach
-            <div class="wrap-anywhere">
-                <h2 class="text-bagian"><x-kampus.cermin nama="nama" kosong="Nama ruangan">{{ old('nama', $ruangan?->nama) }}</x-kampus.cermin></h2>
-                <p class="mt-1.25 text-redup"><x-kampus.cermin nama="kapasitas" kosong="0">{{ old('kapasitas', $ruangan?->kapasitas) }}</x-kampus.cermin> orang, <x-kampus.cermin nama="jumlah_komputer" kosong="0">{{ old('jumlah_komputer', $ruangan?->jumlah_komputer) }}</x-kampus.cermin> komputer</p>
-            </div>
-            @if ($ruangan)
-                <div>
-                    <x-kampus.status :nama="$ruangan->is_aktif ? 'Aktif' : 'Nonaktif'" />
-                    <p class="mt-2 text-redup">{{ $ruangan->is_aktif ? 'Bisa dipakai untuk jadwal dan peminjaman.' : 'Belum menerima jadwal atau peminjaman baru.' }}</p>
+        <x-slot:samping>
+            <aside @class(['sticky top-5.25 grid gap-5.25 rounded-34 bg-kabut p-8.5 max-lg:static md:max-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.618fr)] md:max-lg:items-center max-md:p-5.25', 'max-md:hidden' => ! $ruangan])>
+                @foreach (['kelas' => 'group-has-[[value=laboratorium]:checked]/ruang:hidden', 'laboratorium' => 'hidden group-has-[[value=laboratorium]:checked]/ruang:block'] as $jenis => $tampil)
+                    <x-kampus.gambar-ruang class="aspect-[1.618] rounded-21 {{ $tampil }}" :lab="$jenis === 'laboratorium'" :padam="$ruangan && ! $ruangan->is_aktif" />
+                @endforeach
+                <div class="grid gap-5.25">
+                    <div class="wrap-anywhere">
+                        <h2 class="text-bagian"><x-kampus.cermin nama="nama" kosong="Nama ruangan">{{ old('nama', $ruangan?->nama) }}</x-kampus.cermin></h2>
+                        <p class="mt-1.25 text-redup"><x-kampus.cermin nama="kapasitas" kosong="0">{{ old('kapasitas', $ruangan?->kapasitas) }}</x-kampus.cermin> orang, <x-kampus.cermin nama="jumlah_komputer" kosong="0">{{ old('jumlah_komputer', $ruangan?->jumlah_komputer) }}</x-kampus.cermin> komputer</p>
+                    </div>
+                    @if ($ruangan)
+                        <div>
+                            <x-kampus.status :nama="$ruangan->is_aktif ? 'Aktif' : 'Nonaktif'" />
+                            <p class="mt-2 text-redup">{{ $ruangan->is_aktif ? 'Bisa dipakai untuk jadwal dan peminjaman.' : 'Belum menerima jadwal atau peminjaman baru.' }}</p>
+                        </div>
+                        @if ($ruangan->is_aktif)
+                            <x-kampus.tombol jenis="polos" class="bg-white" :href="route('admin.ruangan.konfirmasi-nonaktif', $ruangan)">Nonaktifkan ruangan</x-kampus.tombol>
+                        @else
+                            <form method="POST" action="{{ route('admin.ruangan.status', $ruangan) }}">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="is_aktif" value="1">
+                                <x-kampus.tombol class="w-full">Aktifkan ruangan</x-kampus.tombol>
+                            </form>
+                        @endif
+                    @endif
                 </div>
-                @if ($ruangan->is_aktif)
-                    <x-kampus.tombol jenis="polos" class="bg-white" :href="route('admin.ruangan.konfirmasi-nonaktif', $ruangan)">Nonaktifkan ruangan</x-kampus.tombol>
-                @else
-                    <form method="POST" action="{{ route('admin.ruangan.status', $ruangan) }}">
-                        @csrf
-                        @method('PATCH')
-                        <input type="hidden" name="is_aktif" value="1">
-                        <x-kampus.tombol class="w-full">Aktifkan ruangan</x-kampus.tombol>
-                    </form>
-                @endif
-            @endif
-        </aside>
-    </div>
+            </aside>
+        </x-slot:samping>
+    </x-kampus.belah>
 @endsection

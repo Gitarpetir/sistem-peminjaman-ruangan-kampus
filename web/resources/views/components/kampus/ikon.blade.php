@@ -23,6 +23,8 @@
         'pengguna' => '<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>',
         'unggah' => '<path d="M12 15V4.5M7.5 9 12 4.5 16.5 9M4.5 15.5v4h15v-4"/>',
         'dosen' => '<path d="M2.5 9 12 4.5 21.5 9 12 13.5zM6.5 11v5.5c3 2.5 8 2.5 11 0V11M21.5 9v5"/>',
+        'pesan' => '<path d="M4 5h16v11h-8l-4.5 4v-4H4zM8 9.5h8M8 12.5h5"/>',
+        'keluar' => '<path d="M10 4H5v16h5M9.5 12H20M16 8l4 4-4 4"/>',
         'riwayat' => '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     ];
 @endphp

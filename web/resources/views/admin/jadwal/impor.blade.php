@@ -21,7 +21,7 @@
     @else
         <x-kampus.salah-impor class="mb-13.75" />
 
-        <div class="grid grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)] items-start gap-antar max-laptop:gap-8.5 max-md:grid-cols-1">
+        <x-kampus.belah>
             <form class="grid gap-5.25" method="POST" action="{{ route('admin.jadwal.impor.store') }}" enctype="multipart/form-data">
                 @csrf
                 <div class="grid gap-2">
@@ -34,14 +34,16 @@
                 <x-kampus.tombol class="justify-self-start max-md:w-full">Impor jadwal</x-kampus.tombol>
             </form>
 
-            <x-kampus.panel class="max-md:static!" judul="Pakai template ini" pintu>
-                <x-kampus.langkah judul="Caranya" :daftar="[
-                    'Unduh templatenya. Kode mata kuliah, kelas, dan ruangan sudah ada di dalam.',
-                    'Isi satu baris untuk satu jadwal mingguan, paling banyak '.$maksimalBaris.' baris.',
-                    'Unggah berkasnya. Kalau satu baris salah atau bentrok, tidak ada yang disimpan.',
-                ]" />
-                <x-kampus.tombol jenis="kuning" class="justify-self-start" :href="route('admin.jadwal.template', ['semester_id' => $semesterDipilih])" data-ikut="semester_id">Unduh template</x-kampus.tombol>
-            </x-kampus.panel>
-        </div>
+            <x-slot:samping>
+                <x-kampus.panel judul="Pakai template ini">
+                    <x-kampus.langkah judul="Caranya" :daftar="[
+                        'Unduh templatenya. Kode mata kuliah, kelas, dan ruangan sudah ada di dalam.',
+                        'Isi satu baris untuk satu jadwal mingguan, paling banyak '.$maksimalBaris.' baris.',
+                        'Unggah berkasnya. Kalau satu baris salah atau bentrok, tidak ada yang disimpan.',
+                    ]" />
+                    <x-kampus.tombol jenis="kuning" class="justify-self-start" :href="route('admin.jadwal.template', ['semester_id' => $semesterDipilih])" data-ikut="semester_id">Unduh template</x-kampus.tombol>
+                </x-kampus.panel>
+            </x-slot:samping>
+        </x-kampus.belah>
     @endif
 @endsection

@@ -58,10 +58,12 @@
             </div>
         </form>
         <x-slot:samping>
-            <x-kampus.panel class="max-lg:hidden" judul="Kelas yang dibuka" pintu>
+            <x-kampus.panel class="max-md:hidden" judul="Kelas yang dibuka">
+                <x-slot:kepala>
+                    <p class="mt-3.25 font-judul text-bagian leading-[1.2] font-semibold text-kuning wrap-anywhere"><x-kampus.cermin nama="nama" kosong="Nama kelas">{{ old('nama', $kelas?->nama) }}</x-kampus.cermin></p>
+                </x-slot:kepala>
                 <div class="wrap-anywhere">
                     <p class="font-judul text-bagian leading-[1.2] font-semibold"><x-kampus.cermin :nama="$terkunci ? null : 'mata_kuliah_id'" kosong="Mata kuliah">{{ $kelas?->mataKuliah->nama }}</x-kampus.cermin></p>
-                    <p class="mt-2 text-sub text-kuning"><x-kampus.cermin nama="nama" kosong="Nama kelas">{{ old('nama', $kelas?->nama) }}</x-kampus.cermin></p>
                     <p class="mt-2 text-lavender"><x-kampus.cermin :nama="$terkunci ? null : 'semester_id'" kosong="Semester">{{ $kelas?->semester->nama }}</x-kampus.cermin></p>
                 </div>
             </x-kampus.panel>

@@ -5,8 +5,8 @@
     aria-labelledby="{{ $id }}-judul"
     data-lembar
     {{ $attributes->class([
-        'fixed inset-[16px_16px_16px_auto] m-0 h-auto max-h-none w-[min(460px,100%-32px)] max-w-none overflow-y-auto rounded-34 border-0 bg-white p-0 text-inherit',
-        'backdrop:bg-gelap/65 open:animate-lembar max-md:inset-[auto_8px_8px] max-md:max-h-[88%] max-md:w-auto max-md:open:animate-lembar-naik',
+        'fixed inset-auto top-[38.2%] left-1/2 m-0 h-fit max-h-[calc(100dvh-32px)] w-[min(460px,100%-32px)] max-w-none -translate-x-1/2 -translate-y-[38.2%] overflow-y-auto rounded-34 border-0 bg-white p-0 text-inherit',
+        'backdrop:bg-gelap/65 open:animate-lembar max-md:inset-[auto_8px_8px] max-md:max-h-[88%] max-md:w-auto max-md:translate-none max-md:open:animate-lembar-naik',
     ]) }}
 >
     <div class="grid content-start gap-8.5 p-8.5 max-md:gap-5.25 max-md:p-5.25">

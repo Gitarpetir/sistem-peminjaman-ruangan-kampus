@@ -34,7 +34,7 @@
             </div>
         </form>
         <x-slot:samping>
-            <x-pengguna.kartu class="max-lg:hidden" peran="mahasiswa" label="NIM" kolom="nim" :nama="old('nama', $mahasiswa['nama'] ?? null)" :nomor="old('nim', $mahasiswa['nim'] ?? null)">
+            <x-pengguna.kartu class="max-md:hidden" peran="mahasiswa" label="NIM" kolom="nim" :nama="old('nama', $mahasiswa['nama'] ?? null)" :nomor="old('nim', $mahasiswa['nim'] ?? null)">
                 @unless ($mahasiswa)
                     <x-kampus.langkah class="border-t border-white/20 pt-5.25" judul="Setelah disimpan" :daftar="[
                         'Salin tautan aktivasinya.',
