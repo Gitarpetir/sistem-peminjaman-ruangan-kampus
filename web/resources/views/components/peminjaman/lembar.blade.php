@@ -1,4 +1,4 @@
-@props(['pinjam'])
+@props(['pinjam', 'terbuka' => false])
 
 @php
     $id = 'pinjam-'.$pinjam->id;
@@ -11,16 +11,17 @@
         'Diputuskan' => $waktu($pinjam->diputuskan_pada),
         'Dibatalkan oleh' => $pembatal ? $pembatal.', '.$waktu($pinjam->dibatalkan_pada) : null,
         'Alasan' => $pinjam->alasan_keputusan,
+        'Surat Ketua Program Studi' => $pinjam->bersurat ? 'Sudah diperiksa' : null,
     ]);
     $keterangan = match (true) {
-        $pinjam->status === 'menunggu' && ! $pinjam->bisa_dibatalkan => 'Waktunya sudah lewat sebelum Admin Prodi memutuskan.',
+        $pinjam->status === 'menunggu' && $pinjam->sudah_berakhir => 'Waktunya sudah lewat sebelum Admin Prodi memutuskan.',
         $pinjam->status === 'menunggu' => 'Ruangan belum dipesan sampai Admin Prodi menyetujui.',
         $pinjam->status === 'dialihkan' => 'Ruangan dipakai untuk perkuliahan pada jam ini. Pilih ruangan atau waktu lain kalau masih perlu.',
         default => null,
     };
 @endphp
 
-<x-kampus.lembar :id="$id" :judul="$pinjam->keperluan" class="[&_h2]:wrap-anywhere">
+<x-kampus.lembar :id="$id" :judul="$pinjam->keperluan" class="[&_h2]:wrap-anywhere" :data-terbuka="$terbuka">
     <x-kampus.status :nama="$pinjam->status_kini" />
 
     <dl class="grid gap-3.25">

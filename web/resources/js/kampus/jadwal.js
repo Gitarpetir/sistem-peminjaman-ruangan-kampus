@@ -1,7 +1,7 @@
 import { pindah } from './gulir';
 import { bukaKalender } from './kalender';
 
-function bukaKegiatan({ judul, jenis, rincian, ubah }) {
+function bukaKegiatan({ judul, jenis, rincian, tautan }) {
     const lembar = document.getElementById('lembar-kegiatan');
     const cetakan = lembar.querySelector('[data-butir]').content;
 
@@ -13,11 +13,10 @@ function bukaKegiatan({ judul, jenis, rincian, ubah }) {
         butir.querySelector('dd').textContent = isi;
         return butir;
     }));
-    const tautan = lembar.querySelector('[data-ubah]');
-    if (tautan) {
-        tautan.hidden = !ubah;
-        tautan.href = ubah ?? '';
-    }
+    const tombol = lembar.querySelector('[data-tautan]');
+    tombol.hidden = !tautan;
+    tombol.textContent = tautan?.teks ?? '';
+    tombol.href = tautan?.url ?? '';
     lembar.showModal();
 }
 

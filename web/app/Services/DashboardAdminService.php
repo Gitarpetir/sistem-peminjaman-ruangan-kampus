@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\LogAktivitas;
+use App\Models\Peminjaman;
 use App\Models\PengajuanPj;
 use App\Models\PenugasanPj;
 use App\Models\Ruangan;
@@ -15,18 +16,30 @@ class DashboardAdminService
 
     public function __construct(
         private readonly DaftarPjService $daftarPj,
+        private readonly PersetujuanPeminjamanService $persetujuan,
         private readonly KalenderService $kalender,
     ) {}
 
     public function ringkasan(User $admin): array
     {
         return [
-            'totalMenunggu' => PengajuanPj::query()->where('status', 'menunggu')->whereRelation('kelas.semester', 'aktif', 1)->count(),
-            'antrean' => $this->daftarPj->antrean(self::JUMLAH_TAMPIL),
+            'totalMenunggu' => $this->persetujuan->jumlahMenunggu()
+                + PengajuanPj::query()->where('status', 'menunggu')->whereRelation('kelas.semester', 'aktif', 1)->count(),
+            'antrean' => $this->antrean(),
             'kegiatan' => $this->kegiatanHariIni($admin),
             'aktivitas' => LogAktivitas::query()->latest()->orderByDesc('id')->limit(self::JUMLAH_TAMPIL)->get(['jenis_tindakan', 'created_at']),
             'angka' => $this->angka(),
         ];
+    }
+
+    private function antrean(): Collection
+    {
+        $peminjaman = $this->persetujuan->antrean(self::JUMLAH_TAMPIL)->toBase()
+            ->map(fn (Peminjaman $item) => ['jenis' => 'peminjaman', 'item' => $item, 'diajukan' => (string) $item->created_at]);
+        $pj = $this->daftarPj->antrean(self::JUMLAH_TAMPIL)
+            ->map(fn (object $item) => ['jenis' => 'pj', 'item' => $item, 'diajukan' => (string) $item->diajukan_pada]);
+
+        return $peminjaman->concat($pj)->sortBy('diajukan')->take(self::JUMLAH_TAMPIL)->values();
     }
 
     private function kegiatanHariIni(User $admin): Collection

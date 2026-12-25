@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\ExcelMahasiswaController;
 use App\Http\Controllers\Admin\JadwalController;
 use App\Http\Controllers\Admin\KelasController;
 use App\Http\Controllers\Admin\MahasiswaController;
+use App\Http\Controllers\Admin\PeminjamanController;
 use App\Http\Controllers\Admin\PjController;
 use App\Http\Controllers\Admin\RuanganController;
 use App\Http\Controllers\Admin\SemesterController;
@@ -15,6 +16,14 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', DashboardController::class)->name('dashboard');
 Route::view('kontak-admin', 'kontak-admin.index', ['admin' => true])->name('kontak-admin.index');
+
+Route::prefix('peminjaman')->name('peminjaman.')->group(function () {
+    Route::get('/', [PeminjamanController::class, 'index'])->name('index');
+    Route::patch('/{peminjaman}/setujui', [PeminjamanController::class, 'setujui'])->whereNumber('peminjaman')->name('setujui');
+    Route::patch('/{peminjaman}/tolak', [PeminjamanController::class, 'tolak'])->whereNumber('peminjaman')->name('tolak');
+    Route::patch('/{peminjaman}/batalkan', [PeminjamanController::class, 'batalkan'])->whereNumber('peminjaman')->name('batalkan');
+    Route::patch('/{peminjaman}/surat', [PeminjamanController::class, 'surat'])->whereNumber('peminjaman')->name('surat');
+});
 
 Route::prefix('pj')->name('pj.')->group(function () {
     Route::get('/pengajuan', [PjController::class, 'pengajuan'])->name('pengajuan');

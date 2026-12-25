@@ -50,7 +50,7 @@
                     <h2 class="mb-2 text-sub">{{ $judulKelompok }} ({{ $daftar->count() }})</h2>
                     @foreach ($daftar as $butir)
                         @php($tanggal = Illuminate\Support\Carbon::parse($butir['tanggal'])->locale('id'))
-                        <x-kampus.baris :judul="$butir['judul']" :keterangan="$tanggal->translatedFormat('l, j F Y').', '.str_replace(':', '.', $butir['jam_mulai'].'–'.$butir['jam_selesai'])">
+                        <x-kampus.baris :judul="$butir['judul']" :keterangan="$tanggal->translatedFormat('l, j F Y').', '.str_replace(':', '.', $butir['jam_mulai'].'–'.$butir['jam_selesai'])" :href="isset($butir['pemohon']) ? route('admin.peminjaman.index', ['buka' => $butir['id']]) : null">
                             <x-slot:kotak>
                                 <x-kampus.kotak-tanggal :tanggal="$tanggal" />
                             </x-slot:kotak>

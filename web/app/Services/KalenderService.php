@@ -159,6 +159,7 @@ class KalenderService
             'judul' => 'Peminjaman Ruangan',
             'can_view_borrower' => $bolehLihatPeminjam,
             ...($bolehLihatPeminjam ? [
+                'peminjaman_id' => $peminjaman->id,
                 'peminjam' => $peminjaman->pemohon->name,
                 'keperluan' => $peminjaman->keperluan,
             ] : []),

@@ -203,7 +203,7 @@ class PengajuanPeminjamanTest extends JadwalTestCase
         $this->pindahWaktu('2026-08-25 10:00');
         $berlangsung = $this->milikSaya('disetujui', '2026-08-25', '09:00:00', '11:00:00');
         $menunggu = $this->milikSaya('menunggu', '2026-08-26', '09:00:00', '11:00:00');
-        $terlewat = $this->milikSaya('menunggu', '2026-08-25', '09:00:00', '11:00:00');
+        $terlewat = $this->milikSaya('menunggu', '2026-08-25', '08:30:00', '10:00:00');
         $berakhir = $this->milikSaya('disetujui', '2026-08-25', '08:00:00', '10:00:00');
         $ditolak = $this->milikSaya('ditolak', '2026-08-27', '09:00:00', '11:00:00');
         $this->pinjam('disetujui', '2026-08-28', '09:00:00', '11:00:00');

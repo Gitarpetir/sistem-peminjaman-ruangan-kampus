@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Peminjaman extends Model
 {
+    public const STATUS = ['menunggu', 'disetujui', 'ditolak', 'dibatalkan', 'dialihkan', 'selesai'];
+
     public const STATUS_BERJALAN = ['menunggu', 'disetujui'];
 
     protected $table = 'peminjaman';
@@ -62,7 +64,17 @@ class Peminjaman extends Model
 
     protected function statusKini(): Attribute
     {
-        return Attribute::get(fn () => $this->status === 'disetujui' && ! $this->selesai_pada->isFuture() ? 'selesai' : $this->status);
+        return Attribute::get(fn () => $this->status === 'disetujui' && $this->sudah_berakhir ? 'selesai' : $this->status);
+    }
+
+    protected function sudahBerakhir(): Attribute
+    {
+        return Attribute::get(fn () => ! $this->selesai_pada->isFuture());
+    }
+
+    protected function bersurat(): Attribute
+    {
+        return Attribute::get(fn () => $this->verifikasiSurat?->status === 'terverifikasi');
     }
 
     protected function bisaDibatalkan(): Attribute
@@ -81,9 +93,18 @@ class Peminjaman extends Model
 
     public function scopeAkanDatang(Builder $query): void
     {
-        $query->where(fn (Builder $query) => $query
-            ->where(fn (Builder $query) => $query->where('status', 'menunggu')->belumLewat('jam_mulai'))
-            ->orWhere(fn (Builder $query) => $query->where('status', 'disetujui')->belumLewat('jam_selesai')));
+        $query->where(fn (Builder $query) => $query->whereIn('status', self::STATUS_BERJALAN)->belumLewat('jam_selesai'));
+    }
+
+    public function scopeStatusKini(Builder $query, string $status): void
+    {
+        $berakhir = fn (Builder $query) => $query->where('status', 'disetujui')->whereNot(fn (Builder $query) => $query->belumLewat('jam_selesai'));
+
+        match ($status) {
+            'disetujui' => $query->where('status', 'disetujui')->belumLewat('jam_selesai'),
+            'selesai' => $query->where(fn (Builder $query) => $query->where('status', 'selesai')->orWhere($berakhir)),
+            default => $query->where('status', $status),
+        };
     }
 
     public function pemohon(): BelongsTo

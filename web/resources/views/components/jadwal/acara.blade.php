@@ -17,12 +17,16 @@
         'Peminjam' => $dariKelas ? null : ($kegiatan['peminjam'] ?? 'Hanya terlihat oleh peminjam dan admin'),
         'Keperluan' => $kegiatan['keperluan'] ?? null,
     ]);
-    $ubah = isset($kegiatan['jadwal_id']) ? route('admin.jadwal.edit', $kegiatan['jadwal_id']) : null;
+    $tautan = match (true) {
+        isset($kegiatan['jadwal_id']) => ['teks' => 'Ubah jadwal tetap', 'url' => route('admin.jadwal.edit', $kegiatan['jadwal_id'])],
+        isset($kegiatan['peminjaman_id']) => ['teks' => 'Buka peminjaman', 'url' => route(auth()->user()->role.'.peminjaman.index', ['buka' => $kegiatan['peminjaman_id']])],
+        default => null,
+    };
 @endphp
 
 <button
     type="button"
-    data-kegiatan="{{ json_encode(['judul' => $judul, 'jenis' => $label, 'rincian' => $rincian, 'ubah' => $ubah], JSON_UNESCAPED_UNICODE) }}"
+    data-kegiatan="{{ json_encode(['judul' => $judul, 'jenis' => $label, 'rincian' => $rincian, 'tautan' => $tautan], JSON_UNESCAPED_UNICODE) }}"
     aria-label="{{ $judul }}, {{ $label }}, {{ $kegiatan['ruangan'] }}, {{ $jam }}"
     {{ $attributes->class([
         'gap-0.5 overflow-hidden text-left leading-[1.2] transition duration-250 ease-lentur hover:z-3 hover:-translate-y-0.5 hover:shadow-[0_8px_22px_#1e0f7838]',

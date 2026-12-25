@@ -11,7 +11,10 @@ class MenuService
 {
     private const JUMLAH_MENU_HP = 4;
 
-    public function __construct(private readonly AksesPjService $aksesPj) {}
+    public function __construct(
+        private readonly AksesPjService $aksesPj,
+        private readonly PersetujuanPeminjamanService $persetujuan,
+    ) {}
 
     public function untuk(User $pengguna): Collection
     {
@@ -49,7 +52,7 @@ class MenuService
     {
         return [
             $this->butir('Beranda', 'beranda', 'admin.dashboard'),
-            $this->butir('Pengajuan', 'pengajuan', 'admin.pj.pengajuan', ['admin.pj.*']) + ['jumlah' => $this->pengajuanMenunggu()],
+            $this->butir('Pengajuan', 'pengajuan', 'admin.peminjaman.index', ['admin.peminjaman.*', 'admin.pj.*']) + ['jumlah' => $this->pengajuanMenunggu()],
             $this->butir('Jadwal', 'jadwal', 'admin.jadwal.kalender', ['admin.jadwal.*']),
             $this->butir('Kelas', 'kelas', 'admin.kelas.index', ['admin.kelas.*', 'admin.semester.*']),
             $this->butir('Ruangan', 'ruangan', 'admin.ruangan.index', ['admin.ruangan.*']),
@@ -85,7 +88,7 @@ class MenuService
 
     private function pengajuanMenunggu(): int
     {
-        return PengajuanPj::query()
+        return $this->persetujuan->jumlahMenunggu() + PengajuanPj::query()
             ->where('status', 'menunggu')
             ->whereRelation('kelas.semester', 'aktif', 1)
             ->count();

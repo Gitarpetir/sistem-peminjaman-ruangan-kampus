@@ -61,7 +61,8 @@ class DashboardTest extends AuthDatabaseTestCase
 
         $this->get(route('admin.dashboard'))->assertOk()
             ->assertSeeInOrder(['Diskusi berjalan', 'Berlangsung', 'Latihan sore', 'Nanti'])
-            ->assertDontSee('Rapat pagi')->assertDontSee('Belum diputuskan')
+            ->assertDontSee('Rapat pagi')->assertViewHas('kegiatan', fn ($kegiatan) => $kegiatan->pluck('keperluan')->all() === ['Diskusi berjalan', 'Latihan sore'])
+            ->assertSee('1 pengajuan menunggu keputusanmu')
             ->assertViewHas('angka', fn (array $angka) => $angka['ruangan'] === 1 && $angka['mahasiswa'] === 4);
     }
 
@@ -92,9 +93,9 @@ class DashboardTest extends AuthDatabaseTestCase
         PengajuanPj::create(['mahasiswa_id' => $pj->id, 'kelas_id' => $tujuan->id, 'status' => 'ditolak']);
 
         $this->get(route('admin.dashboard'))->assertOk()
-            ->assertSee('6 calon PJ menunggu keputusanmu')->assertSee('Calon PJ Basis Data, C')
+            ->assertSee('6 pengajuan menunggu keputusanmu')->assertSee('Calon PJ Basis Data, C')
             ->assertSee('5 calon lain untuk kelas ini')
-            ->assertViewHas('antrean', fn ($antrean) => $antrean->pluck('nama')->all() === ['Calon 6', 'Calon 5', 'Calon 4', 'Calon 3', 'Calon 2'])
+            ->assertViewHas('antrean', fn ($antrean) => $antrean->pluck('item.nama')->all() === ['Calon 6', 'Calon 5', 'Calon 4', 'Calon 3', 'Calon 2'])
             ->assertViewHas('angka', ['mahasiswa' => 7, 'dosen' => 0, 'kelas_ber_pj' => 2, 'ruangan' => 0]);
     }
 
