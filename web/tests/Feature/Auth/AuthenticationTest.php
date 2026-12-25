@@ -98,7 +98,7 @@ class AuthenticationTest extends AuthDatabaseTestCase
                     ->assertSee('action="'.route('logout').'"', false)
                     ->assertSee('name="_token"', false);
                 if ($role !== 'admin') {
-                    $response->assertViewHas($role === 'dosen' ? 'events' : 'jadwalHariIni')->assertDontSee('Data jadwal belum tersedia');
+                    $response->assertViewHas($role === 'dosen' ? 'events' : 'denah')->assertDontSee('Data jadwal belum tersedia');
                 }
             } else {
                 $response->assertForbidden();

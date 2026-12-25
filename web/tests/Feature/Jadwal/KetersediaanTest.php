@@ -243,4 +243,38 @@ class KetersediaanTest extends JadwalTestCase
         Auth::logout();
         $this->get(self::HALAMAN)->assertRedirect('/login');
     }
+
+    public function test_denah_berisi_waktu_terpakai_tanpa_data_peminjam(): void
+    {
+        $this->buatJadwal();
+        $this->pinjam('disetujui', '2026-08-24', '10:00', '12:00');
+        $this->pinjam('menunggu', '2026-08-24', '13:00', '14:00');
+        $this->ruangan('A16')->update(['is_aktif' => false]);
+        $this->masukSebagai(User::ROLE_MAHASISWA);
+
+        $respons = $this->getJson(self::HALAMAN.'/denah?tanggal=2026-08-24')->assertOk()->assertJsonCount(7)->assertDontSee('Rapat himpunan');
+        $denah = collect($respons->json())->keyBy('nama');
+
+        $this->assertSame([[480, 580], [600, 720]], $denah['A12']['terisi']);
+        $this->assertSame([[], false], [$denah['A13']['terisi'], $denah['A13']['tutup']]);
+        $this->assertSame('50 komputer', $denah['Laboratorium Big Data']['fasilitas']);
+    }
+
+    public function test_denah_mengikuti_hari_operasional(): void
+    {
+        $this->masukSebagai(User::ROLE_MAHASISWA);
+        $tutup = fn (string $tanggal) => collect($this->getJson(self::HALAMAN."/denah?tanggal=$tanggal")->assertOk()->json())
+            ->where('tutup', true)->count();
+
+        $this->assertSame([0, 5, 8], array_map($tutup, ['2026-08-28', '2026-08-29', '2026-08-30']));
+        $this->getJson(self::HALAMAN.'/denah?tanggal=2026-08-09')->assertUnprocessable();
+    }
+
+    public function test_denah_hanya_untuk_mahasiswa(): void
+    {
+        $this->masukSebagai(User::ROLE_DOSEN);
+        $this->getJson(self::HALAMAN.'/denah')->assertForbidden();
+        Auth::logout();
+        $this->getJson(self::HALAMAN.'/denah')->assertUnauthorized();
+    }
 }

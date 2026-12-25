@@ -54,6 +54,17 @@ class BentrokService
             ->all();
     }
 
+    public function waktuTerisi(string $tanggal): Collection
+    {
+        $sepanjangHari = [[$tanggal], '00:00:00', '24:00:00'];
+        $kolom = ['id', 'ruangan_id', 'jam_mulai', 'jam_selesai'];
+
+        return $this->pertemuanBeririsan(...$sepanjangHari)->get($kolom)->toBase()
+            ->concat($this->peminjamanBeririsan(...$sepanjangHari)->get($kolom))
+            ->sortBy('jam_mulai')
+            ->groupBy('ruangan_id');
+    }
+
     private function pertemuanBeririsan(array $tanggal, string $jamMulai, string $jamSelesai): Builder
     {
         return $this->beririsan(Pertemuan::query(), $tanggal, $jamMulai, $jamSelesai)

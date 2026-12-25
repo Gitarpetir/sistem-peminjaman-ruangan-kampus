@@ -165,7 +165,12 @@
     font-weight: 500;
 }
 
-.pesan.salah {
+.pesan.buruk {
     background: var(--merah-muda);
-    color: #8f1f18;
+    color: #86160f;
+}
+
+.pesan.awas {
+    background: var(--kuning-muda);
+    color: #4a3500;
 }

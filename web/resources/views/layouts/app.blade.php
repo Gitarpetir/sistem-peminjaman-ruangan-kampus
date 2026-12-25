@@ -73,7 +73,7 @@
     <main class="lembaran">
         <div class="wadah">
             @if ($peringatan)
-                <p class="pesan salah" role="alert">{{ $peringatan }}</p>
+                <p class="pesan buruk" role="alert">{{ $peringatan }}</p>
             @endif
 
             @yield('content')
@@ -129,6 +129,7 @@
         </x-kampus.lembar>
     @endif
 
+    <div class="munculan" data-munculan popover></div>
     <div class="kabar" data-kabar role="status">{{ $kabar }}</div>
 
     @if ($disambut = session()->pull('sambut'))

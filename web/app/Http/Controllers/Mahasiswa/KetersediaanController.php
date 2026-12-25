@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\KetersediaanRequest;
 use App\Services\KetersediaanService;
 use App\Services\RuanganService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 
 class KetersediaanController extends Controller
@@ -15,7 +16,7 @@ class KetersediaanController extends Controller
         private readonly RuanganService $ruangan,
     ) {}
 
-    public function __invoke(KetersediaanRequest $request): View
+    public function index(KetersediaanRequest $request): View
     {
         [$tanggal, $jamMulai, $jamSelesai] = $request->waktu();
         $tersedia = $this->ketersediaan->ruanganTersedia($tanggal, $jamMulai, $jamSelesai, $request->validated());
@@ -32,5 +33,12 @@ class KetersediaanController extends Controller
             'selectedStartTime' => $jamMulai,
             'selectedEndTime' => $jamSelesai,
         ]);
+    }
+
+    public function denah(KetersediaanRequest $request): JsonResponse
+    {
+        [$tanggal] = $request->waktu();
+
+        return response()->json($this->ketersediaan->denah($tanggal));
     }
 }

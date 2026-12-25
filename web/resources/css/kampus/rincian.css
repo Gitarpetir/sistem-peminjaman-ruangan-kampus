@@ -1,0 +1,45 @@
+.data {
+    display: grid;
+    gap: 13px;
+}
+
+.data dt {
+    color: var(--redup);
+    font-size: 14px;
+}
+
+.data dd {
+    font-weight: 500;
+}
+
+.sela {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.sela span {
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: var(--kabut);
+    font-weight: 600;
+}
+
+.sela :is(a, button) {
+    display: inline-grid;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--kuning);
+    font-weight: 600;
+    font-size: 16px;
+}
+
+@media (hover: hover) {
+    .sela :is(a, button):hover {
+        background: #ffd85f;
+    }
+}
