@@ -33,6 +33,7 @@ export function pasangCari() {
         clearTimeout(jeda);
         jeda = setTimeout(segarkan, JEDA);
     });
+    form.addEventListener('change', ({ target }) => target.type === 'hidden' && segarkan());
     form.addEventListener('submit', (kejadian) => {
         kejadian.preventDefault();
         segarkan();

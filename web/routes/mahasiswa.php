@@ -9,6 +9,7 @@ use App\Http\Controllers\Mahasiswa\PerpindahanController;
 use App\Http\Controllers\Mahasiswa\PerubahanPermanenController;
 use App\Http\Controllers\Mahasiswa\PjController;
 use App\Http\Controllers\Mahasiswa\RuanganController;
+use App\Http\Controllers\RiwayatController;
 use App\Services\AksesPjService;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +23,7 @@ Route::get('kontak-admin', fn (AksesPjService $akses) => view('kontak-admin.inde
     'admin' => false, 'isPj' => $akses->punyaPenugasanAktif(),
 ]))->name('kontak-admin.index');
 
+Route::get('riwayat', RiwayatController::class)->name('riwayat.index');
 Route::get('notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
 Route::patch('notifikasi/dibaca', [NotifikasiController::class, 'dibaca'])->name('notifikasi.dibaca');
 

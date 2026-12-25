@@ -13,10 +13,13 @@ use App\Http\Controllers\Admin\PjController;
 use App\Http\Controllers\Admin\RuanganController;
 use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\KalenderController;
+use App\Http\Controllers\RiwayatController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', DashboardController::class)->name('dashboard');
 Route::view('kontak-admin', 'kontak-admin.index', ['admin' => true])->name('kontak-admin.index');
+
+Route::get('riwayat', RiwayatController::class)->name('riwayat.index');
 
 Route::prefix('peminjaman')->name('peminjaman.')->group(function () {
     Route::get('/', [PeminjamanController::class, 'index'])->name('index');

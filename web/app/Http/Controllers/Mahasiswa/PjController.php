@@ -26,9 +26,11 @@ class PjController extends Controller
     {
         $daftar = $this->kelasPj->dipegang($request->user());
 
-        return $daftar->isEmpty()
-            ? to_route('mahasiswa.pj.pengajuan')
-            : view('mahasiswa.pj.mata-kuliah', ['daftar' => $daftar, 'usulan' => $permanen->milik($request->user())]);
+        if ($daftar->isEmpty()) {
+            return $request->has('buka') ? to_route('mahasiswa.riwayat.index', ['jenis' => 'jadwal']) : to_route('mahasiswa.pj.pengajuan');
+        }
+
+        return view('mahasiswa.pj.mata-kuliah', ['daftar' => $daftar, 'usulan' => $permanen->milik($request->user())]);
     }
 
     public function pengajuan(PengajuanPjRequest $request): View
