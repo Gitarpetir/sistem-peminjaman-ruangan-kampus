@@ -6,6 +6,7 @@ use App\Models\JadwalUtama;
 use App\Models\PenugasanPj;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 
 class AksesPjService
@@ -32,6 +33,15 @@ class AksesPjService
     public function kelasDipegang(): array
     {
         return $this->penugasanAktif()->pluck('kelas_id')->all();
+    }
+
+    public function penugasan(): Collection
+    {
+        return $this->penugasanAktif()
+            ->with(['kelas.mataKuliah:id,kode,nama,sks', 'kelas.semester'])
+            ->get()
+            ->sortBy(fn (PenugasanPj $penugasan) => "{$penugasan->kelas->mataKuliah->nama} {$penugasan->kelas->nama}")
+            ->values();
     }
 
     private function penugasanAktif(): Builder

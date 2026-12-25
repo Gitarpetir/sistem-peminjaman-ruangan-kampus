@@ -74,7 +74,7 @@ class KalenderTest extends JadwalTestCase
             'tanggal' => '2026-08-31', 'tanggal_label' => 'Senin, 31 Agustus 2026',
             'jam_mulai' => '08.00', 'jam_selesai' => '09.40',
             'jenis' => 'kuliah', 'jenis_kegiatan' => 'kuliah',
-            'mata_kuliah' => 'Basis Data', 'kelas' => 'Paralel 1', 'pj' => null, 'keterangan_perubahan' => null,
+            'mata_kuliah' => 'Basis Data', 'kelas_id' => $this->kelas->id, 'kelas' => 'Paralel 1', 'pj' => null, 'keterangan_perubahan' => null,
         ], $respons->viewData('events')->first());
         $this->assertSame(['Basis Data', 'Praktikum Basis Data'], $respons->viewData('events')->pluck('mata_kuliah')->all());
     }

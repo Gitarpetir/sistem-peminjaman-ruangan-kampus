@@ -21,10 +21,12 @@ function bukaKegiatan({ judul, jenis, rincian, tautan }) {
 }
 
 export function pasangJadwal() {
-    document.querySelector('[data-jadwal]')?.addEventListener('click', ({ target }) => {
+    document.addEventListener('click', ({ target }) => {
         const acara = target.closest('[data-kegiatan]');
-        if (acara) return bukaKegiatan(JSON.parse(acara.dataset.kegiatan));
+        if (acara) bukaKegiatan(JSON.parse(acara.dataset.kegiatan));
+    });
 
+    document.querySelector('[data-jadwal]')?.addEventListener('click', ({ target }) => {
         const tombol = target.closest('[data-kalender]');
         if (!tombol) return;
 

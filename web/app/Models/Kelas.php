@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Services\TemplateExcelJadwal;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,6 +18,13 @@ class Kelas extends Model
         'mata_kuliah_id',
         'nama',
     ];
+
+    protected function ringkasanJadwal(): Attribute
+    {
+        return Attribute::get(fn () => $this->jadwalTerbaru
+            ->map(fn (JadwalUtama $jadwal) => TemplateExcelJadwal::HARI[$jadwal->hari].' '.str_replace(':', '.', substr($jadwal->jam_mulai, 0, 5)))
+            ->implode(', ') ?: 'Belum ada jadwal');
+    }
 
     public function semester(): BelongsTo
     {

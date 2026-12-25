@@ -54,7 +54,8 @@ class PenugasanPjTest extends PjDatabaseTestCase
         $this->post($url, ['mahasiswa_id' => 3])->assertRedirect();
         $pengajuanId = PengajuanPj::sole()->id;
         $this->assertDatabaseHas('pengajuan_pj', ['id' => $pengajuanId, 'mahasiswa_id' => 2, 'status' => 'menunggu']);
-        $this->post($url)->assertConflict();
+        $this->postJson($url)->assertConflict();
+        $this->post($url)->assertRedirect()->assertSessionHas('error');
         $this->masuk(3);
         $this->post(route('mahasiswa.pj.batalkan', $pengajuanId))->assertForbidden();
         $this->masuk(2);
