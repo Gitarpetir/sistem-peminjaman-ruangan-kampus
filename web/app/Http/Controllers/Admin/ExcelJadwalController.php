@@ -13,17 +13,12 @@ use Illuminate\View\View;
 
 class ExcelJadwalController extends Controller
 {
-    private const VIEW = 'admin.jadwal.impor';
-
     public function __construct(private readonly ImporJadwalService $impor) {}
 
     public function create(): View
     {
-        abort_unless(view()->exists(self::VIEW), 404);
-
-        return view(self::VIEW, [
+        return view('admin.jadwal.impor', [
             'semesters' => $this->impor->daftarSemester(),
-            'kolom' => TemplateExcelJadwal::KOLOM,
             'maksimalBaris' => TemplateExcelJadwal::MAKSIMAL_BARIS,
         ]);
     }

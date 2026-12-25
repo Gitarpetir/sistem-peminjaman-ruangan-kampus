@@ -20,6 +20,11 @@ class KalenderController extends Controller
         return $this->tampilkan('dosen.jadwal.index', $request);
     }
 
+    public function admin(KalenderRequest $request): View
+    {
+        return $this->tampilkan('admin.jadwal.kalender', $request);
+    }
+
     private function tampilkan(string $view, KalenderRequest $request): View
     {
         [$mulai, $sampai] = $this->kalender->rentang($request->tampilan(), $request->tanggal());

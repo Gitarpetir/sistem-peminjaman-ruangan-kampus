@@ -113,6 +113,9 @@
 
     <x-kampus.lembar id="lembar-kegiatan" judul="Kegiatan" label="Jenis">
         <dl class="grid gap-3.25" data-rincian></dl>
+        @if (auth()->user()->role === 'admin')
+            <x-kampus.tombol href="#" data-ubah hidden>Ubah jadwal tetap</x-kampus.tombol>
+        @endif
         <template data-butir>
             <x-kampus.butir-data label="" />
         </template>

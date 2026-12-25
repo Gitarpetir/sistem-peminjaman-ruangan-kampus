@@ -14,6 +14,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -38,6 +39,7 @@ class JadwalUtamaService
     public function daftar(array $filter = []): LengthAwarePaginator
     {
         return JadwalUtama::query()
+            ->terbaru()
             ->with(self::RELASI)
             ->when($filter['semester_id'] ?? null, fn (Builder $query, $id) => $query->whereRelation('kelas', 'semester_id', $id))
             ->when($filter['hari'] ?? null, fn (Builder $query, $hari) => $query->where('hari', $hari))
@@ -72,7 +74,7 @@ class JadwalUtamaService
         return [
             'kelasList' => Kelas::query()
                 ->with([
-                    'semester:id,tahun_akademik,jenis,aktif',
+                    'semester:id,tahun_akademik,jenis,aktif,tanggal_mulai,tanggal_selesai',
                     'mataKuliah:id,kode,nama,sks,jenis',
                     'mataKuliah.praktikum:id,kode,nama,sks,teori_id',
                 ])
@@ -86,6 +88,51 @@ class JadwalUtamaService
                 ->orderBy('jenis')
                 ->orderBy('nama')
                 ->get(['id', 'kode', 'nama', 'jenis', 'kapasitas']),
+        ];
+    }
+
+    public function bisaGantiKelas(JadwalUtama $jadwal): bool
+    {
+        return $this->rangkaian->bisaDisusunUlang($jadwal);
+    }
+
+    public function pratinjau(array $data): array
+    {
+        $kelas = Kelas::query()->with(['semester', 'mataKuliah'])->findOrFail($data['kelas_id']);
+        $jadwal = JadwalUtama::query()->findOr($data['jadwal_id'] ?? null, fn () => new JadwalUtama);
+        $ruangans = Ruangan::query()->where('is_aktif', true)->orderBy('id')->get();
+        $mataKuliah = $this->mataKuliah($data, $kelas);
+        [$jamMulai, $jamSelesai] = $this->jam($data, $mataKuliah);
+
+        $jadwal->fill([
+            'kelas_id' => $kelas->id,
+            'mata_kuliah_id' => $mataKuliah->id,
+            'jenis_kegiatan' => $data['jenis_kegiatan'],
+            'ruangan_id' => $data['ruangan_id'] ?? null,
+            'hari' => (int) $data['hari'],
+            'jam_mulai' => $jamMulai,
+            'jam_selesai' => $jamSelesai,
+            'berlaku_mulai' => $jadwal->exists ? $this->mulaiBerlakuSetelahDiubah($jadwal, $kelas->semester) : $this->mulaiBerlaku($kelas->semester),
+            'berlaku_sampai' => $kelas->semester->tanggal_selesai,
+        ]);
+
+        $hasil = $this->rangkaian->periksa($jadwal, $kelas->semester);
+        $pelanggaran = $ruangans->mapWithKeys(fn (Ruangan $ruangan) => [
+            $ruangan->id => $this->aturan->pelanggaran($ruangan, $jadwal->hari, $jamMulai, $jamSelesai),
+        ]);
+
+        return [
+            'jadwal' => $jadwal->setRelation('mataKuliah', $mataKuliah)->setRelation('kelas', $kelas),
+            'ruangan' => $ruangans->find($jadwal->ruangan_id),
+            'tanggal' => $hasil['tanggal'],
+            'bentrok' => $hasil['bentrok'],
+            'masalah' => Arr::first($pelanggaran->get($jadwal->ruangan_id) ?? Arr::only($pelanggaran->first() ?? [], 'jam_mulai')),
+            'status' => $pelanggaran->map(fn (array $masalah, int $id) => match (true) {
+                isset($masalah['jam_mulai']) => '',
+                $masalah !== [] => 'Tutup',
+                in_array($id, $hasil['ruangan_terisi'], true) => 'Terisi',
+                default => 'Kosong',
+            }),
         ];
     }
 
@@ -195,7 +242,7 @@ class JadwalUtamaService
     {
         $jadwals = JadwalUtama::query()
             ->whereRelation('kelas', 'semester_id', $semester->id)
-            ->whereNotIn('id', JadwalUtama::withTrashed()->whereNotNull('menggantikan_id')->select('menggantikan_id'))
+            ->terbaru()
             ->orderBy('id')
             ->lockForUpdate()
             ->get();
@@ -280,10 +327,7 @@ class JadwalUtamaService
     private function isian(array $data, Kelas $kelas, Ruangan $ruangan): array
     {
         $mataKuliah = $this->mataKuliah($data, $kelas);
-        $jamMulai = $data['jam_mulai'].':00';
-        $jamSelesai = $data['jenis_kegiatan'] === 'kuliah'
-            ? $this->aturan->jamSelesaiKuliah($jamMulai, $mataKuliah->sks)
-            : $data['jam_selesai'].':00';
+        [$jamMulai, $jamSelesai] = $this->jam($data, $mataKuliah);
 
         $pelanggaran = $this->aturan->pelanggaran($ruangan, (int) $data['hari'], $jamMulai, $jamSelesai);
         if ($pelanggaran !== []) {
@@ -298,6 +342,18 @@ class JadwalUtamaService
             'hari' => (int) $data['hari'],
             'jam_mulai' => $jamMulai,
             'jam_selesai' => $jamSelesai,
+        ];
+    }
+
+    private function jam(array $data, MataKuliah $mataKuliah): array
+    {
+        $jamMulai = $data['jam_mulai'].':00';
+
+        return [
+            $jamMulai,
+            $data['jenis_kegiatan'] === 'kuliah'
+                ? $this->aturan->jamSelesaiKuliah($jamMulai, $mataKuliah->sks)
+                : $data['jam_selesai'].':00',
         ];
     }
 

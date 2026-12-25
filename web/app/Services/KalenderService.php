@@ -137,8 +137,16 @@ class KalenderService
             'mata_kuliah' => $jadwal->mataKuliah->nama,
             'kelas' => $jadwal->kelas->nama,
             'pj' => $pj?->name,
+            ...($this->bolehUbahJadwal($pertemuan, $pengguna) ? ['jadwal_id' => $jadwal->id] : []),
             'keterangan_perubahan' => $pertemuan->dipindahkan ? $this->keteranganPerubahan($pertemuan, $bolehLihatAlasan) : null,
         ];
+    }
+
+    private function bolehUbahJadwal(Pertemuan $pertemuan, User $pengguna): bool
+    {
+        return $pengguna->role === User::ROLE_ADMIN
+            && $pertemuan->jadwal->deleted_at === null
+            && $pertemuan->tanggal->toDateString() >= today('Asia/Makassar')->toDateString();
     }
 
     private function kegiatanPeminjaman(Peminjaman $peminjaman, User $pengguna): array

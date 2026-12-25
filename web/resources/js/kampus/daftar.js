@@ -28,7 +28,30 @@ function buatPilihan({ nilai, teks, keterangan }, terpilih) {
     return tombol;
 }
 
-export function bukaDaftar(pemicu, { label, pilihan, kini, pakai }) {
+function buatPencarian(daftar) {
+    const masukan = document.createElement('input');
+    masukan.type = 'search';
+    masukan.placeholder = 'Cari';
+    masukan.ariaLabel = `Cari ${daftar.ariaLabel.toLowerCase()}`;
+    masukan.className = 'min-h-11 w-full appearance-none rounded-13 bg-kabut px-3.25 focus:outline-2 focus:outline-biru';
+    masukan.addEventListener('input', () => {
+        const kata = masukan.value.trim().toLowerCase();
+        [...daftar.children].forEach((tombol) => {
+            tombol.hidden = !tombol.textContent.toLowerCase().includes(kata);
+        });
+    });
+    masukan.addEventListener('keydown', (kejadian) => {
+        const pertama = [...daftar.children].find((tombol) => !tombol.hidden);
+        if (!['Enter', 'ArrowDown'].includes(kejadian.key)) return;
+        kejadian.preventDefault();
+        if (kejadian.key === 'Enter') pertama?.click();
+        else pertama?.focus();
+    });
+
+    return masukan;
+}
+
+export function bukaDaftar(pemicu, { label, pilihan, kini, pakai, bisaCari = false }) {
     const daftar = document.createElement('div');
     daftar.className = 'relative grid max-h-[min(442px,60vh)] gap-0.5 overflow-y-auto overscroll-contain scrollbar-thin';
     daftar.role = 'listbox';
@@ -45,8 +68,17 @@ export function bukaDaftar(pemicu, { label, pilihan, kini, pakai }) {
         const tetangga = { ArrowDown: 'nextElementSibling', ArrowUp: 'previousElementSibling' }[kejadian.key];
         if (!tetangga) return;
         kejadian.preventDefault();
-        document.activeElement[tetangga]?.focus();
+        let tujuan = document.activeElement[tetangga];
+        while (tujuan?.hidden) tujuan = tujuan[tetangga];
+        tujuan?.focus();
     });
 
-    bukaMunculan(pemicu, daftar);
+    if (!bisaCari) return bukaMunculan(pemicu, daftar);
+
+    const wadah = document.createElement('div');
+    const pencarian = buatPencarian(daftar);
+    wadah.className = 'grid gap-2';
+    wadah.append(pencarian, daftar);
+    bukaMunculan(pemicu, wadah);
+    if (matchMedia('(hover: hover)').matches) pencarian.focus({ preventScroll: true });
 }
