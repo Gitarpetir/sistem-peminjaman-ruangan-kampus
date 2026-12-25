@@ -203,7 +203,7 @@ class PerpindahanService
             ->cari($ruangan->id, [$rencana->tanggal->toDateString()], $rencana->jam_mulai, $rencana->jam_selesai, [$pertemuan->id], $pertemuan->jadwal->kelas_id)
             ->firstWhere('jenis', '!=', 'peminjaman');
         if ($bentrok) {
-            return ['ruangan_id' => $bentrok['penyebab'] === 'kelas' ? $this->pesanBentrokKelas($bentrok) : $this->transaksi->pesanBentrok($ruangan, $bentrok)];
+            return ['ruangan_id' => $this->transaksi->pesanBentrok($ruangan, $bentrok)];
         }
 
         $bersurat = $this->peminjamanTerdampak($rencana)->firstWhere('bersurat', true);
@@ -308,13 +308,6 @@ class PerpindahanService
         if (! $log->save()) {
             throw new RuntimeException('Pencatatan perpindahan pertemuan gagal.');
         }
-    }
-
-    private function pesanBentrokKelas(array $bentrok): string
-    {
-        $jam = str_replace(':', '.', "{$bentrok['jam_mulai']}–{$bentrok['jam_selesai']}");
-
-        return "Kelas ini sudah punya {$bentrok['keterangan']} pukul {$jam} di {$bentrok['ruangan']}.";
     }
 
     private function tanggal(CarbonInterface $tanggal): string

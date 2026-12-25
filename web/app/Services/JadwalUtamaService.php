@@ -58,6 +58,11 @@ class JadwalUtamaService
         return JadwalUtama::query()->with(self::RELASI)->findOrFail($id);
     }
 
+    public function versiTerbaru(int $id): JadwalUtama
+    {
+        return JadwalUtama::query()->findOrFail($id)->versiTerbaru();
+    }
+
     public function pilihanFilter(): array
     {
         return [
@@ -233,7 +238,7 @@ class JadwalUtamaService
             );
 
             $jadwal->load(self::RELASI);
-            abort_unless((bool) $jadwal->delete(), 500);
+            $this->rangkaian->semuaVersi($jadwal)->each(fn (JadwalUtama $versi) => abort_unless((bool) $versi->delete(), 500));
             $this->catatLog($adminId, 'jadwal.dihapus', $jadwal, 'aktif', 'dihapus', $this->ringkasan($jadwal));
         });
     }
@@ -410,7 +415,7 @@ class JadwalUtamaService
     private function pastikanVersiTerbaru(JadwalUtama $jadwal): void
     {
         abort_if(
-            JadwalUtama::withTrashed()->where('menggantikan_id', $jadwal->id)->exists(),
+            $jadwal->pengganti()->withTrashed()->exists(),
             409,
             'Jadwal ini sudah digantikan oleh perubahan permanen.',
         );

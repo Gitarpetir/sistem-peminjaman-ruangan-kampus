@@ -2,7 +2,7 @@
 
 @section('title', 'Pengajuan peminjaman')
 @section('header', 'Pengajuan')
-@section('subheader', 'Peminjaman ruangan dan PJ mata kuliah.')
+@section('subheader', 'Peminjaman ruangan, perubahan jadwal, dan PJ mata kuliah.')
 
 @php
     $status = collect(App\Models\Peminjaman::STATUS)->mapWithKeys(fn (string $nilai) => [$nilai => ucfirst($nilai)])->all();

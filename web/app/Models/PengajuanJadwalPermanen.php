@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PengajuanJadwalPermanen extends Model
 {
+    public const STATUS = ['menunggu', 'disetujui', 'ditolak', 'dibatalkan'];
+
     protected $table = 'pengajuan_jadwal_permanen';
 
     protected $fillable = [
@@ -32,6 +35,16 @@ class PengajuanJadwalPermanen extends Model
             'tanggal_efektif' => 'date',
             'diputuskan_pada' => 'datetime',
         ];
+    }
+
+    protected function usulan(): Attribute
+    {
+        return Attribute::get(fn () => (new JadwalUtama([
+            'ruangan_id' => $this->ruangan_baru_id,
+            'hari' => $this->hari_baru,
+            'jam_mulai' => $this->jam_mulai_baru,
+            'jam_selesai' => $this->jam_selesai_baru,
+        ]))->setRelation('ruangan', $this->ruanganBaru));
     }
 
     public function jadwal(): BelongsTo

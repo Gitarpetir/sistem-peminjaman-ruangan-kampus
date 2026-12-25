@@ -2,13 +2,19 @@
 
 @section('title', 'Beranda')
 
+@php($ruteAntrean = match ($antrean->first()['jenis'] ?? null) {
+    'pj' => 'admin.pj.pengajuan',
+    'permanen' => 'admin.permanen.index',
+    default => 'admin.peminjaman.index',
+})
+
 @section('atas')
     <div @class(['grid items-center gap-13.75 pt-atas pb-8.5', 'grid-cols-[minmax(0,1.618fr)_minmax(420px,1fr)] max-laptop:grid-cols-1 max-laptop:gap-8.5' => $antrean->isNotEmpty()])>
         <div>
             <h1>{{ $totalMenunggu ? "{$totalMenunggu} pengajuan menunggu keputusanmu" : 'Semua pengajuan sudah diproses' }}</h1>
             <p class="mt-3.25 text-lavender">{{ now('Asia/Makassar')->locale('id')->translatedFormat('l, j F Y') }}</p>
             @if ($totalMenunggu)
-                <x-kampus.tombol jenis="terang" class="mt-8.5 max-md:mt-5.25" :href="$antrean->contains('jenis', 'peminjaman') ? route('admin.peminjaman.index', ['status' => 'menunggu']) : route('admin.pj.pengajuan', ['status' => 'menunggu'])">Lihat semua</x-kampus.tombol>
+                <x-kampus.tombol jenis="terang" class="mt-8.5 max-md:mt-5.25" :href="route($ruteAntrean, ['status' => 'menunggu'])">Lihat semua</x-kampus.tombol>
             @endif
         </div>
         @if ($antrean->isNotEmpty())
@@ -16,6 +22,8 @@
                 @foreach ($antrean->reverse() as ['jenis' => $jenis, 'item' => $item])
                     @if ($jenis === 'peminjaman')
                         <x-peminjaman.kartu :pinjam="$item" :sendirian="$antrean->count() === 1" />
+                    @elseif ($jenis === 'permanen')
+                        <x-permanen.kartu :usulan="$item" :sendirian="$antrean->count() === 1" />
                     @else
                         <x-pj.kartu :item="$item" :sendirian="$antrean->count() === 1" />
                     @endif
@@ -73,6 +81,8 @@
     @foreach ($antrean as ['jenis' => $jenis, 'item' => $item])
         @if ($jenis === 'peminjaman')
             <x-peminjaman.lembar-admin :pinjam="$item" />
+        @elseif ($jenis === 'permanen')
+            <x-permanen.lembar :usulan="$item" admin />
         @else
             <x-pj.lembar :item="$item" />
         @endif

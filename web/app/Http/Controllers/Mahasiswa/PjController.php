@@ -7,6 +7,7 @@ use App\Http\Requests\PengajuanPjRequest;
 use App\Services\AksesPjService;
 use App\Services\KelasPjService;
 use App\Services\PenugasanPjService;
+use App\Services\PerubahanPermanenService;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,13 +22,13 @@ class PjController extends Controller
         private readonly AksesPjService $aksesPj,
     ) {}
 
-    public function kelas(Request $request): View|RedirectResponse
+    public function kelas(Request $request, PerubahanPermanenService $permanen): View|RedirectResponse
     {
         $daftar = $this->kelasPj->dipegang($request->user());
 
         return $daftar->isEmpty()
             ? to_route('mahasiswa.pj.pengajuan')
-            : view('mahasiswa.pj.mata-kuliah', ['daftar' => $daftar]);
+            : view('mahasiswa.pj.mata-kuliah', ['daftar' => $daftar, 'usulan' => $permanen->milik($request->user())]);
     }
 
     public function pengajuan(PengajuanPjRequest $request): View

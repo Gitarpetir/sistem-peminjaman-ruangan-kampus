@@ -41,8 +41,13 @@ class JadwalController extends Controller
         return $this->formulir();
     }
 
-    public function edit(int $jadwal): View
+    public function edit(int $jadwal): View|RedirectResponse
     {
+        $terbaru = $this->jadwal->versiTerbaru($jadwal);
+        if ($terbaru->id !== $jadwal) {
+            return to_route('admin.jadwal.edit', $terbaru);
+        }
+
         return $this->formulir($this->jadwal->detail($jadwal));
     }
 

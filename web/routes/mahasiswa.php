@@ -5,6 +5,7 @@ use App\Http\Controllers\Mahasiswa\DashboardController;
 use App\Http\Controllers\Mahasiswa\KetersediaanController;
 use App\Http\Controllers\Mahasiswa\PeminjamanController;
 use App\Http\Controllers\Mahasiswa\PerpindahanController;
+use App\Http\Controllers\Mahasiswa\PerubahanPermanenController;
 use App\Http\Controllers\Mahasiswa\PjController;
 use App\Http\Controllers\Mahasiswa\RuanganController;
 use App\Services\AksesPjService;
@@ -33,7 +34,12 @@ Route::prefix('pertemuan/{pertemuan}')->whereNumber('pertemuan')->name('pj.perte
     Route::get('/pratinjau', [PerpindahanController::class, 'pratinjau'])->name('pratinjau');
     Route::patch('/pindah', [PerpindahanController::class, 'store'])->name('simpan');
     Route::patch('/kembalikan', [PerpindahanController::class, 'kembalikan'])->name('kembalikan');
+    Route::get('/seterusnya', [PerubahanPermanenController::class, 'create'])->name('permanen');
+    Route::get('/seterusnya/pratinjau', [PerubahanPermanenController::class, 'pratinjau'])->name('permanen.pratinjau');
+    Route::post('/seterusnya', [PerubahanPermanenController::class, 'store'])->name('permanen.simpan');
 });
+Route::patch('usulan-jadwal/{pengajuan}/batalkan', [PerubahanPermanenController::class, 'batalkan'])
+    ->whereNumber('pengajuan')->name('pj.permanen.batalkan');
 Route::get('mata-kuliah', [PjController::class, 'kelas'])->name('pj.kelas');
 Route::get('pengajuan-pj', [PjController::class, 'pengajuan'])->name('pj.pengajuan');
 Route::post('kelas/{kelas}/pengajuan-pj', [PjController::class, 'ajukan'])

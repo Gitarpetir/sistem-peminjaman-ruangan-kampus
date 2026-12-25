@@ -2,7 +2,7 @@
 
 @section('title', 'Pengajuan PJ')
 @section('header', 'Pengajuan')
-@section('subheader', 'Peminjaman ruangan dan PJ mata kuliah.')
+@section('subheader', 'Peminjaman ruangan, perubahan jadwal, dan PJ mata kuliah.')
 
 @php
     $tampilan = collect(['pengajuan' => 'Calon PJ', 'aktif' => 'PJ aktif', 'riwayat' => 'Riwayat PJ'])

@@ -118,9 +118,11 @@ class TransaksiPeminjamanService
     {
         $jam = str_replace(':', '.', "{$bentrok['jam_mulai']}–{$bentrok['jam_selesai']}");
 
-        return $bentrok['jenis'] === 'peminjaman'
-            ? "{$ruangan->nama_singkat} sudah dipinjam pukul {$jam}."
-            : "{$ruangan->nama_singkat} terisi {$bentrok['keterangan']}, {$jam}.";
+        return match (true) {
+            $bentrok['jenis'] === 'peminjaman' => "{$ruangan->nama_singkat} sudah dipinjam pukul {$jam}.",
+            $bentrok['penyebab'] === 'kelas' => "Kelas ini sudah punya {$bentrok['keterangan']} pukul {$jam} di {$bentrok['ruangan']}.",
+            default => "{$ruangan->nama_singkat} terisi {$bentrok['keterangan']}, {$jam}.",
+        };
     }
 
     private function semesterPada(Peminjaman $peminjaman): ?int

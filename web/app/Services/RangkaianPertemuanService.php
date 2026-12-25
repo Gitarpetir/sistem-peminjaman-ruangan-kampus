@@ -8,6 +8,7 @@ use App\Models\Pertemuan;
 use App\Models\Semester;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Closure;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Validation\ValidationException;
 
@@ -27,6 +28,31 @@ class RangkaianPertemuanService
     public function perbarui(JadwalUtama $jadwal, Semester $semester): void
     {
         $this->pastikanTidakKosong($this->susunUlang($jadwal, $semester));
+    }
+
+    public function gantikan(JadwalUtama $lama, JadwalUtama $baru, Semester $semester): void
+    {
+        $indukId = $this->indukId($lama);
+        $rangkaian = $this->rangkaian($indukId);
+
+        $this->pastikanTidakKosong(
+            $this->simpanRencana($baru, $indukId, $this->rencanaPengganti($lama, $baru, $semester, $rangkaian), $rangkaian),
+        );
+    }
+
+    public function periksaPengganti(JadwalUtama $lama, JadwalUtama $baru, Semester $semester): array
+    {
+        $rencana = $this->rencanaPengganti($lama, $baru, $semester, $this->rangkaian($this->indukId($lama)));
+
+        return $this->periksaRencana($baru, array_keys($rencana), array_column(array_filter($rencana), 'id'));
+    }
+
+    public function semuaVersi(JadwalUtama $jadwal): Collection
+    {
+        return JadwalUtama::query()
+            ->whereKey($this->rangkaian($this->indukId($jadwal))->pluck('jadwal_id')->push($jadwal->id)->unique()->all())
+            ->orderBy('id')
+            ->get();
     }
 
     public function susunUlang(JadwalUtama $jadwal, Semester $semester): int
@@ -51,8 +77,16 @@ class RangkaianPertemuanService
         $rangkaian = $jadwal->exists ? $this->rangkaian($this->indukId($jadwal)) : new Collection;
         $diganti = $rangkaian->isEmpty() || $this->bisaDisusunUlang($jadwal);
         $rencana = $this->rencana($jadwal, $this->tanggalMendatang($jadwal, $semester), $diganti ? new Collection : $rangkaian);
-        $tanggal = array_keys($rencana);
-        $abaikan = $diganti ? $rangkaian->modelKeys() : array_column(array_filter($rencana), 'id');
+
+        return $this->periksaRencana(
+            $jadwal,
+            array_keys($rencana),
+            $diganti ? $rangkaian->modelKeys() : array_column(array_filter($rencana), 'id'),
+        );
+    }
+
+    private function periksaRencana(JadwalUtama $jadwal, array $tanggal, array $abaikan): array
+    {
         $jam = [$jadwal->jam_mulai, $jadwal->jam_selesai];
 
         return [
@@ -76,7 +110,11 @@ class RangkaianPertemuanService
 
     private function simpanRangkaian(JadwalUtama $jadwal, int $indukId, array $tanggal, Collection $rangkaian): int
     {
-        $rencana = $this->rencana($jadwal, $tanggal, $rangkaian);
+        return $this->simpanRencana($jadwal, $indukId, $this->rencana($jadwal, $tanggal, $rangkaian), $rangkaian);
+    }
+
+    private function simpanRencana(JadwalUtama $jadwal, int $indukId, array $rencana, Collection $rangkaian): int
+    {
         $this->pastikanTidakBentrok($jadwal, $rencana);
 
         $nomorTerakhir = (int) $rangkaian->max('nomor_pertemuan');
@@ -84,11 +122,11 @@ class RangkaianPertemuanService
         foreach ($rencana as $hari => $lama) {
             $pertemuan = $lama ?? new Pertemuan([
                 'jadwal_induk_id' => $indukId,
-                'jadwal_id' => $jadwal->id,
                 'nomor_pertemuan' => ++$nomorTerakhir,
             ]);
 
             $pertemuan->fill([
+                'jadwal_id' => $jadwal->id,
                 'tanggal_asli' => $hari,
                 'tanggal' => $hari,
                 'ruangan_id' => $jadwal->ruangan_id,
@@ -103,13 +141,27 @@ class RangkaianPertemuanService
 
     private function rencana(JadwalUtama $jadwal, array $tanggal, Collection $rangkaian): array
     {
+        return $this->petakan($tanggal, $rangkaian, fn (Pertemuan $pertemuan) => $this->bisaDiganti($pertemuan, $jadwal));
+    }
+
+    private function rencanaPengganti(JadwalUtama $lama, JadwalUtama $baru, Semester $semester, Collection $rangkaian): array
+    {
+        return $this->petakan(
+            $this->tanggalMendatang($baru, $semester),
+            $rangkaian,
+            fn (Pertemuan $pertemuan) => $this->bisaDiganti($pertemuan, $lama) && $pertemuan->tanggal_asli->gte($baru->berlaku_mulai),
+        );
+    }
+
+    private function petakan(array $tanggal, Collection $rangkaian, Closure $bisaDiganti): array
+    {
         $perMinggu = $rangkaian->keyBy(fn (Pertemuan $pertemuan) => $pertemuan->tanggal_asli->format(self::FORMAT_MINGGU));
         $rencana = [];
 
         foreach ($tanggal as $hari) {
             $lama = $perMinggu->get($hari->format(self::FORMAT_MINGGU));
 
-            if ($lama === null || $this->bisaDiganti($lama, $jadwal)) {
+            if ($lama === null || $bisaDiganti($lama)) {
                 $rencana[$hari->toDateString()] = $lama;
             }
         }

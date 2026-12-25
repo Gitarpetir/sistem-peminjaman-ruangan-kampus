@@ -29,12 +29,25 @@
             </section>
         @endforeach
 
+        @if ($usulan->isNotEmpty())
+            <section>
+                <h2 class="mb-3.25">Usulan jadwal tetap</h2>
+                @foreach ($usulan as $butir)
+                    <x-permanen.baris :usulan="$butir" />
+                @endforeach
+            </section>
+        @endif
+
         <x-kampus.tombol jenis="polos" class="justify-self-start max-md:w-full" :href="route('mahasiswa.jadwal.index', ['view' => 'bulanan', 'mata_kuliah_saya' => 1])">Lihat semua pertemuan</x-kampus.tombol>
     </div>
 @endsection
 
 @push('modals')
     <x-jadwal.lembar-kegiatan />
+
+    @foreach ($usulan as $butir)
+        <x-permanen.lembar :usulan="$butir" />
+    @endforeach
 
     @foreach ($daftar as ['penugasan' => $penugasan, 'kelas' => $kelas])
         <x-kampus.lembar :id="'berhenti-'.$penugasan->id" judul="Berhenti sebagai PJ?">
