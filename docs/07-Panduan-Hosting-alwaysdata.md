@@ -1,5 +1,7 @@
 # Panduan Hosting di alwaysdata
 
+Web online saat ini berjalan di [Railway](08-Panduan-Hosting-Railway.md). Halaman daftar alwaysdata meminta validasi kartu kredit saat dicek pada 25 Desember 2026, walaupun paketnya gratis.
+
 Panduan ini untuk memasang aplikasi di paket Free [alwaysdata](https://www.alwaysdata.com/en/). Ganti `NAMA-AKUN` dengan nama akun alwaysdata yang dipakai. Isi kata sandi langsung di alwaysdata atau di terminal. Jangan mengirimnya lewat chat, Issue, atau GitHub.
 
 Langkah 2, 3, dan 5 sudah dicoba di laptop dalam mode production dengan MariaDB terpisah dan memori 256 MB, termasuk impor 1.000 mahasiswa fiktif. Langkah di server alwaysdata sendiri belum dicoba.

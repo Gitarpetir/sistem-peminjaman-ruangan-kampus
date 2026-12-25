@@ -9,11 +9,12 @@ Dokumen ini menunjukkan apa saja yang sudah diuji, hasilnya, dan yang masih perl
 | Hal | Keterangan |
 | --- | --- |
 | Tanggal pengujian | 25 Desember 2026 |
-| Tes otomatis | 564 tes, semuanya lulus |
+| Tes otomatis | 565 tes, semuanya lulus |
 | Skenario PRD | 20 dari 20 sesuai harapan |
 | Cara menguji | Tes otomatis Laravel dengan database SQLite dalam memori dan data fiktif |
 | Uji bersamaan | MariaDB 10.4 pada database terpisah |
-| Belum dilakukan | UAT, ponsel sungguhan, Firefox, Edge, dan server online |
+| Server online | Railway paket Free. Halaman admin, impor mahasiswa fiktif, dan pembuatan tautan sudah dicoba |
+| Belum dilakukan | UAT, ponsel sungguhan, Firefox, Edge, serta alur mahasiswa dan dosen di server online |
 
 Tes otomatis memeriksa aturan di server. Tes ini tidak menggantikan pendapat pengguna tentang mudah atau tidaknya aplikasi dipakai.
 
@@ -108,7 +109,7 @@ Kondisi awal: kelas 2 SKS berlangsung setiap Senin di A12 pukul 08.00–09.40. A
 
 | Target di PRD | Yang sudah diperiksa | Status |
 | --- | --- | --- |
-| Halaman dimuat paling lama 3 detik | Delapan halaman utama, masing-masing dibuka lima kali di laptop pengembang. Server menjawab dalam 55–332 milidetik | Terpenuhi di laptop. Ulangi di server online |
+| Halaman dimuat paling lama 3 detik | Delapan halaman utama, masing-masing dibuka lima kali di laptop pengembang. Server menjawab dalam 55–332 milidetik | Terpenuhi di laptop. Di server online, 13 halaman admin terbuka dalam 318–661 milidetik dengan data sedikit |
 | Dua persetujuan bersamaan tidak menghasilkan data ganda | Dua proses admin menyetujui 20 pasang peminjaman dan 20 pasang calon PJ pada saat yang sama di MariaDB. Setiap pasang menghasilkan tepat satu persetujuan | Terpenuhi |
 | Izin akses, sesi, kata sandi, dan CSRF | AuthenticationTest, PasswordSetupTest, dan ProfilTest | Terpenuhi |
 | Privasi peminjam | KalenderTest dan RiwayatTest | Terpenuhi |
@@ -117,7 +118,7 @@ Kondisi awal: kelas 2 SKS berlangsung setiap Senin di A12 pukul 08.00–09.40. A
 | HTTPS | Menunggu hosting | Belum |
 | Minimal 80% peserta bisa meminjam tanpa bantuan | Menunggu UAT | Belum |
 
-Waktu muat diukur dengan data uji yang sedikit dan tanpa jaringan internet. Angkanya tidak bisa dianggap sebagai hasil di server online.
+Waktu muat diukur dengan data uji yang sedikit dan tanpa jaringan internet. Angka laptop tidak sama dengan angka di server online. Setelah web tertidur, kunjungan pertama bisa lebih lama.
 
 ## 6. Temuan dan keputusan tim
 
