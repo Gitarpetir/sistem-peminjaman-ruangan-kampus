@@ -10,6 +10,11 @@ const PILIHAN_ORANG = [
     { nilai: 51, teks: 'Lebih dari 50' },
 ];
 
+const GAYA_SELA = {
+    tautan: 'inline-grid min-h-11 items-center rounded-full bg-kuning px-3.25 font-semibold hover:bg-kuning-cerah',
+    teks: 'rounded-full bg-kabut px-3.25 py-2 font-semibold',
+};
+
 export function pasangLorong() {
     const pencari = document.querySelector('[data-lorong]');
     if (!pencari) return;
@@ -51,7 +56,7 @@ export function pasangLorong() {
             if (!pintu) return;
             const teks = keadaan(ruang);
             pintu.dataset.terbuka = teks === 'Kosong';
-            pintu.classList.toggle('kecil-muat', teks.startsWith('Muat'));
+            pintu.toggleAttribute('data-kecil', teks.startsWith('Muat'));
             pintu.ariaLabel = `${ruang.nama}, ${teks}`;
             pintu.querySelector('small').textContent = teks;
             kosong += teks === 'Kosong';
@@ -117,15 +122,17 @@ export function pasangLorong() {
         const lembar = document.getElementById('lembar-ruang');
         const isi = (nama) => lembar.querySelector(`[data-ruang=${nama}]`);
         const sela = selaKosong(ruang);
+        const alasanTutup = hariMinggu(cari.tanggal) ? 'Semua ruangan tutup hari Minggu.' : 'Sabtu hanya laboratorium yang buka.';
 
         lembar.querySelector('h2').textContent = ruang.nama;
         isi('kapasitas').textContent = `${ruang.kapasitas} orang`;
         isi('fasilitas').textContent = ruang.fasilitas || 'Belum dicatat';
-        isi('hari').textContent = `Kosong ${sebutHari(cari.tanggal, hariIni).replace(/^(Hari ini|Besok)$/, (kata) => kata.toLowerCase())}`;
+        isi('hari').textContent = `${ruang.tutup ? 'Tutup' : 'Kosong'} ${sebutHari(cari.tanggal, hariIni).replace(/^(Hari ini|Besok)$/, (kata) => kata.toLowerCase())}`;
         isi('kosong').hidden = sela.length > 0;
-        isi('kosong').textContent = ruang.tutup ? 'Ruangan tutup pada hari ini.' : 'Tidak ada jam kosong yang cukup.';
+        isi('kosong').textContent = ruang.tutup ? alasanTutup : 'Tidak ada jam kosong yang cukup.';
         isi('sela').replaceChildren(...sela.map(([mulai, akhir]) => {
             const chip = document.createElement(lembar.dataset.ajukan ? 'a' : 'span');
+            chip.className = lembar.dataset.ajukan ? GAYA_SELA.tautan : GAYA_SELA.teks;
             chip.textContent = `${jam(mulai)}–${jam(akhir)}`;
             if (lembar.dataset.ajukan) {
                 const isian = { ruangan_id: ruang.id, tanggal: cari.tanggal, jam_mulai: jamIsian(mulai), jam_selesai: jamIsian(Math.min(akhir, mulai + cari.durasi)) };

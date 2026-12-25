@@ -1,15 +1,23 @@
 @props(['id', 'judul', 'label' => null])
 
-<dialog class="lembar" id="{{ $id }}" aria-labelledby="{{ $id }}-judul" {{ $attributes }}>
-    <div class="dalam">
-        <header>
+<dialog
+    id="{{ $id }}"
+    aria-labelledby="{{ $id }}-judul"
+    data-lembar
+    {{ $attributes->class([
+        'fixed inset-[16px_16px_16px_auto] m-0 h-auto max-h-none w-[min(460px,100%-32px)] max-w-none overflow-y-auto rounded-34 border-0 bg-white p-0 text-inherit',
+        'backdrop:bg-gelap/65 open:animate-lembar max-md:inset-[auto_8px_8px] max-md:max-h-[88%] max-md:w-auto max-md:open:animate-lembar-naik',
+    ]) }}
+>
+    <div class="grid content-start gap-8.5 p-8.5 max-md:gap-5.25 max-md:p-5.25">
+        <header class="flex items-start justify-between gap-3.25">
             <div>
                 @if ($label)
-                    <span class="redup">{{ $label }}</span>
+                    <span class="text-redup">{{ $label }}</span>
                 @endif
-                <h2 id="{{ $id }}-judul">{{ $judul }}</h2>
+                <h2 id="{{ $id }}-judul" class="mt-2 text-[26px]">{{ $judul }}</h2>
             </div>
-            <button type="button" class="bulat" data-tutup aria-label="Tutup"><x-kampus.ikon nama="silang" /></button>
+            <x-kampus.tombol-bulat ikon="silang" data-tutup aria-label="Tutup" />
         </header>
 
         {{ $slot }}

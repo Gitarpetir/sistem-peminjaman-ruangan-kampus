@@ -2,26 +2,19 @@
 
 @php($sisa = $menu->where('sisa', true))
 
-<nav class="menu" aria-label="Menu utama">
+<nav
+    class="flex gap-0.5 rounded-full bg-white/9 p-1.25 max-laptop:justify-self-center max-md:fixed max-md:inset-x-3 max-md:bottom-[max(12px,env(safe-area-inset-bottom))] max-md:z-6 max-md:grid max-md:auto-cols-[minmax(max-content,1fr)] max-md:grid-flow-col max-md:bg-tinta max-md:shadow-[0_10px_34px_#0f064059] max-xs:inset-x-1.5"
+    aria-label="Menu utama"
+>
     @foreach ($menu as $butir)
-        <a href="{{ $butir['url'] }}" @class(['menu-sisa' => $butir['sisa']]) @if ($butir['aktif']) aria-current="page" @endif>
-            <x-kampus.ikon :nama="$butir['ikon']" />
-            @if ($butir['ikon'] === 'kelas' && ! $butir['sisa'] && $butir['label'] !== 'Kelas')
-                <span class="hanya-lebar">Mata kuliah<span class="ekor"> saya</span></span>
-                <span class="hanya-hp">Kelas</span>
-            @else
-                <span>{{ $butir['label'] }}</span>
-            @endif
-            @if ($butir['jumlah'])
-                <i>{{ $butir['jumlah'] }}</i>
-            @endif
-        </a>
+        <x-kampus.menu-butir :butir="$butir" @class(['max-lg:hidden' => $butir['sisa']]) />
     @endforeach
 
     @if ($sisa->isNotEmpty())
-        <button type="button" class="menu-lainnya" data-buka="lembar-lainnya" @if ($sisa->contains('aktif', true)) aria-current="page" @endif>
-            <x-kampus.ikon nama="lainnya" />
-            <span>Lainnya</span>
-        </button>
+        <x-kampus.menu-butir
+            :butir="['label' => 'Lainnya', 'ikon' => 'lainnya', 'aktif' => $sisa->contains('aktif', true), 'jumlah' => 0]"
+            class="lg:hidden"
+            data-buka="lembar-lainnya"
+        />
     @endif
 </nav>

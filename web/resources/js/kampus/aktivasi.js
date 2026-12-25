@@ -11,7 +11,7 @@ export function pasangAktivasi() {
     const cukupPanjang = () => sandi.value.length >= PANJANG_MINIMAL;
 
     form.addEventListener('input', () => {
-        syarat.classList.toggle('lulus', cukupPanjang());
+        syarat.toggleAttribute('data-lulus', cukupPanjang());
         hapusGalat(form);
     });
 
@@ -23,7 +23,7 @@ export function pasangAktivasi() {
             kejadian.preventDefault();
             tampilkanGalat(form, ulangan, 'Ulangan kata sandinya belum sama.');
         } else {
-            form.querySelector('.tombol').disabled = true;
+            form.querySelector('[data-kirim]').disabled = true;
         }
     });
 }

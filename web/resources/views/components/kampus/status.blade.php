@@ -1,3 +1,12 @@
 @props(['nama'])
 
-<span class="status {{ Str::before(Str::ucfirst($nama), ' ') }}">{{ Str::ucfirst($nama) }}</span>
+@php
+    $warna = match (Str::lower($nama)) {
+        'menunggu' => 'before:bg-kuning before:ring-4 before:ring-kuning-muda',
+        'disetujui', 'aktif' => 'before:bg-hijau',
+        'ditolak', 'dialihkan' => 'before:bg-merah',
+        default => 'before:bg-[#9f99b5]',
+    };
+@endphp
+
+<span {{ $attributes->class(['inline-flex items-center gap-2 font-semibold whitespace-nowrap before:size-2.5 before:rounded-full', $warna]) }}>{{ Str::ucfirst($nama) }}</span>

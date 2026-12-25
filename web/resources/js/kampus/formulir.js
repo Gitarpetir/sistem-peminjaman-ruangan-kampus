@@ -1,7 +1,7 @@
 export function goyang(form) {
-    form.classList.remove('goyang');
+    form.classList.remove('animate-goyang');
     form.getBoundingClientRect();
-    form.classList.add('goyang');
+    form.classList.add('animate-goyang');
 }
 
 export function tampilkanGalat(form, kolom, teks) {

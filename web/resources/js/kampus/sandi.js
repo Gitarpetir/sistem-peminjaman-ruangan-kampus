@@ -3,7 +3,7 @@ function ubahTampilan(tombol) {
     const terlihat = kolom.type === 'password';
 
     kolom.type = terlihat ? 'text' : 'password';
-    tombol.classList.toggle('terlihat', terlihat);
+    tombol.toggleAttribute('data-terlihat', terlihat);
     tombol.title = terlihat ? 'Sembunyikan' : 'Tampilkan';
     tombol.ariaLabel = tombol.ariaLabel.replace(/^\S+/, tombol.title);
 }

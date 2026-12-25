@@ -20,34 +20,35 @@
 
     <link rel="icon" href="{{ asset('images/ulm.webp') }}" type="image/webp">
     @fonts
-    @hasSection('tampilan_baru')
-        @vite(['resources/css/kampus.css', 'resources/js/kampus.js'])
-    @else
-        @vite(['resources/css/app.css', 'resources/css/kampus.css', 'resources/js/app.js', 'resources/js/kampus.js'])
-    @endif
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
-<body class="halaman">
-    <header class="atas">
+<body class="flex min-h-svh flex-col">
+    <header class="relative overflow-hidden bg-langit pb-22.25 text-white max-md:pb-13.75">
+        <span class="absolute inset-0 bg-motif-terang opacity-20 mask-[linear-gradient(105deg,#0000_38%,#000)]" aria-hidden="true"></span>
         @yield('latar')
-        <div class="wadah">
-            <div class="kepala-situs">
-                <a class="merek" href="{{ url('/') }}">
-                    <img src="{{ asset('images/ulm.webp') }}" width="320" height="322" alt="Universitas Lambung Mangkurat">
-                    <span>Peminjaman<br>Ruangan Kampus</span>
+
+        <div class="wadah relative">
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-5.25 py-5.25 max-laptop:grid-cols-[auto_1fr_auto] max-md:grid-cols-[1fr_auto] max-md:py-3.25">
+                <a class="flex items-center gap-3.25 font-judul leading-[1.15] font-semibold whitespace-nowrap" href="{{ url('/') }}">
+                    <img class="size-11 flex-none object-contain" src="{{ asset('images/ulm.webp') }}" width="320" height="322" alt="Universitas Lambung Mangkurat">
+                    <span class="max-laptop:hidden max-md:block">Peminjaman<br>Ruangan Kampus</span>
                 </a>
 
                 <x-kampus.menu :menu="$menu" />
 
-                <div class="kanan-kepala">
+                <div class="flex items-center gap-1.25 justify-self-end">
                     @if ($pengguna->role === 'mahasiswa')
-                        <button type="button" @class(['lonceng', 'baru' => $adaKabarBaru]) data-buka="lembar-notifikasi" aria-label="Notifikasi{{ $adaKabarBaru ? ', ada yang baru' : '' }}">
-                            <x-kampus.ikon nama="lonceng" />
+                        <button type="button" class="relative grid size-11 place-items-center rounded-full bg-white/9 transition-colors duration-200 hover:bg-white/20" data-buka="lembar-notifikasi" aria-label="Notifikasi{{ $adaKabarBaru ? ', ada yang baru' : '' }}">
+                            <x-kampus.ikon nama="lonceng" class="size-6" />
+                            @if ($adaKabarBaru)
+                                <span class="absolute top-0 right-0 size-3.75 rounded-full border-2 border-[#3f22d8] bg-[#ff6a55]"></span>
+                            @endif
                         </button>
                     @endif
-                    <button type="button" class="akun" data-buka="lembar-akun" aria-label="Akun {{ $pengguna->name }}">
-                        <span>{{ $pengguna->name }}</span>
-                        <span class="inisial">{{ $inisial }}</span>
+                    <button type="button" class="flex items-center gap-3.25 rounded-full py-1.25 pr-1.25 pl-3.25 text-right transition-colors duration-200 hover:bg-white/9" data-buka="lembar-akun" aria-label="Akun {{ $pengguna->name }}">
+                        <span class="font-medium max-desktop:hidden">{{ $pengguna->name }}</span>
+                        <span class="grid size-11 flex-none place-items-center rounded-full bg-kuning font-semibold text-tinta">{{ $inisial }}</span>
                     </button>
                 </div>
             </div>
@@ -55,50 +56,47 @@
             @hasSection('atas')
                 @yield('atas')
             @else
-                <div class="judul-halaman">
+                <div class="flex flex-wrap items-end justify-between gap-5.25 pt-atas pb-3.25">
                     <div>
                         <h1>@yield('header')</h1>
                         @hasSection('subheader')
-                            <p>@yield('subheader')</p>
+                            <p class="mt-3.25 text-lavender">@yield('subheader')</p>
                         @endif
                     </div>
                     @hasSection('header-actions')
-                        <div class="aksi-judul">@yield('header-actions')</div>
+                        <div class="flex flex-wrap gap-2 max-md:w-full max-md:*:flex-auto">@yield('header-actions')</div>
                     @endif
                 </div>
             @endif
         </div>
     </header>
 
-    <main class="lembaran">
+    <main class="relative -mt-8.5 flex-1 rounded-t-34 bg-white bg-lembaran pt-isi pb-lapang">
         <div class="wadah">
             @if ($peringatan)
-                <p class="pesan buruk" role="alert">{{ $peringatan }}</p>
+                <x-kampus.pesan jenis="buruk" role="alert">{{ $peringatan }}</x-kampus.pesan>
             @endif
 
             @yield('content')
         </div>
     </main>
 
-    <footer class="kaki">
-        <div class="wadah">
-            <x-kampus.identitas-prodi>
-                <b>Program Studi Teknologi Informasi</b>Fakultas Teknik, <span class="utuh">Universitas Lambung Mangkurat</span>
-            </x-kampus.identitas-prodi>
-        </div>
+    <footer class="relative bg-kaki py-8.5 max-md:pb-36">
+        <span class="absolute inset-0 bg-motif-biru bg-bottom opacity-10 mask-[linear-gradient(#0000_10%,#000)]" aria-hidden="true"></span>
+        <div class="wadah relative"><x-kampus.identitas-prodi /></div>
     </footer>
 
     <x-kampus.lembar id="lembar-akun" :judul="$pengguna->name" :label="$peran">
-        <p class="redup angka">{{ $pengguna->username }}</p>
-        <div class="aksi">
+        <p class="text-redup tabular-nums">{{ $pengguna->username }}</p>
+        <div class="grid gap-2">
             @if ($pengguna->role === 'mahasiswa')
-                <a class="tombol polos" href="{{ route('mahasiswa.kontak-admin.index') }}">Kontak admin</a>
+                <x-kampus.tombol jenis="polos" href="{{ route('mahasiswa.kontak-admin.index') }}">Kontak admin</x-kampus.tombol>
             @elseif ($pengguna->role === 'admin')
-                <a class="tombol polos" href="{{ route('admin.kontak-admin.index') }}">Kontak admin</a>
+                <x-kampus.tombol jenis="polos" href="{{ route('admin.kontak-admin.index') }}">Kontak admin</x-kampus.tombol>
             @endif
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button class="tombol polos">Keluar</button>
+                <x-kampus.tombol jenis="polos" class="w-full">Keluar</x-kampus.tombol>
             </form>
         </div>
     </x-kampus.lembar>
@@ -111,26 +109,29 @@
                         <b>{{ $judul }}</b>
                     @endif
                     <p>{{ $notifikasi->data['message'] ?? $notifikasi->data['pesan'] ?? '' }}</p>
-                    <p class="redup kecil">{{ $notifikasi->created_at->locale('id')->diffForHumans() }}</p>
+                    <p class="text-kecil text-redup">{{ $notifikasi->created_at->locale('id')->diffForHumans() }}</p>
                 </div>
             @empty
-                <p class="redup">Belum ada notifikasi.</p>
+                <p class="text-redup">Belum ada notifikasi.</p>
             @endforelse
         </x-kampus.lembar>
     @endif
 
     @if ($menu->contains('sisa', true))
         <x-kampus.lembar id="lembar-lainnya" judul="Menu lainnya">
-            <div class="aksi">
+            <div class="grid gap-2">
                 @foreach ($menu->where('sisa', true) as $butir)
-                    <a class="tombol polos" href="{{ $butir['url'] }}">{{ $butir['label'] }}</a>
+                    <x-kampus.tombol jenis="polos" href="{{ $butir['url'] }}">{{ $butir['label'] }}</x-kampus.tombol>
                 @endforeach
             </div>
         </x-kampus.lembar>
     @endif
 
-    <div class="munculan" data-munculan popover></div>
-    <div class="kabar" data-kabar role="status">{{ $kabar }}</div>
+    <div class="absolute inset-auto m-0 max-w-[min(377px,100vw-16px)] rounded-21 border-0 bg-white p-2 text-tinta shadow-munculan open:animate-turun" data-munculan popover></div>
+    <div
+        class="pointer-events-none fixed bottom-8 left-1/2 z-9 max-w-[calc(100%-40px)] -translate-x-1/2 translate-y-22.5 rounded-full bg-tinta px-5.25 py-3.25 font-medium text-white opacity-0 transition duration-450 ease-lentur data-tampil:translate-y-0 data-tampil:opacity-100 max-md:bottom-26 max-md:w-max"
+        data-kabar
+        role="status">{{ $kabar }}</div>
 
     @if ($disambut = session()->pull('sambut'))
         <x-kampus.sambutan :nama="$disambut" />

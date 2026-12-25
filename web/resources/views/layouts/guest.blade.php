@@ -9,26 +9,16 @@
 
     <link rel="icon" href="{{ asset('images/ulm.webp') }}" type="image/webp">
     @fonts
-    @vite(['resources/css/kampus.css', 'resources/js/kampus.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
-    <main class="masuk">
-        <div class="sisi">
-            @yield('content')
+    <x-kampus.halaman-tamu>
+        @yield('content')
+    </x-kampus.halaman-tamu>
 
-            <footer>
-                <x-kampus.identitas-prodi>
-                    <b>Program Studi Teknologi Informasi</b>Fakultas Teknik<br>Universitas Lambung Mangkurat
-                </x-kampus.identitas-prodi>
-            </footer>
-        </div>
-
-        <x-kampus.gerbang />
-    </main>
-
-    <div class="cahaya" data-cahaya role="status"></div>
+    <div class="fixed inset-0 z-20 hidden place-content-center bg-mentari data-buka:grid data-buka:animate-masuki" data-cahaya role="status"></div>
     <template id="tanda-berhasil">
-        <span class="tanda"><x-kampus.ikon nama="centang" /></span>
+        <x-kampus.tanda class="tanda animate-[naik_.5s_.5s_var(--ease-lentur)_both]" />
         <span class="sr-only">Berhasil masuk. Membuka halaman utama.</span>
     </template>
 </body>

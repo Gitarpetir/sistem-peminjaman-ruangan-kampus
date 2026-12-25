@@ -30,8 +30,8 @@ async function bukaGerbang(gerbang) {
     cahaya.style.setProperty('--x', `${left + width / 2}px`);
     cahaya.style.setProperty('--y', `${top + height / 2}px`);
     cahaya.replaceChildren(document.getElementById('tanda-berhasil').content.cloneNode(true));
-    gerbang.classList.add('dilewati');
-    cahaya.classList.add('buka');
+    gerbang.toggleAttribute('data-dilewati', true);
+    cahaya.toggleAttribute('data-buka', true);
 
     await tunggu(LAMA_CAHAYA);
 }
@@ -41,12 +41,13 @@ export function pasangMasuk() {
     if (!form) return;
 
     const { username, password } = form.elements;
-    const tombol = form.querySelector('.tombol');
+    const tombol = form.querySelector('[data-kirim]');
     const gerbang = document.querySelector('[data-gerbang]');
     const labelTombol = tombol.textContent;
 
     const tandaiSibuk = (sibuk) => {
         tombol.disabled = sibuk;
+        tombol.toggleAttribute('data-sibuk', sibuk);
         tombol.textContent = sibuk ? 'Membuka pintu' : labelTombol;
     };
 

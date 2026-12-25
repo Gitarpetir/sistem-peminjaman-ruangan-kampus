@@ -1,36 +1,5 @@
 .pintu {
     --gerak: calc(var(--i, 0) * 35ms);
-    position: relative;
-    display: block;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: #fff;
-    text-align: center;
-}
-
-.pintu .papan-nama {
-    display: block;
-    margin-bottom: 13px;
-    line-height: 1.25;
-}
-
-.pintu .papan-nama b {
-    display: block;
-    overflow: hidden;
-    font: 600 20px/1.2 var(--judul);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.pintu .papan-nama small {
-    color: #bdb3f3;
-    font-size: 14px;
-    transition: color .3s;
-}
-
-.pintu[data-terbuka=true] .papan-nama small {
-    color: var(--kuning);
 }
 
 .kusen {
@@ -66,7 +35,7 @@
     position: absolute;
     inset: 0;
     overflow: hidden;
-    background: linear-gradient(#fff3c9, var(--kuning));
+    background: linear-gradient(#fff3c9, var(--color-kuning));
     opacity: .12;
     transition: opacity .45s var(--gerak);
 }
@@ -89,7 +58,7 @@
     box-shadow: inset 2px 0 0 #8f7dff, inset 0 2px 0 #8f7dff;
     transform-origin: left;
     transform: rotateY(0);
-    transition: transform .7s var(--lentur) var(--gerak);
+    transition: transform .7s var(--ease-lentur) var(--gerak);
 }
 
 .teduh {
@@ -139,7 +108,7 @@
     width: 7px;
     height: 9%;
     border-radius: 5px;
-    background: var(--kuning);
+    background: var(--color-kuning);
 }
 
 .pintu[data-terbuka=true] .daun {
@@ -158,7 +127,7 @@
 
 .sinar {
     display: block;
-    height: var(--isi);
+    height: var(--spacing-isi);
     margin-inline: -14%;
     background: linear-gradient(#ffc931b8, #ffc93100);
     clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
@@ -170,22 +139,7 @@
     opacity: 1;
 }
 
-.pintu.kecil-muat {
-    opacity: .32;
-}
-
-@media (max-width: 1100px) {
-    .pintu .papan-nama b {
-        font-size: 16px;
-        white-space: nowrap;
-    }
-}
-
-@media (max-width: 760px) {
-    .pintu .papan-nama {
-        margin-bottom: 8px;
-    }
-
+@media (max-width: 767px) {
     .kusen {
         aspect-ratio: 1 / 1.272;
         border-width: 4px 4px 0;
@@ -196,9 +150,50 @@
     }
 }
 
-@media (max-width: 380px) {
-    .pintu .papan-nama b {
-        font-size: 14px;
-        letter-spacing: -.02em;
+.gerbang .kusen {
+    border-width: 10px 10px 0;
+    perspective: 1300px;
+}
+
+.gerbang .daun {
+    transform: rotateY(calc(var(--ayun, 18) * 1deg));
+}
+
+.gerbang .ruang-dalam,
+.gerbang .sinar {
+    opacity: 1;
+}
+
+.gerbang .teduh {
+    opacity: .5;
+}
+
+.gerbang .sinar {
+    height: 8vh;
+}
+
+.gerbang[data-dilewati] .daun {
+    transform: rotateY(88deg);
+}
+
+.gerbang[data-dilewati] .kusen::before {
+    opacity: 1;
+}
+
+.gerbang[data-tertutup] .daun {
+    transform: none;
+}
+
+.gerbang[data-tertutup] :is(.teduh, .sinar) {
+    opacity: 0;
+}
+
+@media (max-width: 767px) {
+    .gerbang .kusen {
+        border-width: 6px 6px 0;
+    }
+
+    .gerbang .sinar {
+        height: 46px;
     }
 }

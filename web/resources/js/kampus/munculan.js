@@ -4,7 +4,7 @@ let pemicu = null;
 let baruDitutup = null;
 
 function letakkan() {
-    const jangkar = (pemicu.closest('.setel, .berikon') ?? pemicu).getBoundingClientRect();
+    const jangkar = (pemicu.closest('[data-jangkar]') ?? pemicu).getBoundingClientRect();
     if (munculan.querySelector('[role=listbox]')) munculan.style.minWidth = `${jangkar.width}px`;
 
     const { offsetWidth: lebar, offsetHeight: tinggi } = munculan;
