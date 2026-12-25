@@ -5,16 +5,20 @@
 @section('atas')
     <div @class(['grid items-center gap-13.75 pt-atas pb-8.5', 'grid-cols-[minmax(0,1.618fr)_minmax(420px,1fr)] max-laptop:grid-cols-1 max-laptop:gap-8.5' => $antrean->isNotEmpty()])>
         <div>
-            <h1>{{ $totalMenunggu ? "{$totalMenunggu} calon PJ menunggu keputusanmu" : 'Semua pengajuan sudah diproses' }}</h1>
+            <h1>{{ $totalMenunggu ? "{$totalMenunggu} pengajuan menunggu keputusanmu" : 'Semua pengajuan sudah diproses' }}</h1>
             <p class="mt-3.25 text-lavender">{{ now('Asia/Makassar')->locale('id')->translatedFormat('l, j F Y') }}</p>
             @if ($totalMenunggu)
-                <x-kampus.tombol jenis="terang" class="mt-8.5 max-md:mt-5.25" :href="route('admin.pj.pengajuan', ['status' => 'menunggu'])">Lihat semua</x-kampus.tombol>
+                <x-kampus.tombol jenis="terang" class="mt-8.5 max-md:mt-5.25" :href="$antrean->contains('jenis', 'peminjaman') ? route('admin.peminjaman.index', ['status' => 'menunggu']) : route('admin.pj.pengajuan', ['status' => 'menunggu'])">Lihat semua</x-kampus.tombol>
             @endif
         </div>
         @if ($antrean->isNotEmpty())
             <div class="relative min-h-91" data-tumpukan>
-                @foreach ($antrean->reverse() as $item)
-                    <x-pj.kartu :item="$item" :sendirian="$antrean->count() === 1" />
+                @foreach ($antrean->reverse() as ['jenis' => $jenis, 'item' => $item])
+                    @if ($jenis === 'peminjaman')
+                        <x-peminjaman.kartu :pinjam="$item" :sendirian="$antrean->count() === 1" />
+                    @else
+                        <x-pj.kartu :item="$item" :sendirian="$antrean->count() === 1" />
+                    @endif
                 @endforeach
             </div>
         @endif
@@ -29,7 +33,7 @@
                 <x-kampus.taut :href="route('admin.jadwal.kalender')">Buka jadwal</x-kampus.taut>
             </div>
             @forelse ($kegiatan as $butir)
-                <x-kampus.baris :judul="$butir['mata_kuliah'] ?? $butir['keperluan']" :keterangan="$butir['ruangan'].', selesai '.$butir['jam_selesai']">
+                <x-kampus.baris :judul="$butir['mata_kuliah'] ?? $butir['keperluan']" :keterangan="$butir['ruangan'].', selesai '.$butir['jam_selesai']" :href="isset($butir['peminjaman_id']) ? route('admin.peminjaman.index', ['buka' => $butir['peminjaman_id']]) : null">
                     <x-slot:kotak>
                         <x-kampus.kotak class="font-judul text-sub font-semibold tabular-nums">{{ $butir['jam_mulai'] }}</x-kampus.kotak>
                     </x-slot:kotak>
@@ -66,7 +70,11 @@
 @endsection
 
 @push('modals')
-    @foreach ($antrean as $item)
-        <x-pj.lembar :item="$item" />
+    @foreach ($antrean as ['jenis' => $jenis, 'item' => $item])
+        @if ($jenis === 'peminjaman')
+            <x-peminjaman.lembar-admin :pinjam="$item" />
+        @else
+            <x-pj.lembar :item="$item" />
+        @endif
     @endforeach
 @endpush

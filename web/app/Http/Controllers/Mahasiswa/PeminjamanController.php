@@ -22,10 +22,12 @@ class PeminjamanController extends Controller
     public function index(Request $request): View
     {
         $riwayat = $request->query('tab') === 'riwayat';
+        $dibuka = $request->integer('buka');
 
         return view('mahasiswa.peminjaman.index', [
             'riwayat' => $riwayat,
             'daftar' => $this->peminjaman->milik($request->user(), $riwayat),
+            'dibuka' => $dibuka ? $this->peminjaman->detailMilik($request->user(), $dibuka) : null,
         ]);
     }
 

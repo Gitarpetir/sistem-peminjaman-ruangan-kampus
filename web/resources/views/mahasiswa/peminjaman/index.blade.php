@@ -18,7 +18,7 @@
     />
 
     @forelse ($daftar as $pinjam)
-        <x-kampus.baris-pinjam :pinjam="$pinjam" />
+        <x-kampus.baris-pinjam :pinjam="$pinjam" :terbuka="$pinjam->is($dibuka)" />
     @empty
         @if ($riwayat)
             <x-kampus.kosong judul="Belum ada riwayat">Peminjaman yang selesai, ditolak, atau dibatalkan muncul di sini.</x-kampus.kosong>
@@ -32,3 +32,9 @@
 
     <x-kampus.halaman :daftar="$daftar" />
 @endsection
+
+@if ($dibuka && ! $daftar->contains($dibuka))
+    @push('modals')
+        <x-peminjaman.lembar :pinjam="$dibuka" terbuka />
+    @endpush
+@endif

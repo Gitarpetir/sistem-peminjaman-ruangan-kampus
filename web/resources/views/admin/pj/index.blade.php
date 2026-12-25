@@ -1,12 +1,14 @@
 @extends('layouts.app')
 
 @section('title', 'Pengajuan PJ')
-@section('header', 'Pengajuan PJ')
-@section('subheader', 'Setujui calon PJ dan atur PJ yang sedang bertugas.')
+@section('header', 'Pengajuan')
+@section('subheader', 'Peminjaman ruangan dan PJ mata kuliah.')
 
 @php
-    $tabs = collect(['pengajuan' => 'Pengajuan', 'aktif' => 'PJ aktif', 'riwayat' => 'Riwayat'])
-        ->map(fn (string $label, string $kunci) => ['label' => $label, 'url' => route("admin.pj.{$kunci}"), 'aktif' => $kunci === $tab]);
+    $tampilan = collect(['pengajuan' => 'Calon PJ', 'aktif' => 'PJ aktif', 'riwayat' => 'Riwayat PJ'])
+        ->map(fn (string $teks, string $kunci) => ['nilai' => route("admin.pj.{$kunci}"), 'teks' => $teks])
+        ->values()
+        ->all();
     $namaSemester = fn ($butir) => ucfirst($butir->jenis).' '.$butir->tahun_akademik;
     $pemilih = array_filter([
         $tab === 'pengajuan' ? ['label' => 'Status', 'kolom' => 'status', 'pilihan' => [
@@ -24,7 +26,10 @@
         <x-kampus.pesan jenis="buruk" class="mb-5.25" role="alert">{{ $errors->first() }}</x-kampus.pesan>
     @endif
 
-    <x-kampus.segmen class="mb-5.25" label="Tampilkan" :pilihan="$tabs" />
+    <div class="mb-5.25 flex flex-wrap items-center justify-between gap-3.25">
+        <x-pengajuan.tab kini="pj" />
+        <x-kampus.pemilih class="w-52 max-md:w-full" label="Tampilkan" :pilihan="$tampilan" :kini="route('admin.pj.'.$tab)" />
+    </div>
 
     @if ($hasil)
         <x-saringan :alamat="route('admin.pj.'.$tab)" :filter="$filter" :petunjuk="$tab === 'riwayat' ? 'Cari nama atau NIM' : 'Cari nama, NIM, atau mata kuliah'" :pemilih="$pemilih" />

@@ -1,4 +1,4 @@
-@props(['pinjam'])
+@props(['pinjam', 'terbuka' => false])
 
 <x-kampus.baris
     :judul="Str::limit($pinjam->keperluan, 80)"
@@ -12,5 +12,5 @@
 </x-kampus.baris>
 
 @push('modals')
-    <x-peminjaman.lembar :pinjam="$pinjam" />
+    <x-peminjaman.lembar :pinjam="$pinjam" :terbuka="$terbuka" />
 @endpush
