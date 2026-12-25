@@ -1,0 +1,166 @@
+.tumpuk {
+    display: grid;
+    gap: 34px;
+}
+
+.galat:not(:empty) + .tombol {
+    margin-top: 13px;
+}
+
+.isian {
+    display: grid;
+    gap: 8px;
+}
+
+.isian label,
+.label {
+    font-weight: 600;
+}
+
+.isian input,
+.isian textarea {
+    width: 100%;
+    min-height: 55px;
+    padding: 0 21px;
+    border: 2px solid transparent;
+    border-radius: 13px;
+    background: var(--kabut);
+    transition: border-color .2s, background .2s;
+}
+
+.isian textarea {
+    padding-block: 13px;
+    min-height: 124px;
+    resize: vertical;
+}
+
+@media (hover: hover) {
+    .isian input:hover,
+    .isian textarea:hover {
+        background: #e9e4fc;
+    }
+}
+
+.isian input[readonly] {
+    background: #f7f6fa;
+    color: var(--redup);
+}
+
+.isian input:focus,
+.isian textarea:focus {
+    border-color: var(--biru);
+    background: #fff;
+    outline: 0;
+}
+
+.berikon {
+    position: relative;
+}
+
+.isian .berikon input {
+    padding-right: 55px;
+}
+
+.berikon input::-ms-reveal {
+    display: none;
+}
+
+.berikon button {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 13px;
+    background: none;
+    color: var(--redup);
+    transition: background .2s, color .2s;
+}
+
+.berikon button[aria-expanded=true] {
+    background: #e2dcfb;
+    color: var(--biru);
+}
+
+@media (hover: hover) {
+    .berikon button:hover {
+        background: #e2dcfb;
+        color: var(--biru);
+    }
+}
+
+.berikon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.berikon .coret {
+    stroke-dasharray: 23;
+    stroke-dashoffset: 23;
+    transition: stroke-dashoffset .25s;
+}
+
+.berikon .terlihat {
+    color: var(--biru);
+}
+
+.berikon .terlihat .coret {
+    stroke-dashoffset: 0;
+}
+
+.isian small {
+    color: var(--redup);
+    font-size: 14px;
+}
+
+.galat {
+    color: var(--merah);
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.syarat {
+    display: grid;
+    gap: 5px;
+    margin: -8px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--redup);
+    font-size: 16px;
+}
+
+.syarat li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.syarat li::before {
+    content: '';
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #aaa3c6;
+    border-radius: 50%;
+    transition: border .2s;
+}
+
+.syarat li.lulus {
+    color: var(--tinta);
+}
+
+.syarat li.lulus::before {
+    border: 6px solid var(--hijau);
+}
+
+.pesan {
+    padding: 13px 21px;
+    border-radius: 13px;
+    background: #e4f5ec;
+    color: #0c5f38;
+    font-weight: 500;
+}

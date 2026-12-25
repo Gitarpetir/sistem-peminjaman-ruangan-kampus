@@ -15,10 +15,10 @@ class PasswordSetupController extends Controller
 
     public function create(#[SensitiveParameter] string $token): Response
     {
-        $this->tautan->periksa($token);
+        $mahasiswa = $this->tautan->periksa($token);
         abort_unless(view()->exists('auth.setup-password'), 503);
 
-        return response()->view('auth.setup-password', ['token' => $token], 200, [
+        return response()->view('auth.setup-password', ['token' => $token, 'mahasiswa' => $mahasiswa], 200, [
             'Cache-Control' => 'no-store, private',
             'Referrer-Policy' => 'no-referrer',
         ]);
