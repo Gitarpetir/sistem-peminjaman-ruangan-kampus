@@ -1,4 +1,4 @@
-import { pasangAktivasi } from './kampus/aktivasi';
+import { pasangKataSandi } from './kampus/kata-sandi';
 import { pasangGulir } from './kampus/gulir';
 import { pasangJadwal } from './kampus/jadwal';
 import { pasangCari } from './kampus/cari';
@@ -18,7 +18,7 @@ import { pasangUnggah } from './kampus/unggah';
 
 pasangIntipSandi();
 pasangMasuk();
-pasangAktivasi();
+pasangKataSandi();
 pasangLembar();
 pasangLorong();
 pasangGulir();

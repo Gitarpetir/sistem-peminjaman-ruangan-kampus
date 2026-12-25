@@ -20,7 +20,7 @@
 @endsection
 
 @section('content')
-    <form class="grid max-w-160 gap-5.25" method="POST" action="{{ route('admin.dosen.'.$rute, $dosen['id'] ?? []) }}" @if ($denganSandi) data-aktivasi @endif>
+    <form class="grid max-w-160 gap-5.25" method="POST" action="{{ route('admin.dosen.'.$rute, $dosen['id'] ?? []) }}" @if ($denganSandi) data-kata-sandi @endif>
         @csrf
         @if ($dosen)
             @method($ubahSandi ? 'PATCH' : 'PUT')

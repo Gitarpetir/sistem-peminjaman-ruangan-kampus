@@ -12,7 +12,7 @@
             <x-kampus.tombol :href="route('login')">Ke halaman masuk</x-kampus.tombol>
         </div>
     @else
-        <form class="grid w-full max-w-105 gap-5.25" method="POST" action="{{ route('password.setup.store') }}" data-aktivasi novalidate>
+        <form class="grid w-full max-w-105 gap-5.25" method="POST" action="{{ route('password.setup.store') }}" data-kata-sandi novalidate>
             @csrf
             <input type="hidden" name="token" value="{{ $token }}">
 
