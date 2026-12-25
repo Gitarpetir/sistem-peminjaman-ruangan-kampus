@@ -309,6 +309,30 @@ class PengajuanPeminjamanTest extends JadwalTestCase
         $this->assertSame([null, $berakhir->id, 'disetujui'], [$log->pelaku_id, $log->subjek_id, $log->status_sebelum]);
     }
 
+    public function test_peminjaman_yang_berakhir_dirapikan_saat_web_dikunjungi(): void
+    {
+        $pertama = $this->milikSaya('disetujui', '2026-08-24', '10:00:00', '12:00:00');
+        $kedua = $this->milikSaya('disetujui', '2026-08-24', '10:00:00', '12:01:00', 'A14');
+        $status = fn () => [$pertama->fresh()->status, $kedua->fresh()->status];
+        $this->pindahWaktu('2026-08-24 12:00:10');
+
+        $this->get(self::HALAMAN)->assertOk();
+        $this->assertSame(['disetujui', 'disetujui'], $status());
+
+        config(['app.selesaikan_saat_dikunjungi' => true]);
+        $this->get(self::HALAMAN)->assertOk();
+        $this->assertSame(['selesai', 'disetujui'], $status());
+        $this->assertNull(LogAktivitas::where('jenis_tindakan', 'peminjaman.selesai')->sole()->pelaku_id);
+
+        $this->pindahWaktu('2026-08-24 12:01:05');
+        $this->get(self::HALAMAN)->assertOk();
+        $this->assertSame(['selesai', 'disetujui'], $status());
+
+        $this->pindahWaktu('2026-08-24 12:01:11');
+        $this->get(self::HALAMAN)->assertOk();
+        $this->assertSame(['selesai', 'selesai'], $status());
+    }
+
     public function test_tanpa_ruangan_aktif_formulir_memberi_penjelasan(): void
     {
         Ruangan::query()->update(['is_aktif' => false]);

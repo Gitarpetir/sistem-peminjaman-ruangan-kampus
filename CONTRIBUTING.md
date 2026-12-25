@@ -268,5 +268,6 @@ Setiap anggota bertanggung jawab untuk:
 - [Functional Requirements](docs/03-Functional-Requirements-MPTI.md)
 - [Pengujian Sistem](docs/05-Pengujian-Sistem.md)
 - [Template UAT dan Bug](docs/06-Template-UAT-dan-Bug.md)
-- [Panduan Hosting](docs/07-Panduan-Hosting-alwaysdata.md)
+- [Panduan Hosting Railway](docs/08-Panduan-Hosting-Railway.md)
+- [Panduan Hosting alwaysdata](docs/07-Panduan-Hosting-alwaysdata.md)
 - [GitHub Projects](https://github.com/users/Gitarpetir/projects/4)
