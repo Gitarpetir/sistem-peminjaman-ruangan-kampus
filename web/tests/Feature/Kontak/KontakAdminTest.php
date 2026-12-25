@@ -76,7 +76,7 @@ class KontakAdminTest extends JadwalTestCase
         $kabar = $this->mahasiswa->notifications()->sole();
         $this->assertSame(['Admin membalas pesanmu', 'Sudah kami tambahkan.'], [$kabar->data['judul'], $kabar->data['pesan']]);
         $this->actingAs($this->mahasiswa)->get('/mahasiswa/notifikasi')->assertSee(route('mahasiswa.kontak-admin.index', ['buka' => $pesan->id]));
-        $this->get(self::MAHASISWA."?buka={$pesan->id}")->assertSee(['Sudah dibalas', 'Sudah kami tambahkan.', 'data-terbuka'], false)->assertDontSee($this->admin->name);
+        $this->get(self::MAHASISWA."?buka={$pesan->id}")->assertSee(['Sudah dibalas', 'Sudah kami tambahkan.', 'data-terbuka="data-terbuka"'], false)->assertDontSee($this->admin->name);
     }
 
     public function test_laporan_pj_keliru_menyebut_kelas_dan_membantu_admin_memeriksa(): void

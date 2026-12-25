@@ -24,30 +24,35 @@
         ['label' => 'Status', 'kolom' => 'status', 'pilihan' => ['' => 'Semua status', 'aktif' => 'Aktif', 'belum_aktivasi' => 'Belum aktivasi', 'nonaktif' => 'Nonaktif']],
     ]" />
 
-    <div data-segar="hasil">
-        <p class="sr-only" role="status">{{ $mahasiswa->total() }} mahasiswa</p>
-        @forelse ($mahasiswa as $akun)
-            <x-kampus.baris
-                :judul="$akun['nama']"
-                :keterangan="$akun['nim'].($akun['angkatan'] ? ', angkatan '.$akun['angkatan'] : '').($akun['kelas_pj'] ? ', PJ '.count($akun['kelas_pj']).' kelas' : '')"
-                :data-buka="'akun-'.$akun['id']"
-                aria-haspopup="dialog"
-            >
-                <x-slot:kotak>
-                    <x-kampus.kotak-inisial :nama="$akun['nama']" />
-                </x-slot:kotak>
-                <x-kampus.status class="max-md:col-start-2" :nama="str_replace('_', ' ', $akun['status'])" />
-            </x-kampus.baris>
-            <x-pengguna.lembar-mahasiswa :akun="$akun" />
-        @empty
-            @if (array_filter($filter))
-                <x-kampus.kosong judul="Akun tidak ditemukan">Coba nama atau NIM lain, atau kurangi saringannya.</x-kampus.kosong>
-            @else
-                <x-kampus.kosong judul="Belum ada akun mahasiswa">Tambahkan satu per satu atau impor dari Excel.</x-kampus.kosong>
-            @endif
-        @endforelse
-        <x-kampus.halaman :daftar="$mahasiswa" />
-    </div>
+    <x-kampus.belah rapat>
+        <div data-segar="hasil">
+            <p class="sr-only" role="status">{{ $mahasiswa->total() }} mahasiswa</p>
+            @forelse ($mahasiswa as $akun)
+                <x-kampus.baris
+                    :judul="$akun['nama']"
+                    :keterangan="$akun['nim'].($akun['angkatan'] ? ', angkatan '.$akun['angkatan'] : '').($akun['kelas_pj'] ? ', PJ '.count($akun['kelas_pj']).' kelas' : '')"
+                    :data-buka="'akun-'.$akun['id']"
+                    aria-haspopup="dialog"
+                >
+                    <x-slot:kotak>
+                        <x-kampus.kotak-inisial :nama="$akun['nama']" />
+                    </x-slot:kotak>
+                    <x-kampus.status class="max-md:col-start-2" :nama="str_replace('_', ' ', $akun['status'])" />
+                </x-kampus.baris>
+                <x-pengguna.lembar-mahasiswa :akun="$akun" />
+            @empty
+                @if (array_filter($filter))
+                    <x-kampus.kosong judul="Akun tidak ditemukan">Coba nama atau NIM lain, atau kurangi saringannya.</x-kampus.kosong>
+                @else
+                    <x-kampus.kosong judul="Belum ada akun mahasiswa">Tambahkan satu per satu atau impor dari Excel.</x-kampus.kosong>
+                @endif
+            @endforelse
+            <x-kampus.halaman :daftar="$mahasiswa" />
+        </div>
+        <x-slot:samping>
+            <x-ringkasan.akun peran="mahasiswa" />
+        </x-slot:samping>
+    </x-kampus.belah>
 @endsection
 
 @push('modals')

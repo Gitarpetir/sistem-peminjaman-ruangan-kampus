@@ -17,7 +17,7 @@
 @endsection
 
 @section('content')
-    <div class="grid grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)] items-start gap-antar max-laptop:gap-8.5 max-md:grid-cols-1">
+    <div class="group/ruang grid grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)] items-start gap-antar max-laptop:gap-8.5 max-md:grid-cols-1">
         <form class="grid gap-8.5" method="POST" action="{{ $ruangan ? route('admin.ruangan.update', $ruangan) : route('admin.ruangan.store') }}">
             @csrf
             @if ($ruangan)
@@ -61,9 +61,15 @@
             <x-kampus.tombol class="justify-self-start max-md:w-full">{{ $ruangan ? 'Simpan perubahan' : 'Tambah ruangan' }}</x-kampus.tombol>
         </form>
 
-        @if ($ruangan)
-            <aside class="grid gap-5.25 rounded-34 bg-kabut p-8.5 max-md:p-5.25">
-                <x-kampus.gambar-ruang class="aspect-[1.618] rounded-21" :lab="$ruangan->jenis === 'laboratorium'" :padam="! $ruangan->is_aktif" />
+        <aside @class(['sticky top-5.25 grid gap-5.25 rounded-34 bg-kabut p-8.5 max-md:static max-md:p-5.25', 'max-md:hidden' => ! $ruangan])>
+            @foreach (['kelas' => 'group-has-[[value=laboratorium]:checked]/ruang:hidden', 'laboratorium' => 'hidden group-has-[[value=laboratorium]:checked]/ruang:block'] as $jenis => $tampil)
+                <x-kampus.gambar-ruang class="aspect-[1.618] rounded-21 {{ $tampil }}" :lab="$jenis === 'laboratorium'" :padam="$ruangan && ! $ruangan->is_aktif" />
+            @endforeach
+            <div class="wrap-anywhere">
+                <h2 class="text-bagian"><x-kampus.cermin nama="nama" kosong="Nama ruangan">{{ old('nama', $ruangan?->nama) }}</x-kampus.cermin></h2>
+                <p class="mt-1.25 text-redup"><x-kampus.cermin nama="kapasitas" kosong="0">{{ old('kapasitas', $ruangan?->kapasitas) }}</x-kampus.cermin> orang, <x-kampus.cermin nama="jumlah_komputer" kosong="0">{{ old('jumlah_komputer', $ruangan?->jumlah_komputer) }}</x-kampus.cermin> komputer</p>
+            </div>
+            @if ($ruangan)
                 <div>
                     <x-kampus.status :nama="$ruangan->is_aktif ? 'Aktif' : 'Nonaktif'" />
                     <p class="mt-2 text-redup">{{ $ruangan->is_aktif ? 'Bisa dipakai untuk jadwal dan peminjaman.' : 'Belum menerima jadwal atau peminjaman baru.' }}</p>
@@ -78,7 +84,7 @@
                         <x-kampus.tombol class="w-full">Aktifkan ruangan</x-kampus.tombol>
                     </form>
                 @endif
-            </aside>
-        @endif
+            @endif
+        </aside>
     </div>
 @endsection

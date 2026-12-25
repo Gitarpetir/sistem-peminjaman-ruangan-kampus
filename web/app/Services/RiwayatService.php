@@ -37,6 +37,22 @@ class RiwayatService
         return $daftar->setCollection($this->rincian->susun($daftar->getCollection(), $pembaca));
     }
 
+    public function tujuhHari(User $pembaca): array
+    {
+        $jumlah = LogAktivitas::query()
+            ->unless($pembaca->role === User::ROLE_ADMIN, fn (Builder $query) => $this->milik($query, $pembaca))
+            ->where('created_at', '>=', today()->subDays(6))
+            ->toBase()
+            ->selectRaw('DATE(created_at) AS tanggal, COUNT(*) AS jumlah')
+            ->groupByRaw('DATE(created_at)')
+            ->pluck('jumlah', 'tanggal');
+
+        return collect(range(0, 6))
+            ->map(fn (int $mundur) => today()->subDays($mundur)->toDateString())
+            ->mapWithKeys(fn (string $tanggal) => [$tanggal => (int) $jumlah->get($tanggal)])
+            ->all();
+    }
+
     public function pilihan(User $pembaca): array
     {
         $jenis = $pembaca->role === User::ROLE_ADMIN ? LogAktivitas::JENIS : array_intersect_key(LogAktivitas::JENIS, array_flip(LogAktivitas::JENIS_MAHASISWA));

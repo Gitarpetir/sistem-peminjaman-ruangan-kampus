@@ -73,7 +73,7 @@ class NotifikasiTest extends JadwalTestCase
         $this->actingAs($lain)->get(self::URL_NOTIFIKASI)->assertOk()
             ->assertSee('Pengajuan PJ Basis Data ditolak')->assertDontSee('Kamu menjadi PJ')
             ->assertSee(route('mahasiswa.pj.pengajuan', ['tab' => 'saya', 'buka' => $ditolak->id]));
-        $this->get(route('mahasiswa.pj.pengajuan', ['tab' => 'saya', 'buka' => $ditolak->id]))->assertSee('data-terbuka', false);
+        $this->get(route('mahasiswa.pj.pengajuan', ['tab' => 'saya', 'buka' => $ditolak->id]))->assertSee('data-terbuka="data-terbuka"', false);
     }
 
     public function test_pencabutan_dan_pergantian_semester_dikabarkan_tetapi_tindakan_sendiri_tidak(): void

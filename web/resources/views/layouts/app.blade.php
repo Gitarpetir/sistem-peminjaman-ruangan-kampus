@@ -72,17 +72,18 @@
         </div>
     </header>
 
-    <main class="relative -mt-8.5 flex-1 rounded-t-34 bg-white bg-lembaran pt-isi pb-lapang">
-        <div class="wadah">
+    <main class="relative -mt-8.5 flex flex-1 flex-col rounded-t-34 bg-white bg-lembaran pt-isi">
+        <div class="wadah flex-1 pb-isi">
             @if ($peringatan)
                 <x-kampus.pesan jenis="buruk" role="alert">{{ $peringatan }}</x-kampus.pesan>
             @endif
 
             @yield('content')
         </div>
+        <div class="h-36 bg-lorong mask-[linear-gradient(#0000_2px,#000_4px)] bg-center bg-repeat-x max-md:h-22.25 max-md:bg-size-[auto_100%]" aria-hidden="true"></div>
     </main>
 
-    <footer class="relative bg-kaki py-8.5 max-md:pb-36">
+    <footer class="relative bg-kaki py-8.5 max-md:pt-5.25 max-md:pb-36">
         <span class="absolute inset-0 bg-motif-biru bg-bottom opacity-10 mask-[linear-gradient(#0000_10%,#000)]" aria-hidden="true"></span>
         <div class="wadah relative"><x-kampus.identitas-prodi /></div>
     </footer>

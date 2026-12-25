@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\PengajuanPj;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
@@ -13,8 +12,7 @@ class MenuService
 
     public function __construct(
         private readonly AksesPjService $aksesPj,
-        private readonly PersetujuanPeminjamanService $persetujuan,
-        private readonly PersetujuanPermanenService $permanen,
+        private readonly RingkasanService $ringkasan,
     ) {}
 
     public function untuk(User $pengguna): Collection
@@ -89,9 +87,6 @@ class MenuService
 
     private function pengajuanMenunggu(): int
     {
-        return $this->persetujuan->jumlahMenunggu() + $this->permanen->jumlahMenunggu() + PengajuanPj::query()
-            ->where('status', 'menunggu')
-            ->whereRelation('kelas.semester', 'aktif', 1)
-            ->count();
+        return array_sum($this->ringkasan->pengajuan());
     }
 }

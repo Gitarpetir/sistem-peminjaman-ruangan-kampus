@@ -37,7 +37,7 @@
                 <x-kontak.baris :pesan="$pesan" />
                 <x-kontak.lembar :pesan="$pesan" :terbuka="$pesan->id === request()->integer('buka')" />
             @empty
-                <p class="text-redup">Pesan dan balasannya akan muncul di sini.</p>
+                <x-kampus.kosong judul="Belum ada pesan">Pesan dan balasannya akan muncul di sini.</x-kampus.kosong>
             @endforelse
             <x-kampus.halaman :daftar="$daftar" />
         </section>

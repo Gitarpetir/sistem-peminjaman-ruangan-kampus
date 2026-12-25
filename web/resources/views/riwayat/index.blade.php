@@ -32,22 +32,27 @@
 
     <x-saringan :alamat="$alamat" :filter="$filter" :petunjuk="$admin ? 'Cari nama, NIM, atau NIP' : null" :pemilih="$pemilih" tanggal="tanggal" ringkas />
 
-    <div data-segar="hasil">
-        <div class="mb-2 flex min-h-11 items-center justify-between gap-3.25 text-redup">
-            <p role="status">{{ $daftar->total() }} catatan</p>
-            @if (array_filter($filter))
-                <x-kampus.taut :href="$alamat" data-tetap>Hapus saringan</x-kampus.taut>
-            @endif
+    <x-kampus.belah rapat>
+        <div data-segar="hasil">
+            <div class="mb-2 flex min-h-11 items-center justify-between gap-3.25 text-redup">
+                <p role="status">{{ $daftar->total() }} catatan</p>
+                @if (array_filter($filter))
+                    <x-kampus.taut :href="$alamat" data-tetap>Hapus saringan</x-kampus.taut>
+                @endif
+            </div>
+            @forelse ($daftar as $catatan)
+                <x-riwayat.catatan :catatan="$catatan" />
+            @empty
+                @if (array_filter($filter))
+                    <x-kampus.kosong judul="Tidak ada catatan yang cocok">Coba kurangi saringannya.</x-kampus.kosong>
+                @else
+                    <x-kampus.kosong judul="Belum ada riwayat">{{ $admin ? 'Setiap perubahan akan tercatat di sini.' : 'Peminjaman dan pengajuanmu akan tercatat di sini.' }}</x-kampus.kosong>
+                @endif
+            @endforelse
+            <x-kampus.halaman :daftar="$daftar" />
         </div>
-        @forelse ($daftar as $catatan)
-            <x-riwayat.catatan :catatan="$catatan" />
-        @empty
-            @if (array_filter($filter))
-                <x-kampus.kosong judul="Tidak ada catatan yang cocok">Coba kurangi saringannya.</x-kampus.kosong>
-            @else
-                <x-kampus.kosong judul="Belum ada riwayat">{{ $admin ? 'Setiap perubahan akan tercatat di sini.' : 'Peminjaman dan pengajuanmu akan tercatat di sini.' }}</x-kampus.kosong>
-            @endif
-        @endforelse
-        <x-kampus.halaman :daftar="$daftar" />
-    </div>
+        <x-slot:samping>
+            <x-ringkasan.aktivitas />
+        </x-slot:samping>
+    </x-kampus.belah>
 @endsection

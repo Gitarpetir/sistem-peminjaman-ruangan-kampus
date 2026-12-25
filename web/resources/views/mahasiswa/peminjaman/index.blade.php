@@ -17,20 +17,25 @@
         ]"
     />
 
-    @forelse ($daftar as $pinjam)
-        <x-kampus.baris-pinjam :pinjam="$pinjam" :terbuka="$pinjam->is($dibuka)" />
-    @empty
-        @if ($riwayat)
-            <x-kampus.kosong judul="Belum ada riwayat">Peminjaman yang selesai, ditolak, atau dibatalkan muncul di sini.</x-kampus.kosong>
-        @else
-            <x-kampus.kosong judul="Belum ada peminjaman">
-                <p>Pengajuanmu akan muncul di sini.</p>
-                <x-kampus.tombol class="mt-5.25" :href="route('mahasiswa.ketersediaan.index')">Cari ruangan kosong</x-kampus.tombol>
-            </x-kampus.kosong>
-        @endif
-    @endforelse
+    <x-kampus.belah rapat>
+        @forelse ($daftar as $pinjam)
+            <x-kampus.baris-pinjam :pinjam="$pinjam" :terbuka="$pinjam->is($dibuka)" />
+        @empty
+            @if ($riwayat)
+                <x-kampus.kosong judul="Belum ada riwayat">Peminjaman yang selesai, ditolak, atau dibatalkan muncul di sini.</x-kampus.kosong>
+            @else
+                <x-kampus.kosong judul="Belum ada peminjaman">
+                    <p>Pengajuanmu akan muncul di sini.</p>
+                    <x-kampus.tombol class="mt-5.25" :href="route('mahasiswa.ketersediaan.index')">Cari ruangan kosong</x-kampus.tombol>
+                </x-kampus.kosong>
+            @endif
+        @endforelse
 
-    <x-kampus.halaman :daftar="$daftar" />
+        <x-kampus.halaman :daftar="$daftar" />
+        <x-slot:samping>
+            <x-ringkasan.peminjaman />
+        </x-slot:samping>
+    </x-kampus.belah>
 @endsection
 
 @if ($dibuka && ! $daftar->contains($dibuka))

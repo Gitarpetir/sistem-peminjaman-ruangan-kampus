@@ -60,6 +60,15 @@
             <aside class="rounded-34 bg-kabut p-8.5 max-md:-order-1 max-md:p-5.25">
                 <x-jadwal.daftar-bentrok :bentrok="$bentrok" :maksimal="10" />
             </aside>
+        @else
+            <x-kampus.panel class="max-md:hidden" judul="Lama semester" pintu>
+                <p class="font-judul text-judul leading-none font-semibold text-kuning tabular-nums" data-lama-semester>Pilih tanggal</p>
+                <x-kampus.langkah class="border-t border-white/20 pt-5.25" judul="Urutan menyiapkan semester" :daftar="[
+                    'Simpan semesternya.',
+                    'Buka kelas dan paralelnya.',
+                    'Susun jadwal, atau impor dari Excel.',
+                ]" />
+            </x-kampus.panel>
         @endif
     </div>
 @endsection
