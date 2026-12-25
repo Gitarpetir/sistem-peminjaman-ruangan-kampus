@@ -3,6 +3,7 @@
 use App\Http\Controllers\KalenderController;
 use App\Http\Controllers\Mahasiswa\DashboardController;
 use App\Http\Controllers\Mahasiswa\KetersediaanController;
+use App\Http\Controllers\Mahasiswa\KontakAdminController;
 use App\Http\Controllers\Mahasiswa\NotifikasiController;
 use App\Http\Controllers\Mahasiswa\PeminjamanController;
 use App\Http\Controllers\Mahasiswa\PerpindahanController;
@@ -10,7 +11,6 @@ use App\Http\Controllers\Mahasiswa\PerubahanPermanenController;
 use App\Http\Controllers\Mahasiswa\PjController;
 use App\Http\Controllers\Mahasiswa\RuanganController;
 use App\Http\Controllers\RiwayatController;
-use App\Services\AksesPjService;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', DashboardController::class)->name('dashboard');
@@ -19,9 +19,8 @@ Route::get('ketersediaan', [KetersediaanController::class, 'index'])->name('kete
 Route::get('ketersediaan/denah', [KetersediaanController::class, 'denah'])->name('ketersediaan.denah');
 Route::get('ruangan', [RuanganController::class, 'index'])->name('ruangan.index');
 Route::get('ruangan/{ruangan}', [RuanganController::class, 'show'])->whereNumber('ruangan')->name('ruangan.show');
-Route::get('kontak-admin', fn (AksesPjService $akses) => view('kontak-admin.index', [
-    'admin' => false, 'isPj' => $akses->punyaPenugasanAktif(),
-]))->name('kontak-admin.index');
+Route::get('kontak-admin', [KontakAdminController::class, 'index'])->name('kontak-admin.index');
+Route::post('kontak-admin', [KontakAdminController::class, 'store'])->name('kontak-admin.store');
 
 Route::get('riwayat', RiwayatController::class)->name('riwayat.index');
 Route::get('notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');

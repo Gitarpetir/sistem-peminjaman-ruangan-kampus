@@ -13,8 +13,15 @@
         <div>
             <h1>{{ $totalMenunggu ? "{$totalMenunggu} pengajuan menunggu keputusanmu" : 'Semua pengajuan sudah diproses' }}</h1>
             <p class="mt-3.25 text-lavender">{{ now('Asia/Makassar')->locale('id')->translatedFormat('l, j F Y') }}</p>
-            @if ($totalMenunggu)
-                <x-kampus.tombol jenis="terang" class="mt-8.5 max-md:mt-5.25" :href="route($ruteAntrean, ['status' => 'menunggu'])">Lihat semua</x-kampus.tombol>
+            @if ($totalMenunggu || $pesanBaru)
+                <div class="mt-8.5 flex flex-wrap gap-2 max-md:mt-5.25">
+                    @if ($totalMenunggu)
+                        <x-kampus.tombol jenis="terang" :href="route($ruteAntrean, ['status' => 'menunggu'])">Lihat semua</x-kampus.tombol>
+                    @endif
+                    @if ($pesanBaru)
+                        <x-kampus.tombol jenis="terang" :href="route('admin.kontak-admin.index', ['status' => 'baru'])">{{ $pesanBaru }} pesan mahasiswa</x-kampus.tombol>
+                    @endif
+                </div>
             @endif
         </div>
         @if ($antrean->isNotEmpty())

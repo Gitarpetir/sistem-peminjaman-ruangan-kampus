@@ -20,6 +20,7 @@ class DashboardAdminService
         private readonly PersetujuanPeminjamanService $persetujuan,
         private readonly PersetujuanPermanenService $permanen,
         private readonly KalenderService $kalender,
+        private readonly KontakAdminService $kontak,
     ) {}
 
     public function ringkasan(User $admin): array
@@ -28,6 +29,7 @@ class DashboardAdminService
             'totalMenunggu' => $this->persetujuan->jumlahMenunggu()
                 + $this->permanen->jumlahMenunggu()
                 + PengajuanPj::query()->where('status', 'menunggu')->whereRelation('kelas.semester', 'aktif', 1)->count(),
+            'pesanBaru' => $this->kontak->jumlahBaru(),
             'antrean' => $this->antrean(),
             'kegiatan' => $this->kegiatanHariIni($admin),
             'aktivitas' => LogAktivitas::query()->latest()->orderByDesc('id')->limit(self::JUMLAH_TAMPIL)->get(['jenis_tindakan', 'created_at']),

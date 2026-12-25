@@ -41,6 +41,7 @@ class NotifikasiService
             isset($data['peminjaman_id']) => route('mahasiswa.peminjaman.index', ['buka' => $data['peminjaman_id']]),
             isset($data['pengajuan_permanen_id']) => route('mahasiswa.pj.kelas', ['buka' => $data['pengajuan_permanen_id']]),
             isset($data['pengajuan_pj_id']) && $data['status'] !== 'disetujui' => route('mahasiswa.pj.pengajuan', ['tab' => 'saya', 'buka' => $data['pengajuan_pj_id']]),
+            isset($data['kontak_id']) => route('mahasiswa.kontak-admin.index', ['buka' => $data['kontak_id']]),
             default => route('mahasiswa.pj.kelas'),
         };
     }

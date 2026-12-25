@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\ExcelJadwalController;
 use App\Http\Controllers\Admin\ExcelMahasiswaController;
 use App\Http\Controllers\Admin\JadwalController;
 use App\Http\Controllers\Admin\KelasController;
+use App\Http\Controllers\Admin\KontakAdminController;
 use App\Http\Controllers\Admin\MahasiswaController;
 use App\Http\Controllers\Admin\PeminjamanController;
 use App\Http\Controllers\Admin\PerubahanPermanenController;
@@ -17,7 +18,8 @@ use App\Http\Controllers\RiwayatController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', DashboardController::class)->name('dashboard');
-Route::view('kontak-admin', 'kontak-admin.index', ['admin' => true])->name('kontak-admin.index');
+Route::get('kontak-admin', [KontakAdminController::class, 'index'])->name('kontak-admin.index');
+Route::patch('kontak-admin/{pesan}/balas', [KontakAdminController::class, 'balas'])->whereNumber('pesan')->name('kontak-admin.balas');
 
 Route::get('riwayat', RiwayatController::class)->name('riwayat.index');
 
