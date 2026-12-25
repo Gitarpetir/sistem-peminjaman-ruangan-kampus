@@ -2,15 +2,12 @@
 
 namespace App\Services;
 
-use App\Models\LogAktivitas;
 use App\Models\PenugasanPj;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
-use RuntimeException;
 use SensitiveParameter;
 
 class ProfilService
@@ -23,7 +20,10 @@ class ProfilService
         User::ROLE_MAHASISWA => 'NIM',
     ];
 
-    public function __construct(private readonly AksesPjService $aksesPj) {}
+    public function __construct(
+        private readonly AksesPjService $aksesPj,
+        private readonly TautanKataSandiService $tautan,
+    ) {}
 
     public function data(User $pengguna): array
     {
@@ -52,7 +52,7 @@ class ProfilService
             }
 
             abort_unless($pengguna->forceFill(['password' => $baru])->save(), 500);
-            $this->catatLog($pengguna);
+            $this->tautan->catatPenggantian($pengguna->id);
         });
 
         RateLimiter::clear($kunci);
@@ -75,21 +75,5 @@ class ProfilService
     private function gagal(string $pesan): never
     {
         throw ValidationException::withMessages(['current_password' => $pesan])->redirectTo(route('profil.index'));
-    }
-
-    private function catatLog(User $pengguna): void
-    {
-        $log = new LogAktivitas([
-            'pelaku_id' => $pengguna->id,
-            'jenis_tindakan' => 'akun.kata_sandi_diganti',
-            'subjek_type' => Relation::getMorphAlias(User::class),
-            'subjek_id' => $pengguna->id,
-            'pengguna_terkait_id' => $pengguna->id,
-        ]);
-        $log->created_at = now();
-
-        if (! $log->save()) {
-            throw new RuntimeException('Pencatatan aktivitas akun gagal.');
-        }
     }
 }

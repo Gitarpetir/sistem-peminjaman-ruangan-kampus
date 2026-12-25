@@ -17,13 +17,18 @@
         @endif
     </dl>
 
-    @if ($akun['status'] === 'belum_aktivasi')
+    @if ($akun['is_active'])
         <form class="grid gap-3.25" method="POST" action="{{ route('admin.mahasiswa.aktivasi.individual', $akun['id']) }}" data-unduh="Tautan diterbitkan. Buka berkas Excel yang terunduh.">
             @csrf
-            <p class="text-redup">Mahasiswa ini belum membuat kata sandi. Tautannya ada di berkas Excel yang terunduh, berlaku 24 jam, dan hanya untuk satu kali pakai. Tautan lama tidak bisa dipakai lagi.</p>
-            <x-kampus.tombol>Terbitkan tautan</x-kampus.tombol>
+            @if ($akun['sudah_aktivasi'])
+                <p class="text-redup">Mahasiswa ini lupa kata sandi? Kirim tautan baru kepadanya. Tautannya ada di berkas Excel yang terunduh dan berlaku 24 jam. Kata sandi lama tetap berlaku sampai ia menyimpan yang baru.</p>
+                <x-kampus.tombol jenis="polos">Buat tautan baru</x-kampus.tombol>
+            @else
+                <p class="text-redup">Mahasiswa ini belum membuat kata sandi. Tautannya ada di berkas Excel yang terunduh, berlaku 24 jam, dan hanya untuk satu kali pakai. Tautan lama tidak bisa dipakai lagi.</p>
+                <x-kampus.tombol>Terbitkan tautan</x-kampus.tombol>
+            @endif
         </form>
-    @elseif (! $akun['is_active'])
+    @else
         <x-pengguna.ubah-status :alamat="route('admin.mahasiswa.status', $akun['id'])" aktifkan>
             <p class="mb-2 text-redup">Akun nonaktif tidak bisa masuk.</p>
             <x-kampus.tombol>Aktifkan akun</x-kampus.tombol>

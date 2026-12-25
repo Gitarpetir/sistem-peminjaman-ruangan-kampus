@@ -54,7 +54,7 @@ class ExcelMahasiswaController extends Controller
             }
 
             return back()->with('error', $e->getStatusCode() === 422
-                ? 'Tidak ada akun aktif yang masih menunggu aktivasi.'
+                ? $e->getMessage()
                 : 'Rekap gagal dibuat, jadi belum ada tautan yang diterbitkan. Coba lagi.');
         }
     }

@@ -9,7 +9,7 @@ Dokumen ini menunjukkan apa saja yang sudah diuji, hasilnya, dan yang masih perl
 | Hal | Keterangan |
 | --- | --- |
 | Tanggal pengujian | 25 Desember 2026 |
-| Tes otomatis | 551 tes, semuanya lulus |
+| Tes otomatis | 554 tes, semuanya lulus |
 | Skenario PRD | 20 dari 20 sesuai harapan |
 | Cara menguji | Tes otomatis Laravel dengan database SQLite dalam memori dan data fiktif |
 | Uji bersamaan | MariaDB 10.4 pada database terpisah |
@@ -46,6 +46,7 @@ Sebuah fitur dianggap selesai jika semua kriterianya terpenuhi. Kolom terakhir m
 | --- | --- | --- |
 | FR-01 | Setiap peran hanya bisa membuka halamannya sendiri, termasuk lewat URL langsung. | `AuthenticationTest::test_role_limits_direct_access_to_internal_routes` |
 | FR-01 | Tautan kata sandi berlaku 24 jam dan hanya bisa dipakai sekali. | `PasswordSetupTest::test_first_password_preserves_spaces_and_allows_login_only_after_activation` |
+| FR-01 | Mahasiswa yang lupa kata sandi bisa menggantinya lewat tautan baru dari admin. | `PasswordSetupTest::test_forgotten_password_is_replaced_through_a_new_link` |
 | FR-01 | Satu baris impor yang salah membatalkan seluruh impor. | `ExcelMahasiswaTest::test_duplikasi_file_dan_database_dilaporkan_dengan_posisi_asli` |
 | FR-01 | Setiap kelas hanya memiliki satu PJ aktif. | `AkademikSchemaTest::test_dua_pj_aktif_pada_kelas_yang_sama_ditolak` |
 | FR-02 | Data awal berisi 8 ruangan sesuai katalog. | `DataMasterSeederTest::test_ruangan_sesuai_katalog` |
@@ -122,7 +123,7 @@ Waktu muat diukur dengan data uji yang sedikit dan tanpa jaringan internet. Angk
 
 | No. | Temuan | Perilaku sekarang | Yang perlu diputuskan |
 | --- | --- | --- | --- |
-| K1 | Mahasiswa yang lupa kata sandi | Tautan hanya bisa diterbitkan untuk akun yang belum punya kata sandi, sesuai FR-01. Mahasiswa yang lupa belum punya cara untuk masuk lagi | Bolehkah admin menerbitkan tautan baru untuk mahasiswa yang lupa? |
+| K1 | Mahasiswa yang lupa kata sandi | Admin menerbitkan tautan baru. Kata sandi lama berlaku sampai yang baru disimpan | Sudah diputuskan dan tertulis di FR-01 |
 | K2 | Admin pertama di server online | Akun admin hanya bisa dibuat lewat seeder lokal | Cara membuat akun admin pertama di server |
 | K3 | Identitas login admin | Akun uji memakai username bebas | Username resmi Admin Prodi |
 | K4 | Pengajuan PJ yang masih menunggu saat semester berganti | Otomatis dibatalkan dengan alasan "Semester berganti." | Setujui perilaku ini atau ubah |

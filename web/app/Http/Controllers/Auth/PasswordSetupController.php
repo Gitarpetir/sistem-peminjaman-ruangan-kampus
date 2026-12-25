@@ -28,6 +28,6 @@ class PasswordSetupController extends Controller
     {
         $this->tautan->aktifkan($request->validated('token'), $request->validated('password'));
 
-        return to_route('login')->with('status', 'Aktivasi berhasil. Silakan masuk dengan NIM dan kata sandi Anda.');
+        return to_route('login')->with('status', 'Kata sandi tersimpan. Silakan masuk dengan NIM dan kata sandi Anda.');
     }
 }
