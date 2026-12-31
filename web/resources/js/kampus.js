@@ -1,4 +1,5 @@
 import { pasangKataSandi } from './kampus/kata-sandi';
+import { pasangGarisKini } from './kampus/garis-kini';
 import { pasangGulir } from './kampus/gulir';
 import { pasangJadwal } from './kampus/jadwal';
 import { pasangCermin } from './kampus/cermin';
@@ -17,14 +18,19 @@ import { pasangPesanPapan } from './kampus/pesan-papan';
 import { pasangPinjam } from './kampus/pinjam';
 import { pasangIntipSandi } from './kampus/sandi';
 import { pasangSusunJadwal } from './kampus/susun-jadwal';
+import { pasangTandaKini } from './kampus/tanda-ruang';
 import { pasangTumpukan } from './kampus/tumpukan';
 import { pasangUnggah } from './kampus/unggah';
+import { pasangWaktuNyata } from './kampus/waktu-nyata';
 
+pasangWaktuNyata();
 pasangIntipSandi();
 pasangMasuk();
 pasangKataSandi();
 pasangLembar();
 pasangLorong();
+pasangTandaKini();
+pasangGarisKini();
 pasangGulir();
 pasangPemilih();
 pasangJadwal();

@@ -15,6 +15,8 @@ class KetersediaanService
 
     private const BATAS_PENCARIAN = '17:00';
 
+    private const BATAS_BERANDA = '17:59';
+
     private const JAM_AWAL = ['08:00', '10:00'];
 
     public function __construct(
@@ -55,9 +57,10 @@ class KetersediaanService
 
     public function denah(CarbonInterface $tanggal): Collection
     {
-        $terisi = $this->bentrok->waktuTerisi($tanggal->toDateString());
+        $ruangans = $this->ruangan->daftar(['status' => 'aktif']);
+        $pemakaian = $this->pemakaian($ruangans, $tanggal);
 
-        return $this->ruangan->daftar(['status' => 'aktif'])
+        return $ruangans
             ->toBase()
             ->map(fn (Ruangan $ruangan) => [
                 'id' => $ruangan->id,
@@ -67,6 +70,17 @@ class KetersediaanService
                 'kapasitas' => $ruangan->kapasitas,
                 'fasilitas' => $ruangan->ringkasan_fasilitas,
                 'url' => route('mahasiswa.ruangan.show', $ruangan->id),
+                ...$pemakaian->get($ruangan->id),
+            ]);
+    }
+
+    public function pemakaian(Collection $ruangans, CarbonInterface $tanggal): Collection
+    {
+        $terisi = $this->bentrok->waktuTerisi($tanggal->toDateString());
+
+        return $ruangans->toBase()->mapWithKeys(fn (Ruangan $ruangan) => [
+            $ruangan->id => [
+                'tanggal' => $tanggal->toDateString(),
                 'tutup' => $this->aturan->pelanggaran(
                     $ruangan,
                     $tanggal->dayOfWeekIso,
@@ -79,15 +93,26 @@ class KetersediaanService
                         $this->menit($kegiatan->jam_selesai),
                     ])
                     ->values(),
-            ]);
+            ],
+        ]);
     }
 
-    public function tanggalAwal(): CarbonInterface
+    public function pemakaianHariIni(Collection $ruangans): Collection
+    {
+        return $this->pemakaian($ruangans, today('Asia/Makassar'));
+    }
+
+    public function tanggalBeranda(): CarbonInterface
+    {
+        return $this->tanggalAwal(self::BATAS_BERANDA);
+    }
+
+    public function tanggalAwal(string $batas = self::BATAS_PENCARIAN): CarbonInterface
     {
         $sekarang = now('Asia/Makassar');
         $tanggal = $sekarang->copy()->startOfDay();
 
-        if ($sekarang->format('H:i') > self::BATAS_PENCARIAN) {
+        if ($sekarang->format('H:i') > $batas) {
             $tanggal->addDay();
         }
 

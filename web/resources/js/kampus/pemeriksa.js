@@ -1,11 +1,21 @@
+import { isiTanda } from './tanda-ruang';
+import { menitDari } from './waktu';
+import { kini } from './waktu-nyata';
+
 const JEDA = 250;
 const PESAN_GAGAL = 'Pengecekan belum berhasil. Coba muat ulang halaman.';
 
 export function tandaiRuang(form, status = {}) {
     form.querySelectorAll('[data-ruang]').forEach((ruang) => {
-        ruang.dataset.status = status[ruang.dataset.ruang] ?? '';
-        ruang.querySelector('[data-status-ruang]').textContent = ruang.dataset.status;
+        isiTanda(ruang.querySelector('[data-tanda]'), { status: status[ruang.dataset.ruang] });
     });
+}
+
+function jamMulaiLewat(form) {
+    const isian = new FormData(form);
+    const { tanggal, menit } = kini();
+
+    return isian.get('tanggal') === tanggal && menitDari(isian.get('jam_mulai') ?? '') < menit;
 }
 
 export function pasangPemeriksa(form, alamat, { siap = () => true, terima, tolak }) {
@@ -43,6 +53,12 @@ export function pasangPemeriksa(form, alamat, { siap = () => true, terima, tolak
 
     form.addEventListener('input', jadwalkan(JEDA));
     form.addEventListener('change', jadwalkan(0));
+    let sudahLewat = jamMulaiLewat(form);
     document.addEventListener('data-berubah', periksa);
+    document.addEventListener('menit-berganti', () => {
+        const semula = sudahLewat;
+        sudahLewat = jamMulaiLewat(form);
+        if (sudahLewat && !semula) periksa();
+    });
     periksa();
 }

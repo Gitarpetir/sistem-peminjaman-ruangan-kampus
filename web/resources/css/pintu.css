@@ -18,6 +18,11 @@
     border-color: #a87700;
 }
 
+.pintu[data-status=Terisi] .kusen,
+[data-pratinjau-pintu][data-nilai=buruk] .kusen {
+    border-color: var(--color-merah);
+}
+
 .kusen::before {
     content: '';
     position: absolute;

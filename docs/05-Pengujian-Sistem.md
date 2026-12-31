@@ -9,7 +9,7 @@ Dokumen ini menunjukkan apa saja yang sudah diuji, hasilnya, dan yang masih perl
 | Hal | Keterangan |
 | --- | --- |
 | Tanggal pengujian | 25 Desember 2026 |
-| Tes otomatis | 576 tes, semuanya lulus |
+| Tes otomatis | 587 tes, semuanya lulus (dijalankan ulang 31 Desember 2026) |
 | Skenario PRD | 20 dari 20 sesuai harapan |
 | Cara menguji | Tes otomatis Laravel dengan database SQLite dalam memori dan data fiktif |
 | Uji bersamaan | MariaDB 10.4 pada database terpisah |
@@ -27,7 +27,7 @@ Nomor skenario mengacu pada bagian 4. Nama tes adalah nama berkas di `web/tests/
 | FR-01 | Login, hak akses, akun, dan PJ | `/login`, `/profil`, `/admin/mahasiswa`, `/admin/dosen`, `/admin/semester`, `/admin/kelas`, `/admin/pj/pengajuan`, `/mahasiswa/pengajuan-pj`, `/mahasiswa/mata-kuliah`, `/mahasiswa/kontak-admin` | AuthenticationTest, PasswordSetupTest, AkunMahasiswaTest, ExcelMahasiswaTest, AkunDosenTest, AkunAdminTest, SemesterAdminTest, KelasAdminTest, PenugasanPjTest, PjAdminTest, HalamanPjMahasiswaTest, KontakAdminTest, ProfilTest | S08, S12, S15, S20 |
 | FR-02 | Informasi ruangan | `/mahasiswa/ruangan`, `/admin/ruangan` | DaftarRuanganTest, DataMasterSeederTest | S09 |
 | FR-03 | Jadwal penggunaan ruangan | `/mahasiswa/jadwal`, `/dosen/jadwal`, `/admin/jadwal/kalender` | KalenderTest, PesanDariPapanTest | S07, S20 |
-| FR-04 | Ketersediaan ruangan | `/mahasiswa/ketersediaan`, `/admin/ketersediaan` | KetersediaanTest | S09, S14 |
+| FR-04 | Ketersediaan ruangan | `/mahasiswa/ketersediaan`, `/admin/ketersediaan` | KetersediaanTest, WaktuBerjalanTest | S09, S14 |
 | FR-05 | Jadwal utama | `/admin/jadwal`, `/admin/jadwal/tambah`, `/admin/jadwal/impor` | TambahJadwalTest, KelolaJadwalTest, PratinjauJadwalTest, ImporJadwalTest, SemesterJadwalTest | S08, S20 |
 | FR-06 | Perubahan jadwal sementara | `/mahasiswa/pertemuan/{pertemuan}/pindah` | PerpindahanPertemuanTest, SkenarioPrdTest | S07, S12, S16, S17 |
 | FR-07 | Pengajuan perubahan permanen | `/mahasiswa/pertemuan/{pertemuan}/seterusnya` | PerubahanPermanenTest | S13 |
@@ -56,6 +56,7 @@ Sebuah fitur dianggap selesai jika semua kriterianya terpenuhi. Kolom terakhir m
 | FR-03 | Nama dan keperluan peminjam hanya terlihat oleh pemohon dan admin. | `KalenderTest::test_identitas_peminjam_hanya_terlihat_oleh_pemohon_dan_admin` |
 | FR-04 | Ruangan muncul hanya jika kosong sepanjang waktu yang diminta. | `KetersediaanTest::test_ruangan_harus_kosong_sepanjang_rentang_yang_diminta` |
 | FR-04 | Hasil pencarian sama dengan pemeriksaan bentrok saat menyimpan. | `KetersediaanTest::test_hasil_pencarian_sama_dengan_pemeriksaan_bentrok` |
+| FR-04 | Halaman yang terbuka mengikuti waktu WITA tepat saat kegiatan mulai dan selesai. | `WaktuBerjalanTest::test_penanda_berubah_tepat_saat_kuliah_mulai_dan_selesai` |
 | FR-05 | Jam selesai kuliah dihitung 50 menit per SKS. | `TambahJadwalTest::test_kuliah_dihitung_50_menit_per_sks_dan_membuat_pertemuan_satu_semester` |
 | FR-05 | Perubahan di tengah semester tidak mengubah pertemuan yang sudah berlangsung. | `KelolaJadwalTest::test_ubah_di_tengah_semester_menjaga_riwayat_dan_pertemuan_yang_dipindahkan` |
 | FR-06 | Hanya PJ aktif kelas itu yang bisa memindahkan pertemuan. | `PerpindahanPertemuanTest::test_hanya_pj_aktif_kelas_itu_yang_dapat_memindahkan` |

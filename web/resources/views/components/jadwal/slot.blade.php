@@ -17,12 +17,22 @@
 ])>
     <span class="tabular-nums max-md:col-start-1">{{ $mulai }}–{{ $selesai }}</span>
     <span class="max-md:col-start-1">
-        <b class="font-semibold">{{ $kosong ? 'Kosong' : $label }}</b>
+        @if ($kosong)
+            <x-kampus.tanda-ruang status="Kosong" />
+        @else
+            <b class="font-semibold">{{ $label }}</b>
+        @endif
         @if ($status === 'perubahan_sementara')
             <span class="block text-kecil">Dipindahkan sementara</span>
         @elseif ($slotWaktu['has_pending'])
             <span class="block text-kecil">Ada pengajuan yang masih menunggu</span>
         @endif
     </span>
-    <span class="max-md:col-start-2 max-md:row-span-2 max-md:row-start-1">{{ $slot }}</span>
+    <span class="max-md:col-start-2 max-md:row-span-2 max-md:row-start-1">
+        @if ($kosong || $status === 'diblokir')
+            {{ $slot }}
+        @else
+            <x-kampus.tanda-ruang status="Terisi" />
+        @endif
+    </span>
 </li>

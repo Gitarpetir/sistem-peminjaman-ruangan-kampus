@@ -9,6 +9,9 @@ class PembaruanController extends Controller
 {
     public function __invoke(int $pengguna, PenandaPerubahanService $penanda): JsonResponse
     {
-        return response()->json(['versi' => $penanda->versi($pengguna)]);
+        return response()->json([
+            'versi' => $penanda->versi($pengguna),
+            'waktu' => now()->getTimestampMs(),
+        ]);
     }
 }

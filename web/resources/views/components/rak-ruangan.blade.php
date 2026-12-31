@@ -1,4 +1,7 @@
 @props(['ruangans', 'rute', 'semua'])
+@inject('ketersediaan', 'App\Services\KetersediaanService')
+
+@php($pemakaian = $ketersediaan->pemakaianHariIni($ruangans))
 
 <div data-segar="hasil">
     <p class="sr-only" role="status">{{ $ruangans->count() }} ruangan ditemukan</p>
@@ -10,7 +13,7 @@
     @else
         <div class="grid grid-cols-4 gap-5.25 max-laptop:grid-cols-2 max-md:gap-3.25">
             @foreach ($ruangans as $ruangan)
-                <x-kampus.kartu-ruang :ruangan="$ruangan" :href="route($rute, $ruangan)" />
+                <x-kampus.kartu-ruang :ruangan="$ruangan" :pemakaian="$pemakaian[$ruangan->id]" :href="route($rute, $ruangan)" />
             @endforeach
         </div>
     @endif

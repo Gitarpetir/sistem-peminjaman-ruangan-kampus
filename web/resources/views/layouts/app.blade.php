@@ -25,21 +25,22 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
-<body class="flex min-h-svh flex-col" data-pembaruan="{{ $penanda->alamat($pengguna) }}" data-versi="{{ rescue(fn () => $penanda->versi($pengguna->id), '', false) }}">
+<body class="flex min-h-svh flex-col" data-pembaruan="{{ $penanda->alamat($pengguna) }}" data-waktu="{{ now()->getTimestampMs() }}" data-versi="{{ rescue(fn () => $penanda->versi($pengguna->id), '', false) }}">
     <header class="relative overflow-hidden bg-langit pb-22.25 text-white max-md:pb-13.75">
         <span class="absolute inset-0 bg-motif-terang opacity-20 mask-[linear-gradient(105deg,#0000_38%,#000)]" aria-hidden="true"></span>
         @yield('latar')
 
         <div class="wadah relative">
-            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-5.25 py-5.25 max-laptop:grid-cols-[auto_1fr_auto] max-md:grid-cols-[1fr_auto] max-md:py-3.25">
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-5.25 py-5.25 max-desktop:grid-cols-[auto_1fr_auto] max-md:grid-cols-[1fr_auto] max-md:py-3.25">
                 <a class="flex items-center gap-3.25 font-judul leading-[1.15] font-semibold whitespace-nowrap" href="{{ url('/') }}">
                     <img class="size-11 flex-none object-contain" src="{{ asset('images/ulm.webp') }}" width="320" height="322" alt="Universitas Lambung Mangkurat">
-                    <span class="max-laptop:hidden max-md:block">Peminjaman<br>Ruangan Kampus</span>
+                    <span class="max-desktop:hidden max-md:block">Peminjaman<br>Ruangan Kampus</span>
                 </a>
 
                 <x-kampus.menu :menu="$menu" />
 
                 <div class="flex items-center gap-1.25 justify-self-end">
+                    <x-kampus.jam-berjalan class="mr-2 text-right max-laptop:hidden" />
                     @if ($pengguna->role === 'mahasiswa')
                         <button type="button" class="relative grid size-11 place-items-center rounded-full bg-white/9 transition-colors duration-200 hover:bg-white/20" data-buka="lembar-notifikasi" data-lonceng aria-label="Notifikasi{{ $adaKabarBaru ? ', ada yang baru' : '' }}">
                             <x-kampus.ikon nama="lonceng" class="size-6" />
@@ -48,11 +49,11 @@
                             @endif
                         </button>
                     @endif
-                    <button type="button" class="flex items-center gap-3.25 rounded-full py-1.25 pr-1.25 pl-3.25 text-right transition-colors duration-200 hover:bg-white/9" data-buka="lembar-akun" aria-label="Akun {{ $pengguna->name }}">
-                        <span class="font-medium max-desktop:hidden">{{ $pengguna->name }}</span>
+                    <button type="button" class="rounded-full p-1.25 transition-colors duration-200 hover:bg-white/9" data-buka="lembar-akun" aria-label="Akun {{ $pengguna->name }}">
                         <span class="grid size-11 flex-none place-items-center rounded-full bg-kuning font-semibold text-tinta">{{ $inisial }}</span>
                     </button>
                 </div>
+                <x-kampus.jam-berjalan class="col-span-full -mt-2 laptop:hidden" />
             </div>
 
             @hasSection('atas')

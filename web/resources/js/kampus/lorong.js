@@ -1,7 +1,9 @@
 import { bukaDaftar } from './daftar';
 import { pindah } from './gulir';
 import { bukaKalender } from './kalender';
-import { BUKA, MENIT_SKS, TUTUP, hariMinggu, jam, jamIsian, menitDari, namaHari, rentangJam, sebutHari, tambahHari, tanggalSingkat } from './waktu';
+import { isiTanda, keadaanRuang } from './tanda-ruang';
+import { BUKA, MENIT_SKS, TUTUP, hariMinggu, jam, jamIsian, namaHari, rentangJam, sebutHari, tambahHari, tanggalSingkat } from './waktu';
+import { kini, mulaiPalingAwal, tulisJam } from './waktu-nyata';
 
 const LANGKAH_GESER = 10;
 const SKS_TERBANYAK = 6;
@@ -20,18 +22,13 @@ export function pasangLorong() {
     const pencari = document.querySelector('[data-lorong]');
     if (!pencari) return;
 
-    const { hariIni, jamKini, akhirSemester, alamat, tanggal } = pencari.dataset;
-    const dibukaPada = performance.now();
-    const cari = { tanggal, mulai: 780, durasi: 2 * MENIT_SKS, orang: 0 };
+    const { akhirSemester, alamat, tanggal } = pencari.dataset;
+    const { tanggal: hariIni, menit: menitDibuka } = kini();
+    const cari = { langsung: tanggal === hariIni && menitDibuka < TUTUP, tanggal, mulai: 780, durasi: 2 * MENIT_SKS, orang: 0 };
     const denah = new Map([[tanggal, JSON.parse(pencari.dataset.denah)]]);
     const cariBagian = (nama) => pencari.querySelector(`[data-teks=${nama}]`);
     const geser = pencari.querySelector('[data-penggeser]');
 
-    const menitKini = () => menitDari(jamKini) + Math.floor((performance.now() - dibukaPada) / 60000);
-    const awalHari = (hari) => {
-        if (hari !== hariIni) return BUKA;
-        return Math.max(BUKA, Math.ceil((menitKini() + 1) / LANGKAH_GESER) * LANGKAH_GESER);
-    };
     const selesai = () => cari.mulai + cari.durasi;
 
     async function ambilDenah(hari) {
@@ -44,62 +41,93 @@ export function pasangLorong() {
     }
 
     function keadaan(ruang) {
-        if (cari.orang && ruang.kapasitas < cari.orang) return `Muat ${ruang.kapasitas}`;
-        if (ruang.tutup || cari.mulai < awalHari(cari.tanggal)) return 'Tutup';
-        const terpakai = ruang.terisi.some(([mulai, akhir]) => mulai < selesai() && akhir > cari.mulai);
-        return terpakai ? 'Terisi' : 'Kosong';
+        if (cari.orang && ruang.kapasitas < cari.orang) return { status: `Muat ${ruang.kapasitas}`, batas: '' };
+        if (cari.langsung) return keadaanRuang(ruang, kini().menit);
+        if (cari.mulai < mulaiPalingAwal(cari.tanggal)) return { status: 'Tutup', batas: '' };
+        return keadaanRuang(ruang, cari.mulai, selesai());
     }
 
     function gambarPintu(ruangan) {
-        let kosong = 0;
-        ruangan.forEach((ruang) => {
+        return ruangan.map((ruang) => {
+            const hasil = keadaan(ruang);
             const pintu = pencari.querySelector(`[data-pintu="${ruang.id}"]`);
-            if (!pintu) return;
-            const teks = keadaan(ruang);
-            pintu.dataset.terbuka = teks === 'Kosong';
-            pintu.toggleAttribute('data-kecil', teks.startsWith('Muat'));
-            pintu.ariaLabel = `${ruang.nama}, ${teks}`;
-            pintu.querySelector('small').textContent = teks;
-            kosong += teks === 'Kosong';
+            if (pintu) {
+                pintu.dataset.terbuka = hasil.status === 'Kosong';
+                pintu.dataset.status = hasil.status;
+                pintu.toggleAttribute('data-kecil', hasil.status.startsWith('Muat'));
+                pintu.ariaLabel = `${ruang.nama}, ${hasil.status} ${hasil.batas}`.trim();
+                isiTanda(pintu.querySelector('[data-tanda]'), hasil);
+            }
+            return hasil.status;
         });
-        return kosong;
     }
 
-    function judul(kosong) {
+    function judul(status) {
+        const kosong = status.filter((nama) => nama === 'Kosong').length;
         if (kosong) return `${kosong} ruangan kosong`;
         if (hariMinggu(cari.tanggal)) return 'Minggu tutup';
-        return cari.orang ? 'Tidak ada yang cocok' : 'Ruangan penuh';
+        if (status.every((nama) => nama === 'Tutup')) return cari.langsung && kini().menit < BUKA ? 'Ruangan belum buka' : 'Ruangan sudah tutup';
+        return cari.orang ? 'Tidak ada yang cocok' : 'Semua ruangan terisi';
     }
 
     function gambarPenggeser() {
         const letak = (menit) => `calc(17px + (100% - 34px) * ${(menit - BUKA) / (TUTUP - BUKA)})`;
-        geser.value = cari.mulai;
-        geser.setAttribute('aria-valuetext', rentangJam(cari.mulai, selesai()));
-        geser.style.setProperty('--lewat', letak(Math.min(TUTUP, awalHari(cari.tanggal))));
-        geser.style.setProperty('--awal', letak(cari.mulai));
-        geser.style.setProperty('--akhir', letak(selesai()));
+        const menit = Math.min(Math.max(kini().menit, BUKA), TUTUP);
+        const [lewat, awal, akhir] = cari.langsung
+            ? [menit, menit, menit]
+            : [Math.min(TUTUP, mulaiPalingAwal(cari.tanggal)), cari.mulai, selesai()];
+
+        geser.step = cari.langsung ? 1 : LANGKAH_GESER;
+        geser.value = awal;
+        geser.setAttribute('aria-valuetext', cari.langsung ? `Sekarang, ${jam(menit)}` : rentangJam(awal, akhir));
+        geser.style.setProperty('--lewat', letak(lewat));
+        geser.style.setProperty('--awal', letak(awal));
+        geser.style.setProperty('--akhir', letak(akhir));
+    }
+
+    function gambarWaktu() {
+        const teksJam = cariBagian('jam');
+        const tombol = pencari.querySelector('[data-atur=sekarang]');
+
+        teksJam.toggleAttribute('data-jam-berjalan', cari.langsung);
+        if (cari.langsung) tulisJam();
+        else teksJam.textContent = rentangJam(cari.mulai, selesai());
+        cariBagian('zona').hidden = !cari.langsung;
+        cariBagian('petunjuk').textContent = cari.langsung
+            ? 'Pintu terbuka dan tertutup sendiri mengikuti jam.'
+            : 'Geser jamnya, lalu pilih pintu yang terbuka.';
+        tombol.hidden = hariMinggu(hariIni);
+        tombol.ariaPressed = cari.langsung;
     }
 
     function gambar() {
         const dekat = cari.tanggal <= tambahHari(hariIni, 1);
-        cari.mulai = Math.min(Math.max(cari.mulai, awalHari(cari.tanggal)), TUTUP - cari.durasi);
+        cari.mulai = Math.min(Math.max(cari.mulai, mulaiPalingAwal(cari.tanggal)), TUTUP - cari.durasi);
 
-        cariBagian('judul').textContent = judul(gambarPintu(denah.get(cari.tanggal)));
-        cariBagian('jam').textContent = rentangJam(cari.mulai, selesai());
+        const teksJudul = judul(gambarPintu(denah.get(cari.tanggal)));
+        if (cariBagian('judul').textContent !== teksJudul) cariBagian('judul').textContent = teksJudul;
+        gambarWaktu();
         cariBagian('tanggal').textContent = `${dekat ? sebutHari(cari.tanggal, hariIni) : namaHari(cari.tanggal)}, ${tanggalSingkat(cari.tanggal)}`;
-        cariBagian('sks').textContent = `${cari.durasi / MENIT_SKS} SKS`;
-        cariBagian('durasi').textContent = `${cari.durasi} menit`;
+        cariBagian('sks').textContent = cari.langsung ? '' : `${cari.durasi / MENIT_SKS} SKS`;
+        cariBagian('durasi').textContent = cari.langsung ? 'Saat ini' : `${cari.durasi} menit`;
         cariBagian('orang').textContent = PILIHAN_ORANG.find(({ nilai }) => nilai === cari.orang).teks;
         pencari.querySelector('[data-hari="-1"]').disabled = cari.tanggal <= hariIni;
         pencari.querySelector('[data-hari="1"]').disabled = Boolean(akhirSemester) && cari.tanggal >= akhirSemester;
-        pencari.querySelector('[data-durasi="-1"]').disabled = cari.durasi <= MENIT_SKS;
-        pencari.querySelector('[data-durasi="1"]').disabled = cari.durasi >= SKS_TERBANYAK * MENIT_SKS;
+        pencari.querySelector('[data-durasi="-1"]').disabled = cari.langsung || cari.durasi <= MENIT_SKS;
+        pencari.querySelector('[data-durasi="1"]').disabled = !cari.langsung && cari.durasi >= SKS_TERBANYAK * MENIT_SKS;
         gambarPenggeser();
     }
 
-    async function pindahKe(hari) {
+    function mulaiMemilih() {
+        cari.langsung = false;
+        cari.mulai = mulaiPalingAwal(hariIni);
+    }
+
+    async function pindahKe(hari, langsung = false) {
         try {
             await ambilDenah(hari);
+            if (cari.langsung && !langsung) mulaiMemilih();
+            cari.langsung = langsung;
             cari.tanggal = hari;
             gambar();
         } catch {
@@ -126,7 +154,7 @@ export function pasangLorong() {
     function selaKosong(ruang) {
         if (ruang.tutup) return [];
         const sela = [];
-        let posisi = awalHari(cari.tanggal);
+        let posisi = mulaiPalingAwal(cari.tanggal);
         [...ruang.terisi, [TUTUP, TUTUP]].forEach(([mulai, akhir]) => {
             if (mulai - posisi >= MENIT_SKS) sela.push([posisi, mulai]);
             posisi = Math.max(posisi, akhir);
@@ -144,6 +172,7 @@ export function pasangLorong() {
         lembar.querySelector('h2').textContent = ruang.nama;
         isi('kapasitas').textContent = `${ruang.kapasitas} orang`;
         isi('fasilitas').textContent = ruang.fasilitas || 'Belum dicatat';
+        isiTanda(isi('tanda'), keadaan(ruang));
         isi('hari').textContent = `${ruang.tutup ? 'Tutup' : 'Kosong'} ${sebutHari(cari.tanggal, hariIni).replace(/^(Hari ini|Besok)$/, (kata) => kata.toLowerCase())}`;
         isi('kosong').hidden = sela.length > 0;
         isi('kosong').textContent = ruang.tutup ? alasanTutup : 'Tidak ada jam kosong yang cukup.';
@@ -152,7 +181,7 @@ export function pasangLorong() {
             chip.className = lembar.dataset.ajukan ? GAYA_SELA.tautan : GAYA_SELA.teks;
             chip.textContent = `${jam(mulai)}–${jam(akhir)}`;
             if (lembar.dataset.ajukan) {
-                const awal = cari.mulai >= mulai && selesai() <= akhir ? cari.mulai : mulai;
+                const awal = !cari.langsung && cari.mulai >= mulai && selesai() <= akhir ? cari.mulai : mulai;
                 const isian = { ruangan_id: ruang.id, tanggal: cari.tanggal, jam_mulai: jamIsian(awal), jam_selesai: jamIsian(Math.min(akhir, awal + cari.durasi)) };
                 chip.href = `${lembar.dataset.ajukan}?${new URLSearchParams(isian)}`;
             }
@@ -170,12 +199,14 @@ export function pasangLorong() {
 
         if (hari) pindahKe(tambahHari(cari.tanggal, Number(hari)));
         if (durasi) {
-            cari.durasi += Number(durasi) * MENIT_SKS;
+            if (cari.langsung) mulaiMemilih();
+            else cari.durasi += Number(durasi) * MENIT_SKS;
             gambar();
         }
         if (pintu) bukaRuang(Number(pintu));
+        if (atur === 'sekarang') pindahKe(hariIni, true);
         if (atur === 'tanggal') {
-            bukaKalender(tombol, { kini: cari.tanggal, hariIni, min: hariIni, maks: akhirSemester, pakai: pindahKe });
+            bukaKalender(tombol, { kini: cari.tanggal, hariIni, min: hariIni, maks: akhirSemester, pakai: (hari) => pindahKe(hari) });
         }
         if (atur === 'orang') {
             const jumlahRuang = (minimal) => denah.get(cari.tanggal).filter(({ kapasitas }) => kapasitas >= minimal).length;
@@ -191,11 +222,15 @@ export function pasangLorong() {
         }
     });
     document.addEventListener('data-berubah', perbarui);
+    document.addEventListener('menit-berganti', () => {
+        if (kini().tanggal !== hariIni) return pindah(location.pathname);
+        gambar();
+    });
     geser.addEventListener('input', () => {
-        cari.mulai = Number(geser.value);
+        cari.langsung = false;
+        cari.mulai = Math.round(Number(geser.value) / LANGKAH_GESER) * LANGKAH_GESER;
         gambar();
     });
 
-    cari.mulai = Math.max(cari.mulai, awalHari(tanggal));
     requestAnimationFrame(gambar);
 }
