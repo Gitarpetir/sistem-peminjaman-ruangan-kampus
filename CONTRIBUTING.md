@@ -1,273 +1,97 @@
-# Panduan Kontribusi Tim
+# Panduan Kontribusi
 
-Sistem Peminjaman Ruangan Kampus  
-Kelompok 4 — Manajemen Proyek Teknologi Informasi
+Aturan kerja Kelompok 4 di repository ini. Cara memasang aplikasi ada di [README](README.md).
 
-Dokumen ini menjadi panduan seluruh anggota tim selama proses pengembangan aplikasi.
+## Alur kerja
 
-## 1. Alur Kerja
+1. Ambil tugas di [GitHub Projects](https://github.com/users/Gitarpetir/projects/4) dan ubah statusnya ke In Progress.
+2. Buat branch baru dari `main` terbaru.
+3. Kerjakan sesuai [kebutuhan fungsional](docs/03-Functional-Requirements-MPTI.md), lalu tes di laptop sendiri.
+4. Push dan buat Pull Request ke `main`.
+5. Tunggu review. Setelah digabung, ubah status tugas ke Done.
 
-1. Periksa tugas pada GitHub Projects.
-2. Pindahkan status tugas dari Todo menjadi In Progress.
-3. Perbarui branch main pada repository lokal.
-4. Buat branch baru sesuai pekerjaan.
-5. Kerjakan fitur berdasarkan Functional Requirements.
-6. Lakukan pengujian secara lokal.
-7. Commit dan push ke branch masing-masing.
-8. Buat Pull Request menuju main.
-9. Tunggu review dan perbaiki jika diperlukan.
-10. Setelah Pull Request digabungkan dan pekerjaan terverifikasi, ubah status menjadi Done.
+Kalau ada kendala, tulis di Issue atau grup.
 
-## 2. Pembagian Area Kerja
+## Pembagian area
 
-| Anggota | Tanggung Jawab |
-|---|---|
-| Alfi | Project Manager, modul admin, integrasi dan review |
-| Andre | Frontend dan antarmuka pengguna |
-| Hafiz | Backend, autentikasi dan logika bisnis |
-| Rachel | Database, model, migration dan seeder |
-| Clarissa | System Analyst, pengujian dan laporan |
+| Anggota | Bagian | Folder di `web/` |
+| --- | --- | --- |
+| Alfi | Modul admin, integrasi, dan review | `app/Http/Controllers/Admin`, `resources/views/admin`, `routes/web.php`, `routes/admin.php` |
+| Andre | Tampilan | `resources/views` selain admin, `resources/css`, `resources/js` (dua terakhir bersama Alfi) |
+| Hafiz | Backend dan login | `app/Http` selain controller admin, `app/Services`, `routes/auth.php`, `routes/mahasiswa.php`, `routes/dosen.php` |
+| Rachel | Database | `app/Models`, `database` |
+| Clarissa | Analisis, pengujian, dan laporan | `tests` bersama pembuat fitur |
 
-Setiap anggota diperbolehkan membantu pekerjaan anggota lain setelah berkoordinasi.
+Boleh membantu bagian orang lain, asal bilang dulu ke yang memegang.
 
-## 3. Pembagian Folder
+## Branch
 
-Seluruh kode aplikasi berada dalam folder `web/`.
-
-| Folder atau File | Penanggung Jawab |
-|---|---|
-| app/Http/Controllers/Admin/ | Alfi |
-| app/Http/Controllers/Auth/ | Hafiz |
-| app/Http/Controllers/Mahasiswa/ | Hafiz |
-| app/Http/Controllers/Dosen/ | Hafiz |
-| app/Http/Middleware/ | Hafiz |
-| app/Http/Requests/ | Hafiz |
-| app/Services/ | Hafiz |
-| app/Models/ | Rachel |
-| database/ | Rachel |
-| resources/views/admin/ | Alfi |
-| resources/views/auth/ | Andre |
-| resources/views/mahasiswa/ | Andre |
-| resources/views/dosen/ | Andre |
-| resources/views/components/ | Andre |
-| resources/views/layouts/ | Andre |
-| resources/css/ | Andre dan Alfi |
-| resources/js/ | Andre dan Alfi |
-| routes/web.php | Alfi |
-| routes/admin.php | Alfi |
-| routes/auth.php | Hafiz |
-| routes/mahasiswa.php | Hafiz |
-| routes/dosen.php | Hafiz |
-| tests/ | Clarissa dan pengembang terkait |
-
-## 4. Penamaan Branch
-
-Gunakan huruf kecil dan tanda hubung.
-
-| Prefix | Kegunaan | Contoh |
-|---|---|---|
-| feature/ | Fitur baru | feature/login |
-| fix/ | Perbaikan bug | fix/booking-conflict |
-| docs/ | Dokumentasi | docs/user-guide |
-| chore/ | Konfigurasi proyek | chore/project-structure |
-| refactor/ | Perbaikan struktur kode | refactor/booking-service |
-| test/ | Pengujian | test/login |
-
-Gunakan satu branch untuk satu pekerjaan utama.
-
-## 5. Memulai Pekerjaan
-
-Jalankan dari folder utama repository. Pastikan pekerjaan sebelumnya sudah disimpan dan working tree bersih.
+Satu branch untuk satu pekerjaan, dengan huruf kecil dan tanda hubung.
 
 ```bash
-git status
 git switch main
 git pull --ff-only origin main
 git switch -c feature/login
 ```
 
-Sesuaikan nama branch dengan tugas masing-masing.
+| Awalan | Untuk |
+| --- | --- |
+| `feature/` | Fitur baru |
+| `fix/` | Perbaikan bug |
+| `docs/` | Dokumentasi |
+| `refactor/` | Merapikan kode |
+| `test/` | Pengujian |
+| `chore/` | Konfigurasi |
 
-## 6. Penulisan Commit
+## Commit
 
-Gunakan format Conventional Commits dengan deskripsi singkat dalam bahasa Inggris.
-
-Contoh:
+Pakai format Conventional Commits dalam bahasa Inggris. Periksa isinya dengan `git diff --cached` sebelum commit.
 
 ```text
 feat: implement student login
-feat: create room availability calendar
 fix: prevent overlapping room bookings
 docs: update installation guide
-test: add authentication tests
-refactor: simplify booking validation
-chore: update project configuration
 ```
 
-Lakukan commit secara bertahap sesuai pekerjaan yang telah diselesaikan.
+## Issue dan Pull Request
 
-## 7. Commit dan Push
+Judul Issue diawali bagiannya, misalnya `[Backend] Implementasi login mahasiswa`. Isinya deskripsi, FR terkait, daftar pekerjaan, kriteria selesai, penanggung jawab, prioritas, dan deadline.
 
-Periksa file yang mengalami perubahan.
+Di Pull Request, tulis:
 
-```bash
-git status
-git diff
-```
+- apa yang diubah
+- nomor Issue, misalnya `Closes #12`
+- FR terkait
+- cara mengetes dan hasilnya, dengan screenshot kalau tampilannya berubah
 
-Tambahkan file yang berkaitan dengan pekerjaan.
+## Sebelum membuat Pull Request
 
-```bash
-git add web/routes/auth.php
-git diff --cached
-git commit -m "feat: implement authentication routes"
-git push -u origin feature/login
-```
-
-Sesuaikan lokasi file, pesan commit, dan nama branch.
-
-Untuk push berikutnya pada branch yang sama, gunakan:
-
-```bash
-git push
-```
-
-## 8. GitHub Issues
-
-Setiap pekerjaan dicatat dalam GitHub Issues dan dihubungkan ke GitHub Projects.
-
-Contoh judul:
-
-[Backend] Implementasi login mahasiswa
-
-Setiap Issue memuat:
-
-- Deskripsi pekerjaan
-- Functional Requirements terkait
-- Daftar pekerjaan
-- Kriteria penyelesaian
-- Penanggung jawab
-- Prioritas
-- Deadline
-
-## 9. Pull Request
-
-Setelah pekerjaan selesai, buat Pull Request melalui GitHub dengan tujuan branch main.
-
-Gunakan format deskripsi berikut.
-
-### Deskripsi
-
-Jelaskan perubahan yang dilakukan.
-
-### Issue Terkait
-
-Closes #nomor-issue
-
-### Functional Requirements
-
-FR-01
-
-### Pengujian
-
-- [ ] Fitur telah diuji secara lokal
-- [ ] Hak akses telah diperiksa jika relevan
-- [ ] Tidak ditemukan error pada fitur terkait
-- [ ] Dokumentasi diperbarui jika diperlukan
-
-### Bukti
-
-Lampirkan screenshot atau hasil pengujian yang relevan.
-
-Pull Request akan ditinjau oleh Project Manager atau anggota yang ditunjuk sebelum digabungkan ke main.
-
-## 10. Pengujian Aplikasi
-
-Masuk ke folder aplikasi.
-
-```bash
-cd web
-```
-
-Jalankan pengujian Laravel.
+Jalankan dari folder `web/`:
 
 ```bash
 php artisan test
-```
-
-Untuk perubahan frontend, lakukan pemeriksaan build.
-
-```bash
 npm run build
 ```
 
-Pastikan perubahan tidak merusak fitur yang sudah berjalan.
+Kalau mengubah halaman atau rute, coba juga buka dengan peran yang tidak berhak.
 
-## 11. Aturan Database
+## Database
 
-- Setiap anggota menggunakan database lokal masing-masing.
-- Perubahan struktur database dilakukan melalui migration Laravel.
-- Data awal disediakan melalui seeder.
-- Koordinasikan perubahan tabel dan relasi dengan Rachel.
-- Hindari mengubah migration yang sudah digunakan bersama. Buat migration baru untuk perubahan lanjutan.
-- Jangan menjalankan migrate:fresh pada database yang memiliki data penting.
-- Gunakan data fiktif untuk pengembangan dan pengujian.
+- Pakai database lokal masing-masing dan data fiktif.
+- Perubahan tabel dibicarakan dulu dengan Rachel.
+- Jangan mengubah migration yang sudah masuk `main`. Buat migration baru.
+- Jangan jalankan `migrate:fresh` di database yang datanya masih dipakai.
 
-## 12. File yang Memerlukan Koordinasi
+## Penggunaan AI
 
-Koordinasikan terlebih dahulu sebelum mengubah file berikut.
+AI boleh dipakai sebagai alat bantu sesuai aturan kampus. Yang mengirim kode tetap harus paham isinya, mengetesnya, dan bisa menjelaskannya saat presentasi. Jangan memasukkan kredensial atau data mahasiswa asli ke AI. Aturan proyek untuk alat AI ada di [AGENTS.md](AGENTS.md).
 
-- web/routes/web.php
-- web/bootstrap/app.php
-- web/composer.json
-- web/composer.lock
-- web/package.json
-- web/package-lock.json
-- web/.env.example
-- web/vite.config.js
-- README.md
+## Yang tidak boleh
 
-Hal ini bertujuan untuk mengurangi konflik dan menjaga konsistensi konfigurasi proyek.
+- Push langsung ke `main`, atau force push tanpa bilang ke tim
+- Merge Pull Request sendiri tanpa review
+- Menimpa atau menghapus pekerjaan anggota lain
+- Menambah dependency tanpa dibicarakan
+- Mengunggah `.env`, kata sandi, token, tautan aktivasi, atau data mahasiswa asli
 
-## 13. Penggunaan AI
-
-Anggota tim dapat menggunakan AI sebagai alat bantu pengembangan sesuai ketentuan akademik yang berlaku.
-
-Sebelum mengerjakan fitur, berikan AI konteks berikut.
-
-- README.md
-- CONTRIBUTING.md
-- AGENTS.md jika tersedia
-- Dokumen PRD
-- Dokumen Functional Requirements
-- GitHub Issue yang sedang dikerjakan
-
-Setiap anggota bertanggung jawab untuk:
-
-- Memahami kode yang dihasilkan.
-- Memeriksa kesesuaian dengan kebutuhan aplikasi.
-- Menghindari perubahan di luar ruang lingkup tugas.
-- Melakukan pengujian sebelum commit.
-- Menjaga kerahasiaan data dan kredensial.
-- Menjelaskan hasil pekerjaannya saat presentasi.
-
-## 14. Aturan Umum
-
-- Jangan melakukan push langsung ke main.
-- Jangan melakukan force push tanpa koordinasi.
-- Jangan menghapus atau menimpa pekerjaan anggota lain.
-- Jangan melakukan merge Pull Request sendiri tanpa review.
-- Jangan menambahkan dependency baru tanpa koordinasi.
-- Jangan memasukkan file .env, password, token, atau data mahasiswa asli ke repository.
-- Laporkan kendala kepada tim melalui GitHub Issue atau grup komunikasi.
-
-## 15. Dokumentasi Proyek
-
-- [Jobdesk Tim](docs/01-Jobdesk-Tim-MPTI.docx)
-- [Product Requirements Document](docs/02-PRD-Peminjaman-Ruangan.docx)
-- [Functional Requirements](docs/03-Functional-Requirements-MPTI.md)
-- [Pengujian Sistem](docs/05-Pengujian-Sistem.md)
-- [Template UAT dan Bug](docs/06-Template-UAT-dan-Bug.md)
-- [Panduan Hosting Railway](docs/08-Panduan-Hosting-Railway.md)
-- [Panduan Hosting alwaysdata](docs/07-Panduan-Hosting-alwaysdata.md)
-- [GitHub Projects](https://github.com/users/Gitarpetir/projects/4)
+Bilang dulu ke tim sebelum mengubah `README.md` atau file ini di `web/`: `routes/web.php`, `bootstrap/app.php`, `composer.json`, `package.json`, file lock keduanya, `.env.example`, dan `vite.config.js`.

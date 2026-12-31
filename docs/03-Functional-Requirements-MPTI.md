@@ -4,7 +4,7 @@
 
 Aplikasi ini mengatur penggunaan ruangan di **Program Studi S1 Teknologi Informasi, Fakultas Teknik ULM**. Aplikasi tidak mengelola KRS, daftar peserta kelas, atau dosen pengampu mata kuliah. Tidak ada integrasi dengan SIMARI.
 
-**Panduan untuk tim dan AI** — Baca FR-01 untuk memahami hak akses, lalu baca bagian fitur yang dikerjakan. Untuk fitur yang memakai ruangan, ikuti juga aturan bentrok di FR-11. Jika ada aturan yang belum jelas, tanyakan kepada tim sebelum menambahkan fitur atau batasan baru.
+**Cara membaca** — Baca FR-01 untuk memahami hak akses, lalu baca bagian fitur yang dikerjakan. Untuk fitur yang memakai ruangan, ikuti juga aturan bentrok di FR-11. Jika ada aturan yang belum jelas, tanyakan kepada tim sebelum menambahkan fitur atau batasan baru.
 
 <!-- Acuan awal adalah Tugas Lanjutan UTS, bagian 3.1, Tabel 5. Jika berbeda dengan proposal UTS, gunakan Tugas Lanjutan UTS. Catat revisi hak akses, penugasan PJ, data ruangan, jam operasional, dan peminjaman umum dalam usulan perubahan UAS. -->
 

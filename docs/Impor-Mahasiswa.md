@@ -1,6 +1,6 @@
 # Impor mahasiswa dan ekspor tautan aktivasi
 
-Gunakan sesi Admin Prodi aktif. PHP yang menjalankan Composer dan aplikasi memerlukan ekstensi GD dan ZIP. Ikuti [panduan XAMPP](../README.md#mengaktifkan-gd-dan-zip-di-xampp), lalu jalankan `composer install` dari folder `web/` setelah menerima pembaruan.
+Gunakan sesi Admin Prodi aktif. PHP yang menjalankan Composer dan aplikasi memerlukan ekstensi GD dan ZIP. Ikuti [cara mengaktifkannya](../README.md#kendala-saat-instalasi), lalu jalankan `composer install` dari folder `web/` setelah menerima pembaruan.
 
 | Metode dan alamat | Masukan | Hasil |
 | --- | --- | --- |
