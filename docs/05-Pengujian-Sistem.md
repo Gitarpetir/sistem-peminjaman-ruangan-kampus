@@ -8,8 +8,8 @@ Dokumen ini menunjukkan apa saja yang sudah diuji, hasilnya, dan yang masih perl
 
 | Hal | Keterangan |
 | --- | --- |
-| Tanggal pengujian | 25 Desember 2026 |
-| Tes otomatis | 587 tes, semuanya lulus (dijalankan ulang 31 Desember 2026) |
+| Tanggal pengujian | 25 Desember 2026, tes otomatis diulang 31 Desember 2026 |
+| Tes otomatis | 587 tes, semuanya lulus |
 | Skenario PRD | 20 dari 20 sesuai harapan |
 | Cara menguji | Tes otomatis Laravel dengan database SQLite dalam memori dan data fiktif |
 | Uji bersamaan | MariaDB 10.4 pada database terpisah |

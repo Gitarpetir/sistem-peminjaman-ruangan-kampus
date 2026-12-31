@@ -11,7 +11,7 @@
 
 ## Menjalankan secara manual
 
-Pastikan migration akun dan akademik PR #13 sudah tersedia. Gunakan terminal interaktif dari folder `web/`.
+Jalankan `php artisan migrate` lebih dulu. Gunakan terminal interaktif dari folder `web/`.
 
 ```powershell
 php artisan db:seed --class=AkunAutentikasiLokalSeeder
