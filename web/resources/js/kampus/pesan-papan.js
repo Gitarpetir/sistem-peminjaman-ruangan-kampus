@@ -1,4 +1,5 @@
 import { BUKA, jam, jamIsian, MENIT_SKS, rentangJam, TUTUP } from './waktu';
+import { mulaiPalingAwal } from './waktu-nyata';
 
 const KELIPATAN_MULAI = 30;
 const SISA_MINIMAL = 10;
@@ -17,7 +18,8 @@ function cariCelah(kejadian) {
     const papan = kejadian.target.closest?.('[data-celah]');
     if (!papan || kejadian.target.closest('[data-kegiatan]')) return null;
 
-    const { alamat, mulai: palingAwal, terisi } = JSON.parse(papan.dataset.celah);
+    const { alamat, mulai: mulaiPapan, terisi } = JSON.parse(papan.dataset.celah);
+    const palingAwal = Math.max(mulaiPapan, mulaiPalingAwal(new URL(alamat, location.href).searchParams.get('tanggal')));
     const menit = menitDi(kejadian, papan);
     const sedangTerisi = terisi.some(([mulai, selesai]) => mulai <= menit && menit < selesai);
     if (menit < palingAwal || sedangTerisi) return null;

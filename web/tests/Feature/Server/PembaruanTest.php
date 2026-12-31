@@ -84,21 +84,28 @@ class PembaruanTest extends TestCase
 
     public function test_pemeriksaan_tidak_membuka_sesi_dan_tidak_membocorkan_data(): void
     {
+        $this->freezeTime();
         $this->catatAktivitas();
 
         $jawaban = $this->getJson(app(PenandaPerubahanService::class)->alamat($this->mahasiswa));
 
-        $jawaban->assertExactJson(['versi' => app(PenandaPerubahanService::class)->versi($this->mahasiswa->id)]);
+        $jawaban->assertExactJson([
+            'versi' => app(PenandaPerubahanService::class)->versi($this->mahasiswa->id),
+            'waktu' => now()->getTimestampMs(),
+        ]);
         $this->assertEmpty($jawaban->headers->getCookies());
     }
 
     public function test_halaman_membawa_alamat_dan_penanda_terkini(): void
     {
+        $this->freezeTime();
         $penanda = app(PenandaPerubahanService::class);
 
         $this->actingAs($this->mahasiswa)->get('/profil')
             ->assertOk()
             ->assertSee('data-pembaruan="'.e($penanda->alamat($this->mahasiswa)).'"', false)
-            ->assertSee('data-versi="'.$penanda->versi($this->mahasiswa->id).'"', false);
+            ->assertSee('data-versi="'.$penanda->versi($this->mahasiswa->id).'"', false)
+            ->assertSee('data-waktu="'.now()->getTimestampMs().'"', false)
+            ->assertSee('data-jam-berjalan', false);
     }
 }

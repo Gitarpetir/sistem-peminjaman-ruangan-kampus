@@ -84,6 +84,7 @@
                         <div>
                             <h2>{{ $focusedRoom->nama }}</h2>
                             <p class="text-redup">Pemakaian {{ $tanggal->translatedFormat('l, j F') }}</p>
+                            <x-kampus.tanda-ruang class="mt-1.25" :status="$statusTerpilih">pukul {{ $rentang }}</x-kampus.tanda-ruang>
                         </div>
                         @if (! $admin && $bisaDipakai)
                             <x-kampus.tombol class="tabular-nums max-md:w-full" :href="$urlPinjam()">Pinjam {{ $rentang }}</x-kampus.tombol>

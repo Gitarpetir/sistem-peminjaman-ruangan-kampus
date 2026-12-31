@@ -1,4 +1,4 @@
-@props(['ruangan'])
+@props(['ruangan', 'pemakaian'])
 
 <a {{ $attributes->class('group flex flex-col overflow-hidden rounded-21 bg-kabut transition-colors duration-200 hover:bg-kabut-tua') }}>
     <x-kampus.gambar-ruang class="aspect-[1.618] origin-bottom transition-transform duration-300 ease-out group-hover:scale-104" :lab="$ruangan->jenis === 'laboratorium'" :padam="! $ruangan->is_aktif" />
@@ -6,6 +6,10 @@
         <h2 class="text-sub max-md:text-[16px]">{{ $ruangan->nama }}</h2>
         <span>{{ $ruangan->nama_jenis }}, {{ $ruangan->kapasitas }} orang</span>
         <span class="text-redup">{{ $ruangan->ringkasan_fasilitas ?: 'Fasilitas belum dicatat' }}</span>
-        <x-kampus.status class="mt-2" :nama="$ruangan->is_aktif ? 'Aktif' : 'Nonaktif'" />
+        @if ($ruangan->is_aktif)
+            <x-kampus.tanda-ruang class="mt-2" :pemakaian="$pemakaian" />
+        @else
+            <x-kampus.status class="mt-2" nama="Nonaktif" />
+        @endif
     </span>
 </a>

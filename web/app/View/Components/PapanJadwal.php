@@ -7,6 +7,7 @@ use App\Models\Ruangan;
 use App\Models\User;
 use App\Services\AksesPjService;
 use App\Services\AturanOperasionalService;
+use App\Services\KetersediaanService;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
@@ -46,9 +47,12 @@ class PapanJadwal extends Component
 
     public bool $untukMeminjam;
 
+    public Collection $pemakaianKini;
+
     public function __construct(
         private readonly AturanOperasionalService $aturan,
         AksesPjService $aksesPj,
+        KetersediaanService $ketersediaan,
         public string $alamat,
         Collection $events,
         public Collection $ruangans,
@@ -64,6 +68,9 @@ class PapanJadwal extends Component
             ?? ($viewMode === 'mingguan' ? $this->ruangAktif->first() : null);
         $this->kegiatan = $this->ruang ? $events->where('ruangan_id', $this->ruang->id)->values() : $events;
         $this->untukMeminjam = auth()->user()->role === User::ROLE_MAHASISWA;
+        $this->pemakaianKini = $viewMode === 'harian' && $this->tanggal->isSameDay($this->hariIni)
+            ? $ketersediaan->pemakaianHariIni($this->lajur())
+            : collect();
         $this->bisaSaringMilik = $this->untukMeminjam && $aksesPj->punyaPenugasanAktif();
     }
 
@@ -260,13 +267,6 @@ class PapanJadwal extends Component
     public function panjang(array $kegiatan): float
     {
         return $this->letak($kegiatan['jam_selesai']) - $this->letak($kegiatan['jam_mulai']);
-    }
-
-    public function letakKini(): ?float
-    {
-        $kini = now('Asia/Makassar')->format('H.i');
-
-        return $kini >= '06.00' && $kini <= '18.00' ? $this->letak($kini) : null;
     }
 
     public function sebutHari(CarbonInterface $tanggal): string

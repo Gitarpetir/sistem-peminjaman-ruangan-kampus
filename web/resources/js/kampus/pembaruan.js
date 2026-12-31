@@ -1,6 +1,7 @@
 import { pindah } from './gulir';
 import { kabari } from './kabar';
 import { samakan } from './samakan';
+import { samakanWaktu } from './waktu-nyata';
 
 const JEDA = 5000;
 const BATAS_DIAM = 10 * 60 * 1000;
@@ -96,9 +97,12 @@ export function pasangPembaruan() {
 
         berjalan = true;
         try {
+            const dikirimPada = Date.now();
             const jawaban = await fetch(alamat, { cache: 'no-store' });
+            const diterimaPada = Date.now();
             if (!jawaban.ok) return;
-            const { versi: terbaru } = await jawaban.json();
+            const { versi: terbaru, waktu } = await jawaban.json();
+            samakanWaktu(waktu, (dikirimPada + diterimaPada) / 2);
             if (terbaru !== versi && Date.now() >= tundaSampai && await segarkan()) versi = terbaru;
         } catch {
             return;

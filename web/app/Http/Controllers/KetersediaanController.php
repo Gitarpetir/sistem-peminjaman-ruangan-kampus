@@ -29,6 +29,7 @@ class KetersediaanController extends Controller
             'daftarKapasitas' => $this->ruangan->daftarKapasitas(),
             'availableRooms' => $tersedia,
             'focusedRoom' => $ruangan,
+            'statusTerpilih' => $ruangan ? $this->ketersediaan->status(collect([$ruangan]), $tanggal, "$jamMulai:00", "$jamSelesai:00")->first() : null,
             'timelineSlots' => $ruangan ? $this->ketersediaan->linimasa($ruangan, $tanggal, $request->user()) : collect(),
             'selectedDate' => $tanggal->toDateString(),
             'selectedStartTime' => $jamMulai,

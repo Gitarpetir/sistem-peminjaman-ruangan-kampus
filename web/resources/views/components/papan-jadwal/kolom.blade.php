@@ -8,9 +8,7 @@
         @class(['relative h-160 overflow-hidden rounded-21 bg-kabut bg-[linear-gradient(#fff_0_2px,transparent_2px)] bg-size-[100%_calc(100%/6)] lg:max-desktop:h-180', 'cursor-pointer select-none' => $celahKolom])
         @if ($celahKolom) data-celah="{{ json_encode($celahKolom) }}" data-tegak @endif
     >
-        @if ($hari->isSameDay($hariIni) && $letakKini() !== null)
-            <span class="pointer-events-none absolute inset-x-0 h-0.5 bg-tinta" style="top:{{ $letakKini() }}%"></span>
-        @endif
+        <span class="pointer-events-none absolute inset-x-0 h-0.5 bg-tinta" data-garis-kini="{{ $hari->toDateString() }}" data-tegak hidden></span>
         @foreach ($kegiatanPada($hari)->where('ruangan_id', $ruangKolom->id) as $acara)
             <x-jadwal.acara :kegiatan="$acara" style="top:{{ $letak($acara['jam_mulai']) }}%;height:calc({{ $panjang($acara) }}% - 4px)" />
         @endforeach

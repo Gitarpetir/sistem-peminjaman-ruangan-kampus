@@ -7,7 +7,6 @@
 @endsection
 
 @php
-    $sekarang = now('Asia/Makassar');
     $angkaSetel = 'font-judul text-sub leading-[1.3] font-semibold whitespace-nowrap max-md:text-[16px]';
     $urlPeminjaman = Route::has('mahasiswa.peminjaman.index') ? route('mahasiswa.peminjaman.index') : null;
     $urlAjukan = Route::has('mahasiswa.peminjaman.create') ? route('mahasiswa.peminjaman.create') : null;
@@ -16,18 +15,24 @@
 
 @section('atas')
     <div class="relative grid" data-lorong
-        data-hari-ini="{{ $sekarang->toDateString() }}"
-        data-jam-kini="{{ $sekarang->format('H:i') }}"
         data-tanggal="{{ $tanggal }}"
         data-akhir-semester="{{ $akhirSemester }}"
         data-alamat="{{ route('mahasiswa.ketersediaan.denah') }}"
         data-denah="{{ $denah->toJson() }}">
         <div class="flex flex-wrap items-end justify-between gap-x-8.5 gap-y-5.25 py-sedang max-md:gap-5.25 max-md:pt-2 max-md:pb-3.25">
             <div>
-                <p class="mb-3.25 text-lavender">Geser jamnya, lalu pilih pintu yang terbuka.</p>
-                <h1 class="min-h-[2.04em]" aria-live="polite">
-                    <span data-teks="judul">Ruangan kosong</span><br>
-                    <span class="text-kuning tabular-nums" data-teks="jam"></span>
+                <div class="mb-3.25 flex flex-wrap items-center gap-x-3.25 gap-y-2 text-lavender">
+                    <button
+                        type="button"
+                        class="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-3.25 font-semibold text-white inset-ring inset-ring-white/20 transition-colors duration-200 before:size-2.5 before:rounded-full before:bg-lavender hover:bg-white/20 aria-pressed:bg-kuning aria-pressed:text-tinta aria-pressed:before:animate-pulse aria-pressed:before:bg-merah"
+                        data-atur="sekarang"
+                        aria-pressed="false"
+                    >Sekarang</button>
+                    <p data-teks="petunjuk">Geser jamnya, lalu pilih pintu yang terbuka.</p>
+                </div>
+                <h1 class="min-h-[2.04em]">
+                    <span data-teks="judul" aria-live="polite">Ruangan kosong</span><br>
+                    <span class="text-kuning tabular-nums"><span data-teks="jam"></span><span data-teks="zona" hidden> WITA</span></span>
                 </h1>
             </div>
 
@@ -114,6 +119,7 @@
 @push('modals')
     <x-kampus.lembar id="lembar-ruang" judul="Ruangan" :data-ajukan="$urlAjukan" :data-jadwal="route('mahasiswa.jadwal.index')">
         <div>
+            <x-kampus.tanda-ruang class="mb-3.25" data-ruang="tanda" />
             <b data-ruang="hari"></b>
             <p class="text-redup" data-ruang="kosong"></p>
             <div class="mt-2 flex flex-wrap gap-2 tabular-nums" data-ruang="sela"></div>

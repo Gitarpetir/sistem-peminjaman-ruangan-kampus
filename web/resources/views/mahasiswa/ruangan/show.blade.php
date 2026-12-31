@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@inject('ketersediaan', 'App\Services\KetersediaanService')
+
 @section('title', $ruangan->nama)
 
 @php
@@ -26,7 +28,13 @@
                 @endunless
 
                 <dl class="grid gap-5.25 md:max-lg:grid-cols-2">
-                    <x-kampus.butir-data label="Status"><x-kampus.status :nama="$ruangan->is_aktif ? 'Aktif' : 'Nonaktif'" /></x-kampus.butir-data>
+                    <x-kampus.butir-data :label="$ruangan->is_aktif ? 'Saat ini' : 'Status'">
+                        @if ($ruangan->is_aktif)
+                            <x-kampus.tanda-ruang class="mt-1.25" :pemakaian="$ketersediaan->pemakaianHariIni(collect([$ruangan]))[$ruangan->id]" />
+                        @else
+                            <x-kampus.status nama="Nonaktif" />
+                        @endif
+                    </x-kampus.butir-data>
                     @if ($ruangan->kode && strcasecmp($ruangan->kode, $ruangan->nama) !== 0)
                         <x-kampus.butir-data label="Kode">{{ $ruangan->kode }}</x-kampus.butir-data>
                     @endif
