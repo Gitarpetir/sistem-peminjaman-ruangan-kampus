@@ -1,9 +1,10 @@
-import { BUKA } from './waktu';
+import { BUKA, keTanggal } from './waktu';
 
 const SELISIH_WITA = 8 * 60 * 60 * 1000;
 const MENIT = 60 * 1000;
 const TOLERANSI = 1000;
 const LANGKAH_MULAI = 10;
+const FORMAT_TANGGAL_JAM = new Intl.DateTimeFormat('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
 
 let selisihPerangkat = 0;
 
@@ -29,13 +30,18 @@ export function samakanWaktu(waktuServer, diterimaPada = Date.now()) {
 }
 
 export function tulisJam() {
-    const { pukul } = kini();
+    const { tanggal, pukul } = kini();
+    const labelTanggal = FORMAT_TANGGAL_JAM.format(keTanggal(tanggal));
     document.querySelectorAll('[data-jam-berjalan]').forEach((teks) => { teks.textContent = pukul; });
+    document.querySelectorAll('[data-tanggal-berjalan]').forEach((teks) => {
+        if (teks.textContent !== labelTanggal) teks.textContent = labelTanggal;
+    });
 }
 
 export function tiapMenit(jalankan) {
     document.addEventListener('menit-berganti', jalankan);
     document.addEventListener('data-berubah', jalankan);
+    document.addEventListener('bagian-disegarkan', jalankan);
     jalankan();
 }
 
@@ -60,6 +66,7 @@ export function pasangWaktuNyata() {
     }
 
     document.addEventListener('data-berubah', tulisJam);
+    document.addEventListener('bagian-disegarkan', tulisJam);
     document.addEventListener('visibilitychange', () => document.hidden || detak());
     addEventListener('pageshow', ({ persisted }) => persisted && detak());
     detak();

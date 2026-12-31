@@ -78,7 +78,13 @@ class PembaruanTest extends TestCase
 
         $this->beriNotifikasi($this->mahasiswa);
 
-        $this->assertNotSame($semula[0], $this->versi($this->mahasiswa));
+        $sesudahKirim = [$this->versi($this->mahasiswa), $this->versi($lain)];
+        $this->assertNotSame($semula[0], $sesudahKirim[0]);
+        $this->assertSame($semula[1], $sesudahKirim[1]);
+
+        $this->mahasiswa->unreadNotifications()->update(['read_at' => now()]);
+
+        $this->assertNotSame($sesudahKirim[0], $this->versi($this->mahasiswa));
         $this->assertSame($semula[1], $this->versi($lain));
     }
 

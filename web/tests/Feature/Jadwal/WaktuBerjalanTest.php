@@ -36,6 +36,25 @@ class WaktuBerjalanTest extends JadwalTestCase
         $this->assertCount(3, array_unique($versi));
     }
 
+    public function test_penanda_mengabaikan_peminjaman_batal_dan_jadwal_dihapus(): void
+    {
+        $jadwal = $this->buatJadwal();
+        $jadwal->delete();
+        $this->pinjam('menunggu', '2026-08-24', '10:00', '11:00');
+        $this->pinjam('ditolak', '2026-08-24', '12:00', '13:00');
+        $this->pinjam('dibatalkan', '2026-08-24', '14:00', '15:00');
+
+        $versi = array_map($this->versiPada(...), [
+            '2026-08-24 07:59:00',
+            '2026-08-24 08:00:00',
+            '2026-08-24 10:00:00',
+            '2026-08-24 12:00:00',
+            '2026-08-24 14:00:00',
+        ]);
+
+        $this->assertCount(1, array_unique($versi));
+    }
+
     public function test_penanda_berubah_saat_ruangan_buka_tutup_dan_berganti_hari(): void
     {
         $versi = array_map($this->versiPada(...), ['2026-08-24 05:59:00', '2026-08-24 06:00:00', '2026-08-24 18:00:00', '2026-08-25 05:59:00']);
@@ -105,5 +124,20 @@ class WaktuBerjalanTest extends JadwalTestCase
 
         $this->assertSame('Terisi', $status('09:30', '10:30'));
         $this->assertSame('Kosong', $status('09:40', '10:30'));
+    }
+
+    public function test_pencarian_ruangan_tetap_membawa_tanda_kini_pada_kartu(): void
+    {
+        $this->pinjam('disetujui', '2026-08-24', '10:00', '11:00');
+        $this->pindahWaktu('2026-08-24 10:30');
+        $isi = e('"terisi":[[600,660]]');
+
+        $this->get('/admin/ruangan?q=A1')->assertOk()->assertSee('data-tanda-kini', false)->assertSee($isi, false);
+        $this->masukSebagai(User::ROLE_MAHASISWA);
+        $this->get('/mahasiswa/ruangan?q=A1')
+            ->assertOk()
+            ->assertSee('data-tanda-kini', false)
+            ->assertSee($isi, false)
+            ->assertSee('data-tanggal-berjalan', false);
     }
 }

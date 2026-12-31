@@ -21,9 +21,11 @@ export function pasangCari() {
 
             const halaman = new DOMParser().parseFromString(await jawaban.text(), 'text/html');
             document.querySelectorAll('[data-segar]').forEach((bagian) => {
-                bagian.replaceWith(halaman.querySelector(`[data-segar="${bagian.dataset.segar}"]`));
+                const baru = halaman.querySelector(`[data-segar="${bagian.dataset.segar}"]`);
+                if (baru) bagian.replaceWith(baru);
             });
             history.replaceState(null, '', alamat);
+            document.dispatchEvent(new CustomEvent('bagian-disegarkan'));
         } catch (galat) {
             if (galat.name !== 'AbortError') location.assign(alamat);
         }
