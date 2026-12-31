@@ -84,7 +84,7 @@ Kalau mengubah halaman atau rute, coba juga buka dengan peran yang tidak berhak.
 
 ## Penggunaan AI
 
-AI boleh dipakai sebagai alat bantu sesuai aturan kampus. Yang mengirim kode tetap harus paham isinya, mengetesnya, dan bisa menjelaskannya saat presentasi. Jangan memasukkan kredensial atau data mahasiswa asli ke AI. Aturan proyek untuk alat AI ada di [AGENTS.md](AGENTS.md).
+AI boleh dipakai sebagai alat bantu sesuai aturan kampus. Yang mengirim kode tetap harus paham isinya, mengetesnya, dan bisa menjelaskannya saat presentasi. Jangan memasukkan kredensial atau data mahasiswa asli ke AI.
 
 ## Yang tidak boleh
 

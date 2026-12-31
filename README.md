@@ -2,6 +2,16 @@
 
 Aplikasi web untuk melihat jadwal dan meminjam ruangan di Program Studi S1 Teknologi Informasi, Fakultas Teknik, Universitas Lambung Mangkurat. Dibuat oleh Kelompok 4 untuk mata kuliah Manajemen Proyek Teknologi Informasi.
 
+## Tim
+
+| Nama | NIM | Peran | GitHub |
+| --- | --- | --- | --- |
+| Muhammad Alfi Gunawan | 2410817110009 | Project Manager | [Gitarpetir](https://github.com/Gitarpetir) |
+| Andre Cristian Nathanael | 2410817210006 | Frontend Developer | [Aundreyy](https://github.com/Aundreyy) |
+| Hafiz Perdana | 2410817210027 | Backend Developer | [Lyvelia](https://github.com/Lyvelia) |
+| Rachel Wina Yuda | 2410817220030 | Database Developer | [raequellee](https://github.com/raequellee) |
+| Clarissa Dhea Allisya | 2410817220023 | System Analyst & QA Tester | - |
+
 ## Fitur
 
 **Mahasiswa**
@@ -133,13 +143,3 @@ Jangan pakai `migrate:fresh` untuk memperbarui karena semua data di database lok
 - [Impor data mahasiswa](docs/Impor-Mahasiswa.md)
 - Hosting di [Railway](docs/08-Panduan-Hosting-Railway.md) (yang dipakai sekarang) dan [alwaysdata](docs/07-Panduan-Hosting-alwaysdata.md)
 - [Panduan kontribusi](CONTRIBUTING.md)
-
-## Tim
-
-| Nama | NIM | Peran | GitHub |
-| --- | --- | --- | --- |
-| Muhammad Alfi Gunawan | 241081710009 | Project Manager | [Gitarpetir](https://github.com/Gitarpetir) |
-| Andre Cristian Nathanael | - | Frontend Developer | - |
-| Hafiz Perdana | - | Backend Developer | [Lyvelia](https://github.com/Lyvelia) |
-| Rachel Wina Yuda | - | Database Developer | - |
-| Clarissa Dhea Allisya | - | System Analyst & QA Tester | - |
