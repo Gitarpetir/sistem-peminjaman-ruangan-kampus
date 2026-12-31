@@ -21,8 +21,10 @@ function jamMulaiLewat(form) {
 export function pasangPemeriksa(form, alamat, { siap = () => true, terima, tolak }) {
     let jeda;
     let permintaan;
+    let sudahLewat = jamMulaiLewat(form);
 
     async function periksa() {
+        sudahLewat = jamMulaiLewat(form);
         permintaan?.abort();
         permintaan = new AbortController();
         if (!siap()) return;
@@ -53,7 +55,6 @@ export function pasangPemeriksa(form, alamat, { siap = () => true, terima, tolak
 
     form.addEventListener('input', jadwalkan(JEDA));
     form.addEventListener('change', jadwalkan(0));
-    let sudahLewat = jamMulaiLewat(form);
     document.addEventListener('data-berubah', periksa);
     document.addEventListener('menit-berganti', () => {
         const semula = sudahLewat;
